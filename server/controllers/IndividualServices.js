@@ -249,26 +249,16 @@ module.exports.deleteFirmwareResource = async function deleteFirmwareResource(re
   ExecutionAndTraceService.recordServiceRequest(xCorrelator, traceIndicator, user, originator, req.url, responseCode, req.body, responseBodyToDocument, execTime);
 };
 
-module.exports.deleteServer = async function deleteServer(req, res, next, body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  let startTime = process.hrtime();
+module.exports.deleteServer = function deleteServer(req, res, next, body, user, originator, xCorrelator, traceIndicator, customerJourney) {
   let responseCode = responseCodeEnum.code.NO_CONTENT;
-  let responseBodyToDocument = {};
-  await IndividualServices.deleteServer(body, user, originator, xCorrelator, traceIndicator, customerJourney)
-    .then(async function (responseBody) {
-      responseBodyToDocument = responseBody;
-      let responseHeader = await RestResponseHeader.createResponseHeader(xCorrelator, startTime, req.url);
-      RestResponseBuilder.buildResponse(res, responseCode, responseBody, responseHeader);
+  IndividualServices.deleteServer(body, user, originator, xCorrelator, traceIndicator, customerJourney)
+    .then(function (response) {
+      responseBuilder.buildResponse(res, responseCode, response);
     })
-    .catch(async function (responseBody) {
-      let responseHeader = await RestResponseHeader.createResponseHeader(xCorrelator, startTime, req.url, -1);
-      let sentResp = RestResponseBuilder.buildResponse(res, undefined, responseBody, responseHeader);
+    .catch(function (response) {
+      let sentResp = responseBuilder.buildResponse(res, response.code, response);
       responseCode = sentResp.code;
-      responseBodyToDocument = sentResp.body;
     });
-  let execTime = await RestResponseHeader.executionTimeInMilliseconds(startTime);
-  if (!execTime) execTime = 0;
-  else execTime = Math.round(execTime);
-  ExecutionAndTraceService.recordServiceRequest(xCorrelator, traceIndicator, user, originator, req.url, responseCode, req.body, responseBodyToDocument, execTime);
 };
 
 module.exports.deleteTargetFirmware = async function deleteTargetFirmware(req, res, next, body, user, originator, xCorrelator, traceIndicator, customerJourney) {
