@@ -32,7 +32,7 @@ function deleteFirmwareResource(body, user, originator, xCorrelator, traceIndica
             const firmwareResources = runningDS["firmware-resource"] || [];
 
             // Check firmwareResourceName exist in ["firmware-resource-name"]
-            const fwrIndex = firmwareResources.findIndex(fw => fw.name === firmwareResourceName);
+            const fwrIndex = firmwareResources.findIndex(fw => fw.name === firmwareResourceName );
             if (fwrIndex === -1) {
                 throw new createHttpError(404, 'firmware-resource-name does not exist');
             }
@@ -67,7 +67,7 @@ function deleteFirmwareResource(body, user, originator, xCorrelator, traceIndica
                 ) => {
                     const cdsFwResources = candidateDS["firmware-resource"] || [];
                     const cdsFwResourcesIndex = cdsFwResources.findIndex(
-                        fw => fw.name === firmwareResourceName
+                        fw => fw.name === firmwareResourceName 
                     );
                     
                     // IF combination of firmwareResourceName and firmwareResourceVersion

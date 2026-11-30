@@ -1,0 +1,49 @@
+DS-01 — Delete server with no FirmwareResource references
+{
+  "server-label": "firmware-server-delete-test"
+}
+Expected: 204 — if validation succeeds.
+--------------------------------------------------------------------------------------------------
+DS-02 — Delete server with one FirmwareResource reference
+{
+  "server-label": "firmware-server"
+}
+Expected: 463 Referenced by ApprovalCleanupFirmware (2.0.0) in RunningDS.
+--------------------------------------------------------------------------------------------------
+
+DS-03 — Delete server with multiple FirmwareResource references
+{
+  "server-label": "firmware-server-complete-02"
+}
+Expected: 463Referenced by HuaweiFirmware (1.2.4) and DeleteTestFirmware (1.0.0) in RunningDS.
+--------------------------------------------------------------------------------------------------
+
+DS-04 — Server doesn't exist
+{
+  "server-label": "nonexistent-server"
+}
+Expected: 404 "Server does not exist"
+
+--------------------------------------------------------------------------------------------------
+
+DS-05 — Missing server-label
+{}
+Expected: Request validation error.
+
+--------------------------------------------------------------------------------------------------
+
+DS-06 — Empty server-label
+{
+  "server-label": ""
+}
+Expected: 204 — if validation succeeds.mock data already has a Server with an empty label, so this isn't a nonexistent-server case.
+
+----------------------------------------------------------------------------------------------------------------------------------------------
+
+DS-07 — Whitespace-only server-label
+{
+  "server-label": "   "
+}
+
+Expected: 404. Server does not exist.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------

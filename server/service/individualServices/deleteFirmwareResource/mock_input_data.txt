@@ -1,0 +1,84 @@
+DFR-01 — DeleteTestFirmware
+{
+  "firmware-resource-name": "DeleteTestFirmware",
+  "firmware-resource-version": "1.0.0"
+}
+Expected: 204 — if validation succeeds.
+
+-------------------------------------------------------------------------------------------------------------------------
+
+DFR-02 — HuaweiFirmware 1.2.3 (multiple references)
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.3"
+}
+Expected : 463
+Same request as DFR-03; the distinction is the mock setup, where multiple DeviceGroups reference this combination.
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+DFR-03 — Non-existing resource
+{
+  "firmware-resource-name": "NonExistingFirmware",
+  "firmware-resource-version": "9.9.9"
+}
+Expected : 404 
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+DFR-04 — Missing name
+{
+  "firmware-resource-version": "1.0.0"
+}
+
+Expected : 400. request.body should have required property 'firmware-resource-name'
+
+-------------------------------------------------------------------------------------------------------------------------------------------
+
+DFR-05 — Missing version
+{
+  "firmware-resource-name": "DeleteTestFirmware"
+}
+
+Expected : 400. request.body should have required property 'firmware-resource-version'
+
+---------------------------------------------------------------------------------------------------------------------------------------------------
+
+DFR-06 — Empty name
+{
+  "firmware-resource-name": "",
+  "firmware-resource-version": "1.0.0"
+}
+Expected : 404. firmware-resource-name does not exist
+
+---------------------------------------------------------------------------------------------------------------------------
+
+DFR-07 — Empty version
+{
+  "firmware-resource-name": "DeleteTestFirmware",
+  "firmware-resource-version": ""
+}
+
+Expected : 404. firmware-resource-name does not exist
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+
+DFR-08 — Whitespace name
+{
+  "firmware-resource-name": "   ",
+  "firmware-resource-version": "1.0.0"
+}
+
+Expected : 404. firmware-resource-name does not exist
+
+-------------------------------------------------------------------------------------------------------------------------------------
+
+DFR-09 — Whitespace version
+{
+  "firmware-resource-name": "DeleteTestFirmware",
+  "firmware-resource-version": "   "
+}
+
+Expected : 404. firmware-resource-name does not exist
+
+-------------------------------------------------------------------------------------------------------------------------------------

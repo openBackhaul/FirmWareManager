@@ -231,22 +231,22 @@ module.exports.deleteFirmwareResource = function deleteFirmwareResource(req, res
   let responseCode = responseCodeEnum.code.NO_CONTENT;
   IndividualServices.deleteFirmwareResource(body, user, originator, xCorrelator, traceIndicator, customerJourney)
     .then(function (response) {
-      responseBuilder.buildResponse(res, responseCode, response);
+      RestResponseBuilder.buildResponse(res, responseCode, response);
     })
     .catch(function (response) {
-      let sentResp = responseBuilder.buildResponse(res, response.code, response);
+      let sentResp = RestResponseBuilder.buildResponse(res, response.code, response);
       responseCode = sentResp.code;
     });
 };
-
+//changed responseBuilder -> RestResponseBuilder
 module.exports.deleteServer = function deleteServer(req, res, next, body, user, originator, xCorrelator, traceIndicator, customerJourney) {
   let responseCode = responseCodeEnum.code.NO_CONTENT;
   IndividualServices.deleteServer(body, user, originator, xCorrelator, traceIndicator, customerJourney)
     .then(function (response) {
-      responseBuilder.buildResponse(res, responseCode, response);
+      RestResponseBuilder.buildResponse(res, responseCode, response);
     })
     .catch(function (response) {
-      let sentResp = responseBuilder.buildResponse(res, response.code, response);
+      let sentResp = RestResponseBuilder.buildResponse(res, response.code, response);
       responseCode = sentResp.code;
     });
 };

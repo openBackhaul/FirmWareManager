@@ -1,0 +1,55 @@
+// CS-01: Create with all credentials
+{
+  "server-label": "test-server-01",
+  "user-name": "test-user",
+  "password": "TEST_PASSWORD_01",
+  "ssh-key": "TEST_SSH_KEY_01"
+}
+
+// CS-02: Duplicate label
+{
+  "server-label": "firmware-server"
+}
+
+// CS-03: Missing label
+{
+  "user-name": "test-user",
+  "password": "TEST_PASSWORD",
+  "ssh-key": "TEST_SSH_KEY"
+}
+
+// CS-04: Create without optional credentials
+{
+  "server-label": "test-server-label-only"
+}
+
+// CS-05: Empty server-label
+{
+  "server-label": ""
+}
+
+// CS-06: Whitespace-only label
+{
+  "server-label": "   "
+}
+
+// CS-07: Empty-string optional credentials
+{
+  "server-label": "empty-credentials-server",
+  "user-name": "",
+  "password": "",
+  "ssh-key": ""
+}
+
+// CS-08: Optional credentials omitted
+{
+  "server-label": "null-credentials-server"
+}
+
+// CS-09: Special characters in credentials
+{
+  "server-label": "special-character-server",
+  "user-name": "user_123@network",
+  "password": "P@ss!#123$",
+  "ssh-key": "ssh-rsa AAAA_TEST_KEY_123"
+}

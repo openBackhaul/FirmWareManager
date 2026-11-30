@@ -1,0 +1,197 @@
+UFR-01 — Update all attributes of an existing FirmwareResource
+Purpose: Verify that all three optional attributes can be updated together.
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.4",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "127.0.0.1:21//updated-releases/",
+  "file-name": "huawei-firmware-updated.bin"
+}
+
+
+Expected: 204 if validation succeeds.
+- Resource is found in RunningDS.
+- Server exists.
+- Combination is not already documented.
+- Updated attributes are stored.
+- RunningDS is synchronized with the successful CandidateDS update.
+Restore the original resource after testing.
+
+UFR-02 — Update only server-label
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.4",
+  "server-label": "firmware-server"
+}
+
+
+Expected: 204 if validation succeeds.
+- Verify the server-label is updated.
+- Verify source-uri and file-name are preserved.
+The workflow doesn't explicitly document how omitted fields are handled. Preservation of the omitted attributes is therefore something to verify.
+
+UFR-03 — Update only source-uri
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.4",
+  "source-uri": "127.0.0.1:21//new-source-path/"
+}
+
+
+Expected: 204 if validation succeeds.
+- Verify source-uri changes.
+- Verify server-label and file-name remain unchanged.
+
+UFR-04 — Update only file-name
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.4",
+  "file-name": "updated-firmware-file.bin"
+}
+
+
+Expected: 204 if validation succeeds.
+- Verify file-name changes.
+- Verify server-label and source-uri remain unchanged.
+
+UFR-05 — Update server-label and source-uri together
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.4",
+  "server-label": "firmware-server",
+  "source-uri": "127.0.0.1:21//updated-source-path/"
+}
+
+
+Expected: 204 if validation succeeds.
+- Verify both attributes are updated.
+- Verify file-name is preserved.
+
+UFR-06 — Update using a non-existing server-label
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.4",
+  "server-label": "non-existing-server"
+}
+
+
+Expected: 404
+- FirmwareResource exists.
+- The provided server-label doesn't exist in RunningDS.
+- Update must not proceed.
+
+UFR-07 — Update a non-existing FirmwareResource
+{
+  "firmware-resource-name": "NonExistingFirmware",
+  "firmware-resource-version": "9.9.9",
+  "server-label": "firmware-server",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-file.bin"
+}
+
+
+Expected: 404
+- The FirmwareResource name/version combination doesn't exist.
+- The workflow exits before checking the server or updating anything.
+
+UFR-08 — Already-documented combination (422)
+Purpose: Test the duplicate combination branch.
+
+Use an existing FirmwareResource as the target and supply the exact server-label, source-uri and file-name combination of another existing FirmwareResource in your mock.
+{
+  "firmware-resource-name": "EricssonFirmware",
+  "firmware-resource-version": "5.0.1",
+  "server-label": "EXISTING_SERVER_LABEL",
+  "source-uri": "EXISTING_SOURCE_URI",
+  "file-name": "EXISTING_FILE_NAME"
+}
+
+
+Expected: 422
+
+The combination is already documented in an existing FirmwareResource.
+
+Replace the three placeholder values with the exact values of an existing FirmwareResource from your current mock. The point of this test is to deliberately reuse the combination, not create a new one.
+
+UFR-09 — Missing firmware-resource-name
+{
+  "firmware-resource-version": "1.2.4",
+  "server-label": "firmware-server",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-file.bin"
+}
+
+
+Expected: 400 or the API's request-validation error response.
+
+firmware-resource-name is mandatory according to the interface.
+
+UFR-10 — Missing firmware-resource-version
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "server-label": "firmware-server",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-file.bin"
+}
+
+
+Expected: 400 or the API's request-validation error response.
+
+firmware-resource-version is mandatory according to the interface.
+
+UFR-11 — Empty firmware-resource-name
+{
+  "firmware-resource-name": "",
+  "firmware-resource-version": "1.2.4"
+}
+
+
+Expected: Verify request/validation error.
+
+The interface defines the field as a required string, but it doesn't define a minimum length. An empty string is technically still a string, so the exact rejection status is implementation-dependent.
+
+UFR-12 — Empty firmware-resource-version
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": ""
+}
+
+
+Expected: Verify request/validation error.
+
+The interface doesn't define a minimum length for version either.
+
+UFR-13 — Empty optional attributes
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.4",
+  "server-label": "",
+  "source-uri": "",
+  "file-name": ""
+}
+
+
+Expected: Verify validation outcome; 462 if validation rejects the resulting configuration.
+
+Verify whether the empty strings are treated as actual updates or ignored.
+
+UFR-14 — Whitespace-only optional attributes
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.4",
+  "server-label": "   ",
+  "source-uri": "   ",
+  "file-name": "   "
+}
+
+
+Expected: Verify validation outcome; 462 if validation rejects the resulting configuration.
+
+This tests whether whitespace is accepted as a value.
+
+UFR-15 — Validation failure and rollback (462)
+Purpose: Exercise the validation failure branch in the workflow.
+
+Use an existing resource and deliberately supply attributes that result in an invalid FirmwareResource configuration according to the validation rules implemented by the project.
+
+Expected: 462 if validation fails.

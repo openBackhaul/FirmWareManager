@@ -570,23 +570,384 @@
           {
             "label": "firmware-server",
             "user-name": "example-user",
-            "password": "REPLACE_WITH_PASSWORD",
-            "ssh-key": "REPLACE_WITH_SSH_KEY"
+            "password": "MOCK_PASSWORD_01",
+            "ssh-key": "MOCK_SSH_KEY_01"
+          },
+          {
+            "label": "firmware-server-complete-02",
+            "user-name": "mock-user-02",
+            "password": "MOCK_PASSWORD_02",
+            "ssh-key": "MOCK_SSH_KEY_02"
+          },
+          {
+            "label": "firmware-server-no-password",
+            "user-name": "mock-user-03",
+            "password": "",
+            "ssh-key": "MOCK_SSH_KEY_03"
+          },
+          {
+            "label": "firmware-server-no-ssh-key",
+            "user-name": "mock-user-04",
+            "password": "MOCK_PASSWORD_04",
+            "ssh-key": ""
+          },
+          {
+            "label": "firmware-server-no-username",
+            "user-name": "",
+            "password": "MOCK_PASSWORD_05",
+            "ssh-key": "MOCK_SSH_KEY_05"
+          },
+          {
+            "label": "firmware-server-with-attributes-set-as-empty-string",
+            "user-name": "",
+            "password": "",
+            "ssh-key": ""
+          },
+          {
+            "label": "firmware-server-with-no-attributes-present",
+            "user-name": "username-updated"
+          },
+          {
+            "label": "firmware-server-delete-test",
+            "user-name": "mock-user-06",
+            "password": "MOCK_PASSWORD_06",
+            "ssh-key": "MOCK_SSH_KEY_06"
+          },
+          {
+            "label": "firmware-resource-new",
+            "user-name": "new_firmware",
+            "password": "new_firmware_resource",
+            "ssh-key": "firmware_07"
+          },
+          {
+            "label": "firmware-resource-new-2",
+            "user-name": "new_firmware_2",
+            "password": "new_firmware_resource_2",
+            "ssh-key": "firmware_08"
+          },
+          {
+            "label": "firmware-resource-new-3",
+            "user-name": "new_firmware_3",
+            "password": "new_firmware_resource_3",
+            "ssh-key": "firmware_09"
+          },
+          {
+            "label": "",
+            "user-name": "new_firmware_x",
+            "password": "new_firmware_resource_x",
+            "ssh-key": "firmware_0x"
+          },
+          {
+            "label": "checking-only-with-server-label",
+            "user-name": "only-username",
+            "password": "only-password-updated",
+            "ssh-key": "only-SSH-KEY-updated"
+          },
+          {
+            "label": "  ",
+            "user-name": "string",
+            "password": "string",
+            "ssh-key": "string"
+          },
+          {
+            "label": "updating-all-the-fields",
+            "user-name": "updating-all-three-fields",
+            "password": "updating-all-three-fields",
+            "ssh-key": "updating-all-three-fields"
+          },
+          {
+            "label": "null-optional-cred"
           }
         ],
         "firmware-resource": [
+          {
+            "name": "HuaweiFirmware",
+            "version": "1.2.4",
+            "server": "firmware-server-complete-02",
+            "source-uri": "127.0.0.1:21//internal-server/releases/",
+            "file-name": "radio-unit-1.2.4.bin"
+          },
+		   {
+            "name": "HuaweiFirmware",
+            "version": "1.2.3",
+            "server": "firmware-server-complete-02",
+            "source-uri": "127.0.0.1:21//internal-server/releases/",
+            "file-name": "radio-unit-1.2.4.bin"
+          },
+          {
+            "name": "EricssonFirmware",
+            "version": "5.0.1",
+            "server": "  ",
+            "source-uri": "ahdbhasdhg",
+            "file-name": "string"
+          },
+          {
+            "name": "DeleteTestFirmware",
+            "version": "1.0.0",
+            "server": "firmware-server-complete-02",
+            "source-uri": "127.0.0.1:21//internal-server/delete-test/",
+            "file-name": "delete-test-1.0.0.bin"
+          },
+          {
+            "name": "ApprovalCleanupFirmware",
+            "version": "2.0.0",
+            "server": "firmware-server",
+            "source-uri": "127.0.0.1:21//internal-server/approval-cleanup/",
+            "file-name": "approval-cleanup-2.0.0.bin"
+          }
+        ],
+        "device-model": [
+          {
+            "name": "ALC_42%",
+            "approval": [
+              "HuaweiFirmware,1.2.3",
+              "HuaweiFirmware,1.2.4",
+              "ApprovalCleanupFirmware,2.0.0"
+            ],
+            "default-device-group": "ALC_42%"
+          },
+          {
+            "name": "DM-Update-Test",
+            "approval": [
+              "HuaweiFirmware,1.2.3"
+            ],
+            "default-device-group": "DM-Update-Test"
+          },
+          {
+            "name": "DM-Delete-Test",
+            "approval": [
+              "HuaweiFirmware,1.2.4"
+            ],
+            "default-device-group": "DM-Delete-Test"
+          },
+          {
+            "name": "DM-Referenced-Test",
+            "approval": [
+              "ApprovalCleanupFirmware,2.0.0"
+            ],
+            "default-device-group": "DM-Referenced-Test"
+          }
+        ],
+        "device-group": [
+          {
+            "label": "ALC_42%",
+            "device-model": "ALC_42%",
+            "target-firmware-list": [
+              {
+                "resource": "HuaweiFirmware,1.2.3",
+                "status": "stand-by"
+              }
+            ],
+            "device": [
+              "radio-001"
+            ]
+          },
+          {
+            "label": "DM-Update-Test",
+            "device-model": "DM-Update-Test",
+            "target-firmware-list": [
+              {
+                "resource": "HuaweiFirmware,1.2.3",
+                "status": "stand-by"
+              }
+            ],
+            "device": [
+              "dm-update-radio-001"
+            ]
+          },
+          {
+            "label": "DM-Referenced-Test",
+            "device-model": "DM-Referenced-Test",
+            "target-firmware-list": [
+              {
+                "resource": "ApprovalCleanupFirmware,2.0.0",
+                "status": "stand-by"
+              }
+            ],
+            "device": [
+              "dm-referenced-radio-001"
+            ]
+          }
+        ],
+        "device": [
+          {
+            "mount-name": "radio-001",
+            "device-model": "ALC_42%",
+            "last-update": "2026-10-29T00:00:00Z",
+            "firmware-list": [
+              {
+                "name": "HuaweiFirmware",
+                "version": "1.2.3",
+                "status": "stand-by"
+              }
+            ]
+          },
+          {
+            "mount-name": "dm-update-radio-001",
+            "device-model": "DM-Update-Test",
+            "last-update": "2026-11-27T00:00:00Z",
+            "firmware-list": [
+              {
+                "name": "HuaweiFirmware",
+                "version": "1.2.3",
+                "status": "stand-by"
+              }
+            ]
+          },
+          {
+            "mount-name": "dm-referenced-radio-001",
+            "device-model": "DM-Referenced-Test",
+            "last-update": "2026-11-27T00:00:00Z",
+            "firmware-list": [
+              {
+                "name": "ApprovalCleanupFirmware",
+                "version": "2.0.0",
+                "status": "stand-by"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "storage": "candidate",
+        "server": [
+          {
+            "label": "firmware-server",
+            "user-name": "example-user",
+            "password": "MOCK_PASSWORD_01",
+            "ssh-key": "MOCK_SSH_KEY_01"
+          },
+          {
+            "label": "firmware-server-complete-02",
+            "user-name": "mock-user-02",
+            "password": "MOCK_PASSWORD_02",
+            "ssh-key": "MOCK_SSH_KEY_02"
+          },
+          {
+            "label": "firmware-server-no-password",
+            "user-name": "mock-user-03",
+            "password": "",
+            "ssh-key": "MOCK_SSH_KEY_03"
+          },
+          {
+            "label": "firmware-server-no-ssh-key",
+            "user-name": "mock-user-04",
+            "password": "MOCK_PASSWORD_04",
+            "ssh-key": ""
+          },
+          {
+            "label": "firmware-server-no-username",
+            "user-name": "",
+            "password": "MOCK_PASSWORD_05",
+            "ssh-key": "MOCK_SSH_KEY_05"
+          },
+          {
+            "label": "firmware-server-with-attributes-set-as-empty-string",
+            "user-name": "",
+            "password": "",
+            "ssh-key": ""
+          },
+          {
+            "label": "firmware-server-with-no-attributes-present",
+            "user-name": "username-updated"
+          },
+          {
+            "label": "firmware-server-delete-test",
+            "user-name": "mock-user-06",
+            "password": "MOCK_PASSWORD_06",
+            "ssh-key": "MOCK_SSH_KEY_06"
+          },
+          {
+            "label": "firmware-resource-new",
+            "user-name": "new_firmware",
+            "password": "new_firmware_resource",
+            "ssh-key": "firmware_07"
+          },
+          {
+            "label": "firmware-resource-new-2",
+            "user-name": "new_firmware_2",
+            "password": "new_firmware_resource_2",
+            "ssh-key": "firmware_08"
+          },
+          {
+            "label": "firmware-resource-new-3",
+            "user-name": "new_firmware_3",
+            "password": "new_firmware_resource_3",
+            "ssh-key": "firmware_09"
+          },
+          {
+            "label": "",
+            "user-name": "new_firmware_x",
+            "password": "new_firmware_resource_x",
+            "ssh-key": "firmware_0x"
+          },
+          {
+            "label": "checking-only-with-server-label",
+            "user-name": "only-username",
+            "password": "only-password-updated",
+            "ssh-key": "only-SSH-KEY-updated"
+          },
+          {
+            "label": "  ",
+            "user-name": "string",
+            "password": "string",
+            "ssh-key": "string"
+          },
+          {
+            "label": "updating-all-the-fields",
+            "user-name": "updating-all-three-fields",
+            "password": "updating-all-three-fields",
+            "ssh-key": "updating-all-three-fields"
+          },
+          {
+            "label": "null-optional-cred"
+          }
+        ],
+        "firmware-resource": [
+          {
+            "name": "HuaweiFirmware",
+            "version": "1.2.4",
+            "server": "firmware-server-complete-02",
+            "source-uri": "127.0.0.1:21//internal-server/releases/",
+            "file-name": "radio-unit-1.2.4.bin"
+          },
           {
             "name": "HuaweiFirmware",
             "version": "1.2.3",
             "server": "firmware-server",
             "source-uri": "127.0.0.1:21//internal-server/releases/",
             "file-name": "radio-unit-1.2.3.bin"
+          },
+          {
+            "name": "EricssonFirmware",
+            "version": "5.0.1",
+            "server": "  ",
+            "source-uri": "ahdbhasdhg",
+            "file-name": "string"
+          },
+          {
+            "name": "DeleteTestFirmware",
+            "version": "1.0.0",
+            "server": "firmware-server-complete-02",
+            "source-uri": "127.0.0.1:21//internal-server/delete-test/",
+            "file-name": "delete-test-1.0.0.bin"
+          },
+          {
+            "name": "ApprovalCleanupFirmware",
+            "version": "2.0.0",
+            "server": "firmware-server",
+            "source-uri": "127.0.0.1:21//internal-server/approval-cleanup/",
+            "file-name": "approval-cleanup-2.0.0.bin"
           }
         ],
         "device-model": [
           {
             "name": "ALC_42%",
-            "approval": ["HuaweiFirmware,1.2.3"],
+            "approval": [
+              "HuaweiFirmware,1.2.3",
+              "HuaweiFirmware,1.2.4",
+              "ApprovalCleanupFirmware,2.0.0"
+            ],
             "default-device-group": "ALC_42%"
           }
         ],
@@ -600,7 +961,9 @@
                 "status": "stand-by"
               }
             ],
-            "device": ["radio-001"]
+            "device": [
+              "radio-001"
+            ]
           }
         ],
         "device": [

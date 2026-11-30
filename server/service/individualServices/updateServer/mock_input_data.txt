@@ -1,0 +1,125 @@
+US-01 — Update all credentials
+{
+  "server-label": "firmware-server",
+  "user-name": "updated-user",
+  "password": "UpdatedPassword123!",
+  "ssh-key": "UPDATED_SSH_KEY_01"
+}
+Expected: 204 — if validation succeeds.
+------------------------------------------------------------------------------------------------------------
+US-02 — Update username only
+{
+  "server-label": "firmware-server",
+  "user-name": "username-updated-only"
+}
+Expected: 204, if validation succeeds.
+-------------------------------------------------------------------------------------------------------------------
+US-03 — Update password only
+{
+  "server-label": "firmware-server",
+  "password": "UpdatedPassword456!"
+}
+-------------------------------------------------------------------------------------------------------------
+
+US-04 — Update SSH key only
+{
+  "server-label": "firmware-server",
+  "ssh-key": "UPDATED_SSH_KEY_ONLY"
+}
+-------------------------------------------------------------------------------------------------------------
+
+US-05 — Update two credentials
+{
+  "server-label": "firmware-server",
+  "user-name": "updated-user-two",
+  "password": "UpdatedPasswordTwo!"
+}
+-------------------------------------------------------------------------------------------------------------
+
+US-06 — Update server with missing password
+Use your existing mock server firmware-server-no-password.
+{
+  "server-label": "firmware-server-no-password",
+  "password": "NewPassword123!"
+}
+
+Expected: 204, if validation succeeds.
+-------------------------------------------------------------------------------------------------------------
+US-07 — Update server with missing SSH key
+{
+  "server-label": "firmware-server-no-ssh-key",
+  "ssh-key": "UPDATED_SSH_KEY_02"
+}
+
+-------------------------------------------------------------------------------------------------------------
+
+US-08 — Update server with missing username
+{
+  "server-label": "firmware-server-no-username",
+  "user-name": "updated-username"
+}
+
+-------------------------------------------------------------------------------------------------------------
+
+US-09 — Server doesn't exist
+{
+  "server-label": "nonexistent-server",
+  "user-name": "test-user",
+  "password": "TestPassword123!",
+  "ssh-key": "TEST_SSH_KEY"
+}
+
+Expected: 404 
+
+-------------------------------------------------------------------------------------------------------------
+US-10 — Missing server-label
+{
+  "user-name": "updated-user",
+  "password": "UpdatedPassword123!",
+  "ssh-key": "UPDATED_SSH_KEY"
+}
+
+Expected: Request validation error.
+
+-------------------------------------------------------------------------------------------------------------
+US-11 — Empty server-label
+{
+  "server-label": ""
+}
+
+-------------------------------------------------------------------------------------------------------------
+US-12 — Whitespace-only server-label
+{
+  "server-label": "   "
+}
+
+-------------------------------------------------------------------------------------------------------------
+
+US-13 — Empty optional credentials
+{
+  "server-label": "firmware-server",
+  "user-name": "",
+  "password": "",
+  "ssh-key": ""
+}
+Expected: Confirm behaviour.
+------------------------------------------------------------------
+
+US-14 — Whitespace-only credentials
+{
+  "server-label": "firmware-server",
+  "user-name": "   ",
+  "password": "   ",
+  "ssh-key": "   "
+}
+Expected: Confirm behaviour.
+----------------------------------------------------------------------------
+
+US-15 — Special characters in credentials
+{
+  "server-label": "firmware-server",
+  "user-name": "user_123@network",
+  "password": "P@ss!#123$",
+  "ssh-key": "ssh-rsa AAAA_TEST_KEY_123"
+}
+Expected: 204 if validation accepts them.

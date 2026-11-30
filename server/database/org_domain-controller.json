@@ -1,0 +1,986 @@
+{
+  "domain-controller": {
+    "es-address": [
+      {
+        "es-name": "domainControllerEsClient",
+        "url": "http://127.0.0.1:3015",
+        "api-key": "API key not yet defined.",
+        "index-alias": "23",
+        "operational-state": "elasticsearch-client-interface-1-0:OPERATIONAL_STATE_TYPE_NOT_YET_DEFINED",
+        "life-cycle-state": "elasticsearch-client-interface-1-0:LIFE_CYCLE_STATE_TYPE_NOT_YET_DEFINED"
+      },
+      {
+        "es-name": "mwdiEsClient",
+        "url": "http://127.0.0.1:3015",
+        "api-key": "API key not yet defined.",
+        "index-alias": "7",
+        "operational-state": "elasticsearch-client-interface-1-0:OPERATIONAL_STATE_TYPE_NOT_YET_DEFINED",
+        "life-cycle-state": "elasticsearch-client-interface-1-0:LIFE_CYCLE_STATE_TYPE_NOT_YET_DEFINED"
+      }
+    ],
+    "historical-error-list": [
+      {
+        "errored-function": "p1MeasureDomain",
+        "error-message": "general processing error",
+        "timestamp": "2026-10-28T14:30:00Z"
+      }
+    ],
+    "function": [
+      {
+        "name": "p1CreateDcFromStartupDS",
+        "task": "administrative",
+        "description": "Loads DomainController contents from ElasticSearch",
+        "parameter": []
+      },
+      {
+        "name": "p1LoadEsAddresses",
+        "task": "administrative",
+        "description": "Loads ElasticSearch address information from configFile",
+        "parameter": []
+      },
+      {
+        "name": "p1LoadParameters",
+        "task": "administrative",
+        "description": "Loads the parameters of the defined Function (input) and its sub-Functions from the configFile",
+        "parameter": []
+      },
+      {
+        "name": "p1ManageFirmware",
+        "task": "administrative",
+        "description": "Startup of the autonomous firmware management",
+        "parameter": []
+      },
+      {
+        "name": "p1Pulser",
+        "task": "administrative",
+        "description": "Cyclically invokes functions",
+        "parameter": []
+      },
+      {
+        "name": "p1ResolveEsAddress",
+        "task": "administrative",
+        "description": "Resolves ElasticSearch address",
+        "parameter": []
+      },
+      {
+        "name": "p1TrimHistoricalErrorList",
+        "task": "administrative",
+        "description": "Manages the length of historicalErrorList",
+        "parameter": [
+          {
+            "name": "maximumLength",
+            "description": "Maximum length of the historical error list",
+            "owner": "platform",
+            "value": "200",
+            "pattern": "^[0-9]{1,4}$"
+          }
+        ]
+      },
+      {
+        "name": "createDeviceModel",
+        "task": "interpretation",
+        "description": "Creates a new DeviceModel incl. its MeasurementFunctions parameters",
+        "parameter": [
+          {
+            "name": "updateHwFunction",
+            "description": "Superordinate function that calls the hardware extraction functions",
+            "owner": "platform",
+            "value": "p1MeasureHw",
+            "pattern": "^p[1-9][0-9]?UpdateHw$"
+          },
+          {
+            "name": "updateFwFunction",
+            "description": "Superordinate function that calls the firmware extraction functions",
+            "owner": "platform",
+            "value": "p1MeasureFw",
+            "pattern": "^p[1-9][0-9]?UpdateFw$"
+          }
+        ]
+      },
+      {
+        "name": "deleteDeviceModel",
+        "task": "interpretation",
+        "description": "Deletes a DeviceModel incl. its MeasurementFunctions parameters",
+        "parameter": [
+          {
+            "name": "updateHwFunction",
+            "description": "Superordinate function that calls the hardware extraction functions",
+            "owner": "platform",
+            "value": "p1MeasureHw",
+            "pattern": "^p[1-9][0-9]?UpdateHw$"
+          },
+          {
+            "name": "updateFwFunction",
+            "description": "Superordinate function that calls the firmware extraction functions",
+            "owner": "platform",
+            "value": "p1MeasureFw",
+            "pattern": "^p[1-9][0-9]?UpdateFw$"
+          }
+        ]
+      },
+      {
+        "name": "p1CreateDevices",
+        "task": "interpretation",
+        "description": "Creates devices in RunningDS",
+        "parameter": []
+      },
+      {
+        "name": "p1DeleteDevices",
+        "task": "interpretation",
+        "description": "Deletes devices from RunningDS",
+        "parameter": [
+          {
+            "name": "maximumPermissibleAge",
+            "description": "Maximum permitted age of the device data in the OperationalDS in hours",
+            "owner": "platform",
+            "value": "336",
+            "pattern": "^[0-9]{1,4}$"
+          }
+        ]
+      },
+      {
+        "name": "p1PurgeDeviceGroups",
+        "task": "interpretation",
+        "description": "Purges DeviceGroups from RunningDS",
+        "parameter": [
+          {
+            "name": "deleteDeviceGroupServiceName",
+            "description": "Name of the service used to delete a DeviceGroup from RunningDS",
+            "owner": "platform",
+            "value": "/delete-device-group",
+            "pattern": "^/[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        ]
+      },
+      {
+        "name": "updateDeviceModel",
+        "task": "interpretation",
+        "description": "Updates the MeasurementFunctions of an already documented DeviceModel",
+        "parameter": [
+          {
+            "name": "updateHwFunction",
+            "description": "Superordinate function that calls the hardware extraction functions",
+            "owner": "platform",
+            "value": "p1MeasureHw",
+            "pattern": "^p[1-9][0-9]?UpdateHw$"
+          },
+          {
+            "name": "updateFwFunction",
+            "description": "Superordinate function that calls the firmware extraction functions",
+            "owner": "platform",
+            "value": "p1MeasureFw",
+            "pattern": "^p[1-9][0-9]?UpdateFw$"
+          }
+        ]
+      },
+      {
+        "name": "p1ExtractSeparatedAppToo",
+        "task": "measurement",
+        "description": "Extracts activatable firmware components of classes package and application software",
+        "parameter": []
+      },
+      {
+        "name": "p1ExtractSeparatedBootWebOduToo",
+        "task": "measurement",
+        "description": "Extracts activatable firmware components with firmwareComponentName starting with IDU, Boo, Web, Rad, or ODU",
+        "parameter": []
+      },
+      {
+        "name": "p1ExtractSeparatedNpuRauToo",
+        "task": "measurement",
+        "description": "Extracts activatable firmware components of classes package or with NPU3 C or RAU as related equipment",
+        "parameter": []
+      },
+      {
+        "name": "p1ExtractSingleFirmware",
+        "task": "measurement",
+        "description": "Extracts a single activatable firmware component",
+        "parameter": []
+      },
+      {
+        "name": "p1ListUpdatedCcs",
+        "task": "measurement",
+        "description": "Lists ControlConstructs that have been updated in MWDI",
+        "parameter": [
+          {
+            "name": "maxAge",
+            "description": "p1ListUpdatedCcs compares the lastSuccessfulCompleteControlConstructUpdateTime of MWDI with its lastExaminationTime. If lastExaminationTime would be very old (e.g., default value), maxAge is limiting the number of entries in updatedMountNames. It is recommended to chose maxAge at least a little higher than the update period to avoid slips",
+            "owner": "platform",
+            "value": "485",
+            "pattern": "^[0-9]{1,5}$"
+          },
+          {
+            "name": "metaDataTablePath",
+            "description": "Path to the meta-data table in MWDI",
+            "owner": "platform",
+            "value": "/meta-data-table"
+          }
+        ]
+      },
+      {
+        "name": "p1MeasureDevice",
+        "task": "measurement",
+        "description": "Interprets an updated ControlConstruct from MWDI",
+        "parameter": []
+      },
+      {
+        "name": "p1MeasureDomain",
+        "task": "measurement",
+        "description": "Updates the OperationalDS",
+        "parameter": [
+          {
+            "name": "listUpdatedCcsFunctionName",
+            "description": "Name of the function that provides the list of updated ControlConstructs",
+            "owner": "platform",
+            "value": "p1ListUpdatedCcs",
+            "pattern": "^p[1-9][0-9]?[A-Za-z0-9]{3,}$"
+          },
+          {
+            "name": "measureDeviceFunctionName",
+            "description": "Name of the function that updates the device information in the OperationalDS",
+            "owner": "platform",
+            "value": "p1MeasureDevice",
+            "pattern": "^p[1-9][0-9]?[A-Za-z0-9]{3,}$"
+          },
+          {
+            "name": "mwdiEsName",
+            "description": "Name of the Elasticsearch index to be used for loading the MWDI data",
+            "owner": "platform",
+            "value": "mwdiEsClient"
+          }
+        ]
+      },
+      {
+        "name": "p1MeasureFw",
+        "task": "measurement",
+        "description": "Updates deviceModel specific firmware composition in OperationalDS",
+        "parameter": [
+          {
+            "name": "OptiXRTN950",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN950F",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN950N",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN9051A",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN9052A",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN9052E",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN380",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN380AX",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN380H",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN9052F",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN6900",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "MINI-LINK 6352",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSingleFirmware",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "MINI-LINK Traffic Node",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSeparatedNpuRauToo",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "MINI-LINK 6600",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSeparatedAppToo",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "ALCplus2e",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSeparatedBootWebOduToo",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "AGS20",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSeparatedBootWebOduToo",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "AGS20L",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSeparatedBootWebOduToo",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "ALFO80",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractSeparatedBootWebOduToo",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          }
+        ]
+      },
+      {
+        "name": "p1MeasureHw",
+        "task": "measurement",
+        "description": "Updates deviceModel specific hardware dependencies in OperationalDS",
+        "parameter": [
+          {
+            "name": "OptiXRTN950",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN950F",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN950N",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN9051A",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN9052A",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN9052E",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN380",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN380AX",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN380H",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN9052F",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "OptiXRTN6900",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "MINI-LINK 6352",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "MINI-LINK Traffic Node",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "MINI-LINK 6600",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "ALCplus2e",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "AGS20",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "AGS20L",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "ALFO80",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          }
+        ]
+      },
+      {
+        "name": "p1ValidationManager",
+        "task": "validation",
+        "description": "Orchestrates validation of CandidateDS",
+        "parameter": []
+      }
+    ],
+    "validation-sequence": [],
+    "pulser": [
+      {
+        "target-function": "p1MeasureDomain",
+        "is-activated": true,
+        "period-length": 487,
+        "next-time": "2025-03-08T00:00:00+01:00",
+        "ending-time": "2040-12-31T23:59:59+01:00"
+      },
+      {
+        "target-function": "p1TrimHistoricalErrorList",
+        "is-activated": true,
+        "period-length": 11093,
+        "next-time": "2025-03-08T00:00:00+01:00",
+        "ending-time": "2040-12-31T23:59:59+01:00"
+      },
+      {
+        "target-function": "p1CreateDevices",
+        "is-activated": true,
+        "period-length": 10831,
+        "next-time": "2025-03-08T00:00:00+01:00",
+        "ending-time": "2040-12-31T23:59:59+01:00"
+      },
+      {
+        "target-function": "p1DeleteDevices",
+        "is-activated": true,
+        "period-length": 11113,
+        "next-time": "2025-03-08T00:00:00+01:00",
+        "ending-time": "2040-12-31T23:59:59+01:00"
+      },
+      {
+        "target-function": "p1PurgeDeviceGroups",
+        "is-activated": true,
+        "period-length": 43201,
+        "next-time": "2025-03-08T00:00:00+01:00",
+        "ending-time": "2040-12-31T23:59:59+01:00"
+      }
+    ],
+    "to-do-code": [],
+    "to-do": [],
+    "network-control-domain": [
+      {
+        "storage": "running",
+        "server": [
+          {
+            "label": "firmware-server",
+            "user-name": "example-user",
+            "password": "MOCK_PASSWORD_01",
+            "ssh-key": "MOCK_SSH_KEY_01"
+          },
+          {
+            "label": "firmware-server-complete-02",
+            "user-name": "mock-user-02",
+            "password": "MOCK_PASSWORD_02",
+            "ssh-key": "MOCK_SSH_KEY_02"
+          },
+          {
+            "label": "firmware-server-no-password",
+            "user-name": "mock-user-03",
+            "password": "",
+            "ssh-key": "MOCK_SSH_KEY_03"
+          },
+          {
+            "label": "firmware-server-no-ssh-key",
+            "user-name": "mock-user-04",
+            "password": "MOCK_PASSWORD_04",
+            "ssh-key": ""
+          },
+          {
+            "label": "firmware-server-no-username",
+            "user-name": "",
+            "password": "MOCK_PASSWORD_05",
+            "ssh-key": "MOCK_SSH_KEY_05"
+          },
+          {
+            "label": "firmware-server-with-attributes-set-as-empty-string",
+            "user-name": "",
+            "password": "",
+            "ssh-key": ""
+          },
+          {
+            "label": "firmware-server-with-no-attributes-present",
+            "user-name": "username-updated"
+          },
+          {
+            "label": "firmware-server-delete-test",
+            "user-name": "mock-user-06",
+            "password": "MOCK_PASSWORD_06",
+            "ssh-key": "MOCK_SSH_KEY_06"
+          },
+          {
+            "label": "firmware-resource-new",
+            "user-name": "new_firmware",
+            "password": "new_firmware_resource",
+            "ssh-key": "firmware_07"
+          },
+          {
+            "label": "firmware-resource-new-2",
+            "user-name": "new_firmware_2",
+            "password": "new_firmware_resource_2",
+            "ssh-key": "firmware_08"
+          },
+          {
+            "label": "firmware-resource-new-3",
+            "user-name": "new_firmware_3",
+            "password": "new_firmware_resource_3",
+            "ssh-key": "firmware_09"
+          },
+          {
+            "label": "",
+            "user-name": "new_firmware_x",
+            "password": "new_firmware_resource_x",
+            "ssh-key": "firmware_0x"
+          },
+          {
+            "label": "checking-only-with-server-label",
+            "user-name": "only-username",
+            "password": "only-password-updated",
+            "ssh-key": "only-SSH-KEY-updated"
+          },
+          {
+            "label": "  ",
+            "user-name": "string",
+            "password": "string",
+            "ssh-key": "string"
+          },
+          {
+            "label": "updating-all-the-fields",
+            "user-name": "updating-all-three-fields",
+            "password": "updating-all-three-fields",
+            "ssh-key": "updating-all-three-fields"
+          },
+          {
+            "label": "null-optional-cred"
+          }
+        ],
+        "firmware-resource": [
+          {
+            "name": "HuaweiFirmware",
+            "version": "1.2.4",
+            "server": "firmware-server-complete-02",
+            "source-uri": "127.0.0.1:21//internal-server/releases/",
+            "file-name": "radio-unit-1.2.4.bin"
+          },
+		   {
+            "name": "HuaweiFirmware",
+            "version": "1.2.3",
+            "server": "firmware-server-complete-02",
+            "source-uri": "127.0.0.1:21//internal-server/releases/",
+            "file-name": "radio-unit-1.2.4.bin"
+          },
+          {
+            "name": "EricssonFirmware",
+            "version": "5.0.1",
+            "server": "  ",
+            "source-uri": "ahdbhasdhg",
+            "file-name": "string"
+          },
+          {
+            "name": "DeleteTestFirmware",
+            "version": "1.0.0",
+            "server": "firmware-server-complete-02",
+            "source-uri": "127.0.0.1:21//internal-server/delete-test/",
+            "file-name": "delete-test-1.0.0.bin"
+          },
+          {
+            "name": "ApprovalCleanupFirmware",
+            "version": "2.0.0",
+            "server": "firmware-server",
+            "source-uri": "127.0.0.1:21//internal-server/approval-cleanup/",
+            "file-name": "approval-cleanup-2.0.0.bin"
+          }
+        ],
+        "device-model": [
+          {
+            "name": "ALC_42%",
+            "approval": [
+              "HuaweiFirmware,1.2.3",
+              "HuaweiFirmware,1.2.4",
+              "ApprovalCleanupFirmware,2.0.0"
+            ],
+            "default-device-group": "ALC_42%"
+          },
+          {
+            "name": "DM-Update-Test",
+            "approval": [
+              "HuaweiFirmware,1.2.3"
+            ],
+            "default-device-group": "DM-Update-Test"
+          },
+          {
+            "name": "DM-Delete-Test",
+            "approval": [
+              "HuaweiFirmware,1.2.4"
+            ],
+            "default-device-group": "DM-Delete-Test"
+          },
+          {
+            "name": "DM-Referenced-Test",
+            "approval": [
+              "ApprovalCleanupFirmware,2.0.0"
+            ],
+            "default-device-group": "DM-Referenced-Test"
+          }
+        ],
+        "device-group": [
+          {
+            "label": "ALC_42%",
+            "device-model": "ALC_42%",
+            "target-firmware-list": [
+              {
+                "resource": "HuaweiFirmware,1.2.3",
+                "status": "stand-by"
+              }
+            ],
+            "device": [
+              "radio-001"
+            ]
+          },
+          {
+            "label": "DM-Update-Test",
+            "device-model": "DM-Update-Test",
+            "target-firmware-list": [
+              {
+                "resource": "HuaweiFirmware,1.2.3",
+                "status": "stand-by"
+              }
+            ],
+            "device": [
+              "dm-update-radio-001"
+            ]
+          },
+          {
+            "label": "DM-Referenced-Test",
+            "device-model": "DM-Referenced-Test",
+            "target-firmware-list": [
+              {
+                "resource": "ApprovalCleanupFirmware,2.0.0",
+                "status": "stand-by"
+              }
+            ],
+            "device": [
+              "dm-referenced-radio-001"
+            ]
+          }
+        ],
+        "device": [
+          {
+            "mount-name": "radio-001",
+            "device-model": "ALC_42%",
+            "last-update": "2026-10-29T00:00:00Z",
+            "firmware-list": [
+              {
+                "name": "HuaweiFirmware",
+                "version": "1.2.3",
+                "status": "stand-by"
+              }
+            ]
+          },
+          {
+            "mount-name": "dm-update-radio-001",
+            "device-model": "DM-Update-Test",
+            "last-update": "2026-11-27T00:00:00Z",
+            "firmware-list": [
+              {
+                "name": "HuaweiFirmware",
+                "version": "1.2.3",
+                "status": "stand-by"
+              }
+            ]
+          },
+          {
+            "mount-name": "dm-referenced-radio-001",
+            "device-model": "DM-Referenced-Test",
+            "last-update": "2026-11-27T00:00:00Z",
+            "firmware-list": [
+              {
+                "name": "ApprovalCleanupFirmware",
+                "version": "2.0.0",
+                "status": "stand-by"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "storage": "candidate",
+        "server": [
+          {
+            "label": "firmware-server",
+            "user-name": "example-user",
+            "password": "MOCK_PASSWORD_01",
+            "ssh-key": "MOCK_SSH_KEY_01"
+          },
+          {
+            "label": "firmware-server-complete-02",
+            "user-name": "mock-user-02",
+            "password": "MOCK_PASSWORD_02",
+            "ssh-key": "MOCK_SSH_KEY_02"
+          },
+          {
+            "label": "firmware-server-no-password",
+            "user-name": "mock-user-03",
+            "password": "",
+            "ssh-key": "MOCK_SSH_KEY_03"
+          },
+          {
+            "label": "firmware-server-no-ssh-key",
+            "user-name": "mock-user-04",
+            "password": "MOCK_PASSWORD_04",
+            "ssh-key": ""
+          },
+          {
+            "label": "firmware-server-no-username",
+            "user-name": "",
+            "password": "MOCK_PASSWORD_05",
+            "ssh-key": "MOCK_SSH_KEY_05"
+          },
+          {
+            "label": "firmware-server-with-attributes-set-as-empty-string",
+            "user-name": "",
+            "password": "",
+            "ssh-key": ""
+          },
+          {
+            "label": "firmware-server-with-no-attributes-present",
+            "user-name": "username-updated"
+          },
+          {
+            "label": "firmware-server-delete-test",
+            "user-name": "mock-user-06",
+            "password": "MOCK_PASSWORD_06",
+            "ssh-key": "MOCK_SSH_KEY_06"
+          },
+          {
+            "label": "firmware-resource-new",
+            "user-name": "new_firmware",
+            "password": "new_firmware_resource",
+            "ssh-key": "firmware_07"
+          },
+          {
+            "label": "firmware-resource-new-2",
+            "user-name": "new_firmware_2",
+            "password": "new_firmware_resource_2",
+            "ssh-key": "firmware_08"
+          },
+          {
+            "label": "firmware-resource-new-3",
+            "user-name": "new_firmware_3",
+            "password": "new_firmware_resource_3",
+            "ssh-key": "firmware_09"
+          },
+          {
+            "label": "",
+            "user-name": "new_firmware_x",
+            "password": "new_firmware_resource_x",
+            "ssh-key": "firmware_0x"
+          },
+          {
+            "label": "checking-only-with-server-label",
+            "user-name": "only-username",
+            "password": "only-password-updated",
+            "ssh-key": "only-SSH-KEY-updated"
+          },
+          {
+            "label": "  ",
+            "user-name": "string",
+            "password": "string",
+            "ssh-key": "string"
+          },
+          {
+            "label": "updating-all-the-fields",
+            "user-name": "updating-all-three-fields",
+            "password": "updating-all-three-fields",
+            "ssh-key": "updating-all-three-fields"
+          },
+          {
+            "label": "null-optional-cred"
+          }
+        ],
+        "firmware-resource": [
+          {
+            "name": "HuaweiFirmware",
+            "version": "1.2.4",
+            "server": "firmware-server-complete-02",
+            "source-uri": "127.0.0.1:21//internal-server/releases/",
+            "file-name": "radio-unit-1.2.4.bin"
+          },
+          {
+            "name": "HuaweiFirmware",
+            "version": "1.2.3",
+            "server": "firmware-server",
+            "source-uri": "127.0.0.1:21//internal-server/releases/",
+            "file-name": "radio-unit-1.2.3.bin"
+          },
+          {
+            "name": "EricssonFirmware",
+            "version": "5.0.1",
+            "server": "  ",
+            "source-uri": "ahdbhasdhg",
+            "file-name": "string"
+          },
+          {
+            "name": "DeleteTestFirmware",
+            "version": "1.0.0",
+            "server": "firmware-server-complete-02",
+            "source-uri": "127.0.0.1:21//internal-server/delete-test/",
+            "file-name": "delete-test-1.0.0.bin"
+          },
+          {
+            "name": "ApprovalCleanupFirmware",
+            "version": "2.0.0",
+            "server": "firmware-server",
+            "source-uri": "127.0.0.1:21//internal-server/approval-cleanup/",
+            "file-name": "approval-cleanup-2.0.0.bin"
+          }
+        ],
+        "device-model": [
+          {
+            "name": "ALC_42%",
+            "approval": [
+              "HuaweiFirmware,1.2.3",
+              "HuaweiFirmware,1.2.4",
+              "ApprovalCleanupFirmware,2.0.0"
+            ],
+            "default-device-group": "ALC_42%"
+          }
+        ],
+        "device-group": [
+          {
+            "label": "ALC_42%",
+            "device-model": "ALC_42%",
+            "target-firmware-list": [
+              {
+                "resource": "HuaweiFirmware,1.2.3",
+                "status": "stand-by"
+              }
+            ],
+            "device": [
+              "radio-001"
+            ]
+          }
+        ],
+        "device": [
+          {
+            "mount-name": "radio-001",
+            "device-model": "ALC_42%",
+            "last-update": "2026-10-29T00:00:00Z",
+            "firmware-list": [
+              {
+                "name": "HuaweiFirmware",
+                "version": "1.2.3",
+                "status": "stand-by"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

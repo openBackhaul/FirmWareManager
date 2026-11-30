@@ -1,0 +1,96 @@
+{
+    "server": [
+         {
+            "label": "firmware-server",
+            "user-name": "example-user",
+            "password": "MOCK_PASSWORD_01",
+            "ssh-key": "MOCK_SSH_KEY_01"
+          },
+          {
+            "label": "firmware-server-complete-02",
+            "user-name": "mock-user-02",
+            "password": "MOCK_PASSWORD_02",
+            "ssh-key": "MOCK_SSH_KEY_02"
+          },
+          {
+            "label": "firmware-server-no-password",
+            "user-name": "mock-user-03",
+            "password": "",
+            "ssh-key": "MOCK_SSH_KEY_03"
+          },
+          {
+            "label": "firmware-server-no-ssh-key",
+            "user-name": "mock-user-04",
+            "password": "MOCK_PASSWORD_04",
+            "ssh-key": ""
+          },
+          {
+            "label": "firmware-server-no-username",
+            "user-name": "",
+            "password": "MOCK_PASSWORD_05",
+            "ssh-key": "MOCK_SSH_KEY_05"
+          },
+          {
+            "label": "firmware-server-with-attributes-set-as-empty-string",
+            "user-name": "",
+            "password": "",
+            "ssh-key": ""
+          },
+          {
+            "label": "firmware-server-with-no-attributes-present"
+          },
+          {
+            "label": "firmware-server-delete-test",
+            "user-name": "mock-user-06",
+            "password": "MOCK_PASSWORD_06",
+            "ssh-key": "MOCK_SSH_KEY_06"
+          },
+          {
+            "label": "firmware-resource-new",
+            "user-name": "new_firmware",
+            "password": "new_firmware_resource",
+            "ssh-key": "firmware_07"
+          },
+          {
+            "label": "firmware-resource-new-2",
+            "user-name": "new_firmware_2",
+            "password": "new_firmware_resource_2",
+            "ssh-key": "firmware_08"
+          },
+          {
+            "label": "",
+            "user-name": "new_firmware_x",
+            "password": "new_firmware_resource_x",
+            "ssh-key": "firmware_0x"
+          },
+          {
+            "label": "checking-only-username",
+            "user-name": "only-username"
+          },
+           {
+            "label": "checking-only-with-password",
+             "password": "only-password-updated"
+          },
+           {
+            "label": "checking-only-with-SSH-key",
+             "ssh-key": "only-SSH-KEY-updated"
+          },
+          {
+            "label": "  ",
+            "user-name": "string",
+            "password": "string",
+            "ssh-key": "string"
+          },
+          {
+            "label": "updating-all-the-fields",
+            "user-name": "updating-all-three-fields",
+            "password": "updating-all-three-fields",
+            "ssh-key": "updating-all-three-fields"
+          },
+          {
+            "label": "null-optional-cred"
+          }
+    ]
+
+    
+}
