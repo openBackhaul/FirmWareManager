@@ -27,7 +27,7 @@
   },
   "workspaces": [
     "functions/*/*",
-    "packages/*"
+    "lib/*"
   ],
   "devDependencies": {
     "jest": "^29.7.0"
@@ -35,7 +35,7 @@
   "jest": {
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "<rootDir>/packages/"
+      "<rootDir>/lib/"
     ]
   }
 }
