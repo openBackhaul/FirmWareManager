@@ -5,6 +5,8 @@ The connector holds them in RAM, one instance per process, and offers querying, 
 
 **The datastores are RAM-only so far.** Nothing is written to a storage and nothing survives a restart, see [Open points](#open-points).
 
+This README is the reference. To learn how services and functions use the connector, read the [guide](GUIDE.md) first.
+
 ## Usage
 
 ```javascript
@@ -116,6 +118,8 @@ Everything else than "the ID exists / does not exist" is reported by an error. A
 | `PersistenceError` | The storage refused the write (cannot occur while the datastores are RAM-only) |
 
 ## WHERE clause
+
+The guide has [a complete table of the operators](GUIDE.md#the-where-clause) and [examples of `select`](GUIDE.md#examples).
 
 ```javascript
 {
