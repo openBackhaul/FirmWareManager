@@ -1,0 +1,23 @@
+{
+  "name": "@openbackhaul/datastore-connector",
+  "version": "0.1.0",
+  "description": "Storage-independent access to DomainController, RunningDS, CandidateDS and OperationalDS",
+  "license": "Apache-2.0",
+  "main": "./src/index.js",
+  "exports": {
+    ".": {
+      "import": "./src/index.mjs",
+      "require": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
