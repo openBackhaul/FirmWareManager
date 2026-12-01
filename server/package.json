@@ -14,6 +14,7 @@
   "license": "Unlicense",
   "private": true,
   "dependencies": {
+    "@openbackhaul/datastore-connector": "^0.1.0",
     "connect": "^3.2.0",
     "js-yaml": "^3.3.0",
     "oas3-tools": "^2.2.3",
@@ -25,9 +26,16 @@
     "pino-roll": "^2.2.0"
   },
   "workspaces": [
-    "functions/*/*"
+    "functions/*/*",
+    "lib/*"
   ],
   "devDependencies": {
     "jest": "^29.7.0"
+  },
+  "jest": {
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/lib/"
+    ]
   }
 }
