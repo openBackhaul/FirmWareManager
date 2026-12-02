@@ -1,0 +1,14 @@
+{
+  "name": "mw-sdn-p1-load-parameters",
+  "version": "1.0.0",
+  "description": "Loads the parameters of the defined Function (input) and its sub-Functions from the configFile",
+  "main": "P1LoadParameters.js",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
