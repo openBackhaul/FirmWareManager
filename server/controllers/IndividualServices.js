@@ -361,26 +361,16 @@ module.exports.listExistingDeviceGroups = async function listExistingDeviceGroup
   ExecutionAndTraceService.recordServiceRequest(xCorrelator, traceIndicator, user, originator, req.url, responseCode, req.body, responseBodyToDocument, execTime);
 };
 
-module.exports.listExistingDeviceModels = async function listExistingDeviceModels(req, res, next, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  let startTime = process.hrtime();
+module.exports.listExistingDeviceModels = function listExistingDeviceModels(req, res, next, user, originator, xCorrelator, traceIndicator, customerJourney) {
   let responseCode = responseCodeEnum.code.OK;
-  let responseBodyToDocument = {};
-  await IndividualServices.listExistingDeviceModels(user, originator, xCorrelator, traceIndicator, customerJourney)
-    .then(async function (responseBody) {
-      responseBodyToDocument = responseBody;
-      let responseHeader = await RestResponseHeader.createResponseHeader(xCorrelator, startTime, req.url);
-      RestResponseBuilder.buildResponse(res, responseCode, responseBody, responseHeader);
+  IndividualServices.listExistingDeviceModels(user, originator, xCorrelator, traceIndicator, customerJourney)
+    .then(function (response) {
+      responseBuilder.buildResponse(res, responseCode, response);
     })
-    .catch(async function (responseBody) {
-      let responseHeader = await RestResponseHeader.createResponseHeader(xCorrelator, startTime, req.url, -1);
-      let sentResp = RestResponseBuilder.buildResponse(res, undefined, responseBody, responseHeader);
+    .catch(function (response) {
+      let sentResp = responseBuilder.buildResponse(res, response.code, response);
       responseCode = sentResp.code;
-      responseBodyToDocument = sentResp.body;
     });
-  let execTime = await RestResponseHeader.executionTimeInMilliseconds(startTime);
-  if (!execTime) execTime = 0;
-  else execTime = Math.round(execTime);
-  ExecutionAndTraceService.recordServiceRequest(xCorrelator, traceIndicator, user, originator, req.url, responseCode, req.body, responseBodyToDocument, execTime);
 };
 
 module.exports.listExistingDevices = async function listExistingDevices(req, res, next, user, originator, xCorrelator, traceIndicator, customerJourney) {
