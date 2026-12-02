@@ -6,7 +6,7 @@ const { ERRORS } = require('./ErrorsEnum');
 
 let logger;
 try {
-  logger = require('../../../service/LoggingService.js').getLogger();
+  logger = require('@openbackhaul/logging-service').getLogger();
 } catch (e) {
   // Fallback if pino/LoggingService is not available
   logger = {
