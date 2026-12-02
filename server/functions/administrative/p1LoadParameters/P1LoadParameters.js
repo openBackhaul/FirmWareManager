@@ -3,17 +3,9 @@
 const fs = require('fs');
 const path = require('path');
 const { ERRORS } = require('./ErrorsEnum');
+  
+const logger = require('@openbackhaul/logging-service').getLogger();
 
-let logger;
-try {
-  logger = require('@openbackhaul/logging-service').getLogger();
-} catch (e) {
-  // Fallback if pino/LoggingService is not available
-  logger = {
-    error: (...args) => console.error('[p1LoadParameters]', ...args),
-    info: (...args) => console.info('[p1LoadParameters]', ...args)
-  };
-}
 
 /**
  * Validates that the configFile has the expected schema.
