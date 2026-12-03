@@ -1,5 +1,6 @@
 'use strict';
 
+// TODO: the configFile and functionName messages are unused, p1LoadParameters errors are passed through.
 const ERRORS = Object.freeze({
   CONFIG_FILE_NOT_ACCESSIBLE: 'configFile not found or not accessible',
   CONFIG_FILE_INVALID_JSON: 'configFile is not valid JSON',
