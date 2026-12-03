@@ -344,7 +344,7 @@ describe('P1LoadEsAddresses', () => {
       await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
     });
 
-    test('should fail when the resolve function is unknown', async () => {
+    test('should fail when resolveEsAddressFunctionName is not p1ResolveEsAddress', async () => {
       const parameters = buildParameters();
       parameters.parameter[0].value = 'p2ResolveEsAddress';
       parameters['sub-function'][0] = { ...resolveSubFunction, 'function-name': 'p2ResolveEsAddress' };

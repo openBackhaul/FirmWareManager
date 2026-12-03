@@ -27,17 +27,11 @@ const p1LoadParameters = require('mw-sdn-p1-load-parameters');
 const p1ResolveEsAddress = require('mw-sdn-p1-resolve-es-address');
 const { toParameterTree } = require('./parameterTree');
 
-const FUNCTION_NAME = 'p1LoadEsAddresses';
-const LOAD_PARAMETERS_FUNCTION_NAME = 'p1LoadParameters';
+const P1_LOAD_ES_ADDRESSES = 'p1LoadEsAddresses';
+const P1_LOAD_PARAMETERS = 'p1LoadParameters';
+const P1_RESOLVE_ES_ADDRESS = 'p1ResolveEsAddress';
 const RESOLVE_ES_ADDRESS_PARAMETER = 'resolveEsAddressFunctionName';
 const ES_NAME_PURPOSE = 'esName';
-
-/**
- * Functions that can be configured as [resolveEsAddressFunctionName], by name.
- */
-const RESOLVE_ES_ADDRESS_FUNCTIONS = {
-  p1ResolveEsAddress,
-};
 
 const ES_ADDRESS_FIELDS = [
   'url',
@@ -70,12 +64,13 @@ function parameterList(parameters) {
 
 /**
  * [resolveEsAddressFunctionName] from [/parameters/parameter=resolveEsAddressFunctionName/value]
+ * Only p1ResolveEsAddress is supported: any other value is a configuration error.
  */
 function readResolveEsAddressFunctionName(parameters) {
   const entry = parameterList(parameters)
     .find((item) => item?.['parameter-name'] === RESOLVE_ES_ADDRESS_PARAMETER);
-  if (typeof entry?.value !== 'string' || entry.value === '') {
-    throw new FunctionError(FUNCTION_NAME, ERRORS.GENERAL_PROCESSING_ERROR);
+  if (entry?.value !== P1_RESOLVE_ES_ADDRESS) {
+    throw new FunctionError(P1_LOAD_ES_ADDRESSES, ERRORS.GENERAL_PROCESSING_ERROR);
   }
   return entry.value;
 }
@@ -96,7 +91,7 @@ function readSubFunctionParameters(parameters, functionName) {
   const subFunctionList = Array.isArray(parameters?.['sub-function']) ? parameters['sub-function'] : [];
   const subFunction = subFunctionList.find((item) => item?.['function-name'] === functionName);
   if (!subFunction) {
-    throw new FunctionError(FUNCTION_NAME, ERRORS.GENERAL_PROCESSING_ERROR);
+    throw new FunctionError(P1_LOAD_ES_ADDRESSES, ERRORS.GENERAL_PROCESSING_ERROR);
   }
   return subFunction;
 }
@@ -128,39 +123,35 @@ function toLoadParametersMessage(error) {
 async function loadParameters(inputConfigFile) {
   let result;
   try {
-    result = await p1LoadParameters.run({ 'function-name': FUNCTION_NAME, configFile: inputConfigFile });
+    result = await p1LoadParameters.run({ 'function-name': P1_LOAD_ES_ADDRESSES, configFile: inputConfigFile });
   } catch (error) {
-    throw new FunctionError(LOAD_PARAMETERS_FUNCTION_NAME, toLoadParametersMessage(error));
+    throw new FunctionError(P1_LOAD_PARAMETERS, toLoadParametersMessage(error));
   }
 
   const configFile = result?.['config-file'] ?? result?.configFile;
   if (!result?.parameters || typeof result.parameters !== 'object' || !configFile || typeof configFile !== 'object') {
-    throw new FunctionError(LOAD_PARAMETERS_FUNCTION_NAME, ERRORS.UNKNOWN_ERROR_OCCURRED);
+    throw new FunctionError(P1_LOAD_PARAMETERS, ERRORS.UNKNOWN_ERROR_OCCURRED);
   }
 
   try {
     return { parameters: toParameterTree(result.parameters, configFile), configFile };
   } catch (error) {
     // The configFile references a profile that does not exist
-    logger.error(`${FUNCTION_NAME}: parameters could not be resolved: ${error.message}`);
-    throw new FunctionError(LOAD_PARAMETERS_FUNCTION_NAME, ERRORS.CONFIG_FILE_INVALID_SCHEMA);
+    logger.error(`${P1_LOAD_ES_ADDRESSES}: parameters could not be resolved: ${error.message}`);
+    throw new FunctionError(P1_LOAD_PARAMETERS, ERRORS.CONFIG_FILE_INVALID_SCHEMA);
   }
 }
 
-async function resolveEsAddress(resolveFunctionName, subFunctionParameters, configFile, esName) {
-  const resolve = RESOLVE_ES_ADDRESS_FUNCTIONS[resolveFunctionName]?.run;
-  if (typeof resolve !== 'function') {
-    throw new FunctionError(FUNCTION_NAME, ERRORS.GENERAL_PROCESSING_ERROR);
-  }
+async function resolveEsAddress(subFunctionParameters, configFile, esName) {
   try {
-    const result = await resolve({ parameters: subFunctionParameters, configFile, esName });
+    const result = await p1ResolveEsAddress.run({ parameters: subFunctionParameters, configFile, esName });
     const esAddress = result?.esAddress ?? result?.['es-address'];
     if (!esAddress || typeof esAddress !== 'object') {
       throw new Error(ERRORS.UNKNOWN_ERROR_OCCURRED);
     }
     return esAddress;
   } catch (error) {
-    throw new FunctionError(resolveFunctionName, toKnownMessage(error, ERRORS.UNKNOWN_ERROR_OCCURRED));
+    throw new FunctionError(P1_RESOLVE_ES_ADDRESS, toKnownMessage(error, ERRORS.UNKNOWN_ERROR_OCCURRED));
   }
 }
 
@@ -187,8 +178,8 @@ async function writeEsAddress(connector, entry) {
       await connector.insert(DomainController, EsAddress, entry['es-name'], entry);
     }
   } catch (error) {
-    logger.error(`${FUNCTION_NAME}: es-address ${entry['es-name']} could not be written: ${error.message}`);
-    throw new FunctionError(FUNCTION_NAME, ERRORS.GENERAL_PROCESSING_ERROR);
+    logger.error(`${P1_LOAD_ES_ADDRESSES}: es-address ${entry['es-name']} could not be written: ${error.message}`);
+    throw new FunctionError(P1_LOAD_ES_ADDRESSES, ERRORS.GENERAL_PROCESSING_ERROR);
   }
 }
 
@@ -208,7 +199,7 @@ async function writeHistoricalError(erroredFunction, errorMessage) {
     );
   } catch (error) {
     // The original error is returned to the requestor anyway
-    logger.error(`${FUNCTION_NAME}: historical error could not be written: ${error.message}`);
+    logger.error(`${P1_LOAD_ES_ADDRESSES}: historical error could not be written: ${error.message}`);
   }
 }
 
@@ -222,7 +213,7 @@ async function run(input) {
   try {
     const inputConfigFile = input?.configFile;
     if (!inputConfigFile || typeof inputConfigFile !== 'object' || Array.isArray(inputConfigFile)) {
-      throw new FunctionError(FUNCTION_NAME, ERRORS.CONFIG_FILE_NOT_FOUND);
+      throw new FunctionError(P1_LOAD_ES_ADDRESSES, ERRORS.CONFIG_FILE_NOT_FOUND);
     }
     const connector = await getConnector();
     const { parameters, configFile } = await loadParameters(inputConfigFile);
@@ -231,14 +222,14 @@ async function run(input) {
     const subFunctionParameters = readSubFunctionParameters(parameters, resolveFunctionName);
 
     for (const esName of readEsNames(parameters)) {
-      const esAddress = await resolveEsAddress(resolveFunctionName, subFunctionParameters, configFile, esName);
+      const esAddress = await resolveEsAddress(subFunctionParameters, configFile, esName);
       await writeEsAddress(connector, toEsAddressEntry(esName, esAddress));
     }
     return 'ok';
   } catch (error) {
-    const erroredFunction = error instanceof FunctionError ? error.erroredFunction : FUNCTION_NAME;
+    const erroredFunction = error instanceof FunctionError ? error.erroredFunction : P1_LOAD_ES_ADDRESSES;
     const errorMessage = error instanceof FunctionError ? error.message : ERRORS.GENERAL_PROCESSING_ERROR;
-    logger.error(`${FUNCTION_NAME}: ${erroredFunction} failed: ${errorMessage}`);
+    logger.error(`${P1_LOAD_ES_ADDRESSES}: ${erroredFunction} failed: ${errorMessage}`);
     await writeHistoricalError(erroredFunction, errorMessage);
     throw new Error(errorMessage);
   }
@@ -248,8 +239,8 @@ async function getConnector() {
   try {
     return await DatastoreConnector.getInstance();
   } catch (error) {
-    logger.error(`${FUNCTION_NAME}: DomainController not available: ${error.message}`);
-    throw new FunctionError(FUNCTION_NAME, ERRORS.GENERAL_PROCESSING_ERROR);
+    logger.error(`${P1_LOAD_ES_ADDRESSES}: DomainController not available: ${error.message}`);
+    throw new FunctionError(P1_LOAD_ES_ADDRESSES, ERRORS.GENERAL_PROCESSING_ERROR);
   }
 }
 
