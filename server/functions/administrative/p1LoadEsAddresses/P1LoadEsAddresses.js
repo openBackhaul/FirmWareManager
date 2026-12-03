@@ -11,7 +11,7 @@
  *   see spec/ALTERNATIVE_A_FUNCTION_PACKAGES.md §3 rule 2.
  * Output: 'ok'
  * Error: rejects with an Error whose message is one of ERRORS (ErrorsEnum.js);
- *   the error is also written to the historical error list of the DomainController.
+ *   the error is also written to the historical error list of the DomainController TODO.
  * Processing: p1LoadParameters, {resolveEsAddressFunctionName} for every esName
  */
 
@@ -31,7 +31,6 @@ const P1_LOAD_ES_ADDRESSES = 'p1LoadEsAddresses';
 const P1_LOAD_PARAMETERS = 'p1LoadParameters';
 const P1_RESOLVE_ES_ADDRESS = 'p1ResolveEsAddress';
 const RESOLVE_ES_ADDRESS_PARAMETER = 'resolveEsAddressFunctionName';
-const ES_NAME_PURPOSE = 'esName';
 
 const ES_ADDRESS_FIELDS = [
   'url',
@@ -44,7 +43,7 @@ const ES_ADDRESS_FIELDS = [
 
 /**
  * Error carrying the name of the Function it comes from,
- * to be written as errored-function to the historical error list.
+ * to be written as errored-function to the historical error list TODO.
  */
 class FunctionError extends Error {
   constructor(erroredFunction, message) {
@@ -80,7 +79,7 @@ function readResolveEsAddressFunctionName(parameters) {
  */
 function readEsNames(parameters) {
   return parameterList(parameters)
-    .filter((item) => item?.purpose === ES_NAME_PURPOSE && typeof item.value === 'string' && item.value !== '')
+    .filter((item) => item?.purpose === 'esName' && typeof item.value === 'string' && item.value !== '')
     .map((item) => item.value);
 }
 
@@ -183,26 +182,6 @@ async function writeEsAddress(connector, entry) {
   }
 }
 
-async function writeHistoricalError(erroredFunction, errorMessage) {
-  const entry = {
-    'errored-function': erroredFunction,
-    'error-message': errorMessage,
-    timestamp: new Date().toISOString(),
-  };
-  try {
-    const connector = await DatastoreConnector.getInstance();
-    await connector.insert(
-      DatastoreName.DomainController,
-      DomainControllerObjectType.HistoricalError,
-      [entry['errored-function'], entry['error-message'], entry.timestamp].join(','),
-      entry
-    );
-  } catch (error) {
-    // The original error is returned to the requestor anyway
-    logger.error(`${P1_LOAD_ES_ADDRESSES}: historical error could not be written: ${error.message}`);
-  }
-}
-
 /**
  * @param {object} input
  * @param {object} input.configFile content of the configFile
@@ -230,7 +209,7 @@ async function run(input) {
     const erroredFunction = error instanceof FunctionError ? error.erroredFunction : P1_LOAD_ES_ADDRESSES;
     const errorMessage = error instanceof FunctionError ? error.message : ERRORS.GENERAL_PROCESSING_ERROR;
     logger.error(`${P1_LOAD_ES_ADDRESSES}: ${erroredFunction} failed: ${errorMessage}`);
-    await writeHistoricalError(erroredFunction, errorMessage);
+    // TODO: writeHistoricalError
     throw new Error(errorMessage);
   }
 }

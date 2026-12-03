@@ -11,7 +11,7 @@ jest.mock('@openbackhaul/datastore-connector', () => {
   return {
     DatastoreConnector: { getInstance: jest.fn(async () => connector) },
     DatastoreName: { DomainController: 'DomainController' },
-    DomainControllerObjectType: { EsAddress: 'es-address', HistoricalError: 'historical-error-list' },
+    DomainControllerObjectType: { EsAddress: 'es-address' },
     __connector: connector,
   };
 });
@@ -83,10 +83,6 @@ function functionProfile(uuid, name, parameterUuids, subFunctionUuids) {
   };
 }
 
-function historicalErrorInserts() {
-  return connector.insert.mock.calls.filter((call) => call[1] === 'historical-error-list');
-}
-
 function esAddressWrites(method) {
   return connector[method].mock.calls.filter((call) => call[1] === 'es-address');
 }
@@ -121,9 +117,6 @@ describe('P1LoadEsAddresses', () => {
     ])('should reject with configFile not found or not accessible on %s', async (_, input) => {
       await expect(moduleUnderTest.run(input)).rejects.toThrow(ERRORS.CONFIG_FILE_NOT_FOUND);
       expect(p1LoadParameters.run).not.toHaveBeenCalled();
-      const entry = historicalErrorInserts()[0][3];
-      expect(entry['errored-function']).toBe('p1LoadEsAddresses');
-      expect(entry['error-message']).toBe(ERRORS.CONFIG_FILE_NOT_FOUND);
     });
   });
 
@@ -197,11 +190,6 @@ describe('P1LoadEsAddresses', () => {
       expect(resolve).not.toHaveBeenCalled();
       expect(connector.insert).not.toHaveBeenCalled();
     });
-
-    test('should write no historical error on success', async () => {
-      await moduleUnderTest.run({ configFile });
-      expect(historicalErrorInserts()).toHaveLength(0);
-    });
   });
 
   describe('Errors of p1LoadParameters', () => {
@@ -211,17 +199,9 @@ describe('P1LoadEsAddresses', () => {
       ERRORS.CONFIG_FILE_INVALID_SCHEMA,
       ERRORS.FUNCTION_NAME_NOT_FOUND,
       ERRORS.UNKNOWN_ERROR_OCCURRED,
-    ])("should pass '%s' through and log it as p1LoadParameters error", async (message) => {
+    ])("should pass the p1LoadParameters error '%s' through", async (message) => {
       p1LoadParameters.run.mockRejectedValue(new Error(message));
       await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(message);
-
-      const inserts = historicalErrorInserts();
-      expect(inserts).toHaveLength(1);
-      const [, , objectId, entry] = inserts[0];
-      expect(entry['errored-function']).toBe('p1LoadParameters');
-      expect(entry['error-message']).toBe(message);
-      expect(entry.timestamp).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
-      expect(objectId).toBe(`p1LoadParameters,${message},${entry.timestamp}`);
       expect(resolve).not.toHaveBeenCalled();
     });
 
@@ -235,9 +215,6 @@ describe('P1LoadEsAddresses', () => {
     ])("should map the p1LoadParameters message '%s' to '%s'", async (message, expected) => {
       p1LoadParameters.run.mockRejectedValue(new Error(message));
       await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(expected);
-      const entry = historicalErrorInserts()[0][3];
-      expect(entry['errored-function']).toBe('p1LoadParameters');
-      expect(entry['error-message']).toBe(expected);
     });
 
     test('should map an unknown error message to unknown error occurred', async () => {
@@ -285,13 +262,11 @@ describe('P1LoadEsAddresses', () => {
         configFile: { 'core-model-1-4:control-construct': { 'profile-collection': { profile: [] } } },
       });
       await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.CONFIG_FILE_INVALID_SCHEMA);
-      expect(historicalErrorInserts()[0][3]['errored-function']).toBe('p1LoadParameters');
     });
 
     test('should reject with unknown error occurred when the result is incomplete', async () => {
       p1LoadParameters.run.mockResolvedValue({ parameters: buildParameters() });
       await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
-      expect(historicalErrorInserts()[0][3]['errored-function']).toBe('p1LoadParameters');
     });
   });
 
@@ -301,12 +276,9 @@ describe('P1LoadEsAddresses', () => {
       ERRORS.ES_CLIENT_LTP_NOT_FOUND,
       ERRORS.URL_COULD_NOT_BE_RESOLVED,
       ERRORS.LIFE_CYCLE_STATE_COULD_NOT_BE_RESOLVED,
-    ])("should pass '%s' through and log it as p1ResolveEsAddress error", async (message) => {
+    ])("should pass the p1ResolveEsAddress error '%s' through", async (message) => {
       resolve.mockRejectedValue(new Error(message));
       await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(message);
-      const entry = historicalErrorInserts()[0][3];
-      expect(entry['errored-function']).toBe('p1ResolveEsAddress');
-      expect(entry['error-message']).toBe(message);
     });
 
     test('should stop at the first failing esName', async () => {
@@ -334,7 +306,6 @@ describe('P1LoadEsAddresses', () => {
       parameters.parameter = parameters.parameter.filter((item) => item['parameter-name'] !== 'resolveEsAddressFunctionName');
       p1LoadParameters.run.mockResolvedValue({ parameters, 'config-file': configFile });
       await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
-      expect(historicalErrorInserts()[0][3]['errored-function']).toBe('p1LoadEsAddresses');
     });
 
     test('should fail when the sub-function of the resolve function is missing', async () => {
@@ -361,13 +332,6 @@ describe('P1LoadEsAddresses', () => {
     test('should fail when an es-address cannot be written', async () => {
       connector.update.mockRejectedValue(new Error('InvalidObjectError'));
       await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
-      expect(historicalErrorInserts()[0][3]['errored-function']).toBe('p1LoadEsAddresses');
-    });
-
-    test('should still reject with the original error when the historical error cannot be written', async () => {
-      p1LoadParameters.run.mockRejectedValue(new Error(ERRORS.CONFIG_FILE_NOT_FOUND));
-      connector.insert.mockRejectedValue(new Error('PersistenceError'));
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.CONFIG_FILE_NOT_FOUND);
     });
   });
 });
