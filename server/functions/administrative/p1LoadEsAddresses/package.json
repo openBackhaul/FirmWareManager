@@ -1,0 +1,22 @@
+{
+  "name": "mw-sdn-p1-load-es-addresses",
+  "version": "1.0.0",
+  "description": "Loads ElasticSearch addresses from the configuration file and makes them available at the DomainController.",
+  "main": "P1LoadEsAddresses.js",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "mw-sdn-p1-load-parameters": "1.0.0",
+    "mw-sdn-p1-resolve-es-address": "1.0.0"
+  },
+  "peerDependencies": {
+    "@openbackhaul/datastore-connector": "^0.1.0",
+    "@openbackhaul/logging-service": "^0.1.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
