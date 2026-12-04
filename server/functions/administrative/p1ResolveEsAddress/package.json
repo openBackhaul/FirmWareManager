@@ -1,0 +1,14 @@
+{
+  "name": "mw-sdn-p1-resolve-es-address",
+  "version": "1.0.0",
+  "description": "Composes the address information of an ElasticSearch from Parameters (StringProfile) and Interface (LTP) information.",
+  "main": "P1ResolveEsAddress.js",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

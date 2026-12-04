@@ -1,26 +1,41 @@
 'use strict';
 
 /**
- * p1ManageFirmware 1.0.0
- * Startup of the autonomous firmware management
- *
- * Spec: spec/Functions/Administrative/p1ManageFirmware/1.0.0
- *
- * Input: none
- * Error: Firmware management stopped due to an error
- *   rejects with an Error whose message is one of ERRORS (ErrorsEnum.js)
- * Processing: p1LoadEsAddresses, p1CreateDcFromStartupDS, p1Pulser
+ * p1ManageFirmware
+ * Startup of the autonomous firmware management.
  */
 
+const { DatastoreConnector } = require('@openbackhaul/datastore-connector');
+const { run: p1LoadParameters } = require('mw-sdn-p1-load-parameters');
+const { run: p1LoadEsAddresses } = require('mw-sdn-p1-load-es-addresses');
+const { run: p1CreateDcFromStartupDS } = require('mw-sdn-p1-create-dc-from-startup-ds');
+const logger = require('@openbackhaul/logging-service').getLogger();
 const { ERRORS } = require('./ErrorsEnum');
 
+const FUNCTION_NAME = 'p1ManageFirmware';
+
 /**
- * @param {object} [input] see Input above
- * @returns {Promise<*>} see the spec
+ * @returns {Promise<void>}
  */
-async function run(input) {
-  // TODO: implement according to the spec
-  throw new Error('p1ManageFirmware is not implemented yet');
+async function run() {
+  try {
+    // Only the first call loads the datastores, a restart keeps their state
+    await DatastoreConnector.getInstance(
+      async () => require('../../../lib/datastore-connector/test/fixtures/initial-datastores.json')
+    );
+
+    // p1LoadEsAddresses expects the configFile from its caller
+    const { configFile } = await p1LoadParameters({ 'function-name': FUNCTION_NAME });
+    await p1LoadEsAddresses({ configFile });
+
+    await p1CreateDcFromStartupDS();
+
+    // TODO: start p1Pulser once it is implemented
+  } catch (error) {
+    logger.error({ err: error }, `${FUNCTION_NAME}: ${ERRORS.FIRMWARE_MANAGEMENT_STOPPED}`);
+    // TODO: writeHistoricalError
+    throw new Error(ERRORS.FIRMWARE_MANAGEMENT_STOPPED, { cause: error });
+  }
 }
 
 module.exports = { run };
