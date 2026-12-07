@@ -119,11 +119,7 @@ exports.createDeviceModel = function (body, user, originator, xCorrelator, trace
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-exports.createFirmwareResource = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    resolve();
-  });
-}
+exports.createFirmwareResource = require('./individualServices/createFirmwareResource/createFirmwareResource').createFirmwareResource;
 
 
 /**
@@ -313,23 +309,7 @@ exports.listExistingDeviceGroups = require('./individualServices/listExistingDev
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listExistingDeviceModels = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    var examples = {};
-    examples['application/json'] = [{
-      "device-model-name": "device-model-name",
-      "default-device-group": "default-device-group"
-    }, {
-      "device-model-name": "device-model-name",
-      "default-device-group": "default-device-group"
-    }];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
-}
+exports.listExistingDeviceModels = require('./individualServices/listExistingDeviceModels/listExistingDeviceModels').listExistingDeviceModels;
 
 
 /**
@@ -480,17 +460,7 @@ exports.listIncompleteServers = require('./individualServices/listIncompleteServ
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listUnknownDeviceModels = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    var examples = {};
-    examples['application/json'] = ["", ""];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
-}
+exports.listUnknownDeviceModels = require('./individualServices/listUnknownDeviceModels/listUnknownDeviceModels').listUnknownDeviceModels;
 
 
 /**

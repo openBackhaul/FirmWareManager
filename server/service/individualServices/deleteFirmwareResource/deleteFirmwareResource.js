@@ -1,7 +1,11 @@
 'use strict';
 
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
-const { executeTransaction } = require('../../../utils/writeOperations');
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
+const logger = require('@openbackhaul/logging-service').getLogger();
 const createHttpError = require("http-errors");
 
 /**
@@ -22,31 +26,35 @@ const createHttpError = require("http-errors");
 function deleteFirmwareResource(body, user, originator, xCorrelator, traceIndicator, customerJourney) {
     return new Promise(async function (resolve, reject) {
         try {
-            // Extract input parameters from request body
+            //extract input paramters from request body
             const {
                 "firmware-resource-name": firmwareResourceName,
                 "firmware-resource-version": firmwareResourceVersion
             } = body || {};
 
-            const runningDS = DomainControllerStore.getDatastore('running').data;
-            const firmwareResources = runningDS["firmware-resource"] || [];
-
-            // Check firmwareResourceName exist in ["firmware-resource-name"]
-            const fwrIndex = firmwareResources.findIndex(fw => fw.name === firmwareResourceName);
-            if (fwrIndex === -1) {
-                throw new createHttpError(404, 'firmware-resource-name does not exist');
+            const connector = await DatastoreConnector.getInstance();
+            const runningDS = DatastoreName.Running;
+            const candidateDS = DatastoreName.Candidate;
+            const objType = StorageObjectType.FirmwareResource;
+            const fwrKey = `${firmwareResourceName},${firmwareResourceVersion}`;
+            
+            // Check FirmwareResource exist
+            const firmwareResourceList = await connector.select(runningDS, objType, 
+                                        {and:[{ name: { eq: firmwareResourceName }},
+                                        { version: { eq: firmwareResourceVersion }}]});
+            if (!firmwareResourceList || firmwareResourceList.length === 0) {
+                logger.error(`FirmwareResource does not exist with key: ${fwrKey}`);
+                throw createHttpError(404, `FirmwareResource does not exist with key: ${fwrKey}`);
             }
-   
-            // Checks, whether any existing DeviceGroup is referencing the given FirmwareResource
-            // IF given combination of firmwareResourceName and firmwareResourceVersion
-            // referenced in DeviceGroup targetFirmwareList:
-            const combination = `${firmwareResourceName},${firmwareResourceVersion}`;
-            const deviceGroups = runningDS["device-group"] || [];
 
-            const referenceObject = deviceGroups.filter(
+            // Check the given firmwareResourceName and firmwareResourceVersion
+            // referenced in DeviceGroup targetFirmwareList
+            const deviceGroupObjType = StorageObjectType.DeviceGroup;
+            const deviceGroupList = await connector.select(runningDS, deviceGroupObjType, {});
+            const referenceObject = deviceGroupList.filter(
                 (dg) =>
                     (dg["target-firmware-list"] || []).some(
-                        (item) => item.resource === combination
+                        (item) => item.resource === fwrKey
                     )
                 )
                 .map((dg) => ({
@@ -54,50 +62,80 @@ function deleteFirmwareResource(body, user, originator, xCorrelator, traceIndica
                 }));
 
             if (referenceObject.length > 0) {
+                logger.error(
+                    `FirmwareResource with key: ${fwrKey} is referenced by ${JSON.stringify(referenceObject)}`);
                 throw new createHttpError(
                     463,
-                    `Firmware resource '${combination}' is referenced by device groups: ${JSON.stringify(referenceObject)}`
+                    `FirmwareResource with key: ${fwrKey} is referenced by ${JSON.stringify(referenceObject)}`
                 );
             }
+            
 
-            const transactionResult = await executeTransaction({
-                storage: DomainControllerStore,
-                modifyCandidate: async (
-                    candidateDS
-                ) => {
-                    const cdsFwResources = candidateDS["firmware-resource"] || [];
-                    const cdsFwResourcesIndex = cdsFwResources.findIndex(
-                        fw => fw.name === firmwareResourceName
-                    );
-                    
-                    // IF combination of firmwareResourceName and firmwareResourceVersion
-                    // found in [approval] then delete combination from [approval]
-                    if (Array.isArray(candidateDS["device-model"])) {
-                        candidateDS["device-model"].forEach((deviceModel) => {
-                            if (Array.isArray(deviceModel.approval)) {
-                                deviceModel.approval = deviceModel.approval.filter(
-                                    (approval) => approval !== combination
-                                );
-                            }
-                        });
+            let rLock;
+            let cLock;
+            
+            try {
+                rLock = await connector.acquireLock(runningDS);
+                cLock = await connector.acquireLock(candidateDS);
+                await connector.copyDatastore(runningDS, candidateDS, rLock, cLock);
+
+                // Fetch Device Models
+                const deviceModelObjType = StorageObjectType.DeviceModel;
+                const deviceModelList = await connector.select(candidateDS, deviceModelObjType, {});
+                
+                // Check the given firmwareResourceName and firmwareResourceVersion combination
+                // from DeviceModel approval array and remove the firmware resource key
+                for (let i = 0; i < deviceModelList.length; i++) {
+                    const deviceModel = {...deviceModelList[i]};
+
+                    if (Array.isArray(deviceModel.approval) &&
+                        deviceModel.approval.includes(fwrKey)) {
+                        deviceModel.approval = deviceModel.approval.filter(
+                        (approval) => approval !== fwrKey);
+
+                        const updateResult = await connector.update(candidateDS,deviceModelObjType,
+                                                    deviceModel.name, deviceModel, cLock);
+                        if (!updateResult) {
+                            logger.error(
+                                `DeviceModel update failed with key: ${deviceModel.name}`
+                            );
+
+                            throw createHttpError(
+                                500,
+                                `DeviceModel update failed with key: ${deviceModel.name}`
+                            );
+                        }
+
+                        logger.info(
+                        `FirmwareResource key removed from DeviceModel: ${deviceModel.name}`
+                        );
                     }
-                    
-                    // Delete firmwareResourceName reference object from ["firmware-resource"]
-                    candidateDS["firmware-resource"].splice(cdsFwResourcesIndex, 1);
-                    return {
-                        success: true
-                    };
-                },
+                }
+                
+                // Delete FirmwareResource
+                const result = await connector.delete(candidateDS, objType, fwrKey, cLock);
+                if(!result) {
+                    logger.error(`FirmwareResource delete failed with key: ${fwrKey}`);
+                    throw createHttpError(500, `Delete failed with key: ${fwrKey}`);
+                }
+                
+                // TODO: Add validation here in next release
 
-                validations: [
-                    // validateServerLabels,
-                    // validateCredentials
-                ]
-            })
-            if (!transactionResult.success) {
-                throw new createHttpError(462, 'Validation failed.');
+                await connector.copyDatastore(candidateDS, runningDS, cLock, rLock);
+                logger.info(`FirmwareResource delete successful with key: ${fwrKey}`);
+            } catch (error) {
+                logger.error(`Error while deleting FirmwareResource with key: ${fwrKey}`, error);
+                throw error;
             }
-            await DomainControllerStore.save();
+            finally {
+                if (cLock) {
+                    await connector.releaseLock(cLock);
+                }
+                if (rLock) {
+                    await connector.releaseLock(rLock);
+                }
+            }
+
             resolve();
         } catch (error) {
             reject(error);

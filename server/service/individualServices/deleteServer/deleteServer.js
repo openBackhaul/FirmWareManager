@@ -1,14 +1,18 @@
 'use strict';
 
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
+const logger = require('@openbackhaul/logging-service').getLogger();
 const createHttpError = require("http-errors");
-const { executeTransaction } = require('../../../utils/writeOperations');
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
 
 /**
  * deleteServer: POST /delete-server
  * Spec: spec/Services/deleteServer/1.0.0
  *
-  * Deletes an existing Server
+ * Deletes an existing Server
  *
  * body Deleteserver_body 
  * user String User identifier from the system starting the service call
@@ -18,73 +22,73 @@ const DomainControllerStore = require('../../../utils/DomainControllerStore');
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-
 function deleteServer(body, user, originator, xCorrelator, traceIndicator, customerJourney) {
     return new Promise(async function (resolve, reject) {
         try {
-            //extract input paramters from request body
+            // Extract request body
             const { "server-label": serverLabel } = body;
             
-            const runningDS = DomainControllerStore.getDatastore('running').data;
-            runningDS.server = runningDS.server || [];
+            // Instantiate the connector
+            const connector = await DatastoreConnector.getInstance();
+            const runningDS = DatastoreName.Running;
+            const candidateDS = DatastoreName.Candidate;
+            const objType = StorageObjectType.Server;
+
+            // Check serverLabel
+            const serverList = await connector.select(runningDS, objType, {label: {eq: serverLabel }});
+            if(serverList.length === 0) {
+                logger.error(`Server does not exist with label: ${serverLabel}`);
+                throw createHttpError(404, 'Server does not exist');
+            }
+
+            // Check serverLabel exist in FirmwareResource
+            const fwRObjType = StorageObjectType.FirmwareResource;
+            const referenceObject  = await connector.select(runningDS, fwRObjType, 
+                                                            {server: {eq: serverLabel }});
+            if(referenceObject.length > 0) {
+                logger.error(
+                    `Server label: ${serverLabel} found in firmware-resource: ${JSON.stringify(referenceObject)}`);
+                throw new createHttpError(463, 
+                    `Server label found in firmware-resource: ${JSON.stringify(referenceObject)}`);
+            }
             
-            const indexPos = runningDS.server.findIndex(server => server.label === serverLabel);
-            if (indexPos === -1) {
-                throw new createHttpError(404, 'Server does not exist');
+            let rLock;
+            let cLock;
+            
+            try {
+                rLock = await connector.acquireLock(runningDS);
+                cLock = await connector.acquireLock(candidateDS);
+                await connector.copyDatastore(runningDS, candidateDS, rLock, cLock);
+                        
+                // Delete record server based on serverLabel
+                const result = await connector.delete(candidateDS, objType, serverLabel, cLock);
+                if(!result) {
+                    logger.error(`Delete server failed with label: ${serverLabel}`);
+                    throw createHttpError(500, 'Delete server failed');
+                }
+                
+                // TODO: Add validation here in next release
+
+                await connector.copyDatastore(candidateDS, runningDS, cLock, rLock);
+                logger.info(`Server delete successful with label: ${serverLabel}`);
+            } catch (error) {
+                logger.error(`Error while deleting server with label: ${serverLabel}`, error);
+                throw error;
             }
-
-            // Prevent deletion if the server is still referenced by any firmware-resource
-            const firmwareResources = runningDS["firmware-resource"] || [];
-            const referenceObject = firmwareResources
-                .filter(fwResources => fwResources.server === serverLabel)
-                .map(fwResources => ({
-                    serverLabel,
-                    firmwareResourceName: fwResources.name,
-                    firmwareResourceVersion: fwResources.version
-                }));
-
-            if (referenceObject.length > 0) {
-                throw new createHttpError(
-                    463,
-                    `Server is referenced by firmware-resource: ${JSON.stringify(referenceObject)}`
-                );
+            finally {
+                if (cLock) {
+                    await connector.releaseLock(cLock);
+                }
+                if (rLock) {
+                    await connector.releaseLock(rLock);
+                }
             }
             
-            const transactionResult = await executeTransaction({
-                storage: DomainControllerStore,
-                modifyCandidate: async (
-                    candidateDS
-                ) => {
-                    //delete serverLabel reference object from [server]
-                    const candidateIndex = candidateDS.server.findIndex(
-                        server => server.label === serverLabel
-                    );
-                    if (candidateIndex === -1) {
-                        throw new createHttpError(
-                            404,
-                            'Server does not exist in candidate datastore'
-                        );
-                    }
-                    candidateDS.server.splice(candidateIndex, 1);
-                    return {
-                        success: true
-                    };
-                },
-
-                validations: [
-                    // validateServerLabels,
-                    // validateCredentials
-                ]
-            })
-            if (!transactionResult.success) {
-                throw new createHttpError(462, 'Validation failed.');
-            }
-            await DomainControllerStore.save();
             resolve();
         } catch (error) {
             reject(error);
         }
     })
-}
+};
 
 module.exports = { deleteServer };

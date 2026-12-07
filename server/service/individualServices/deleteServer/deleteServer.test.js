@@ -1,254 +1,256 @@
 'use strict';
 
+jest.mock('@openbackhaul/datastore-connector', () => ({
+  DatastoreConnector: {
+    getInstance: jest.fn()
+  },
+  DatastoreName: {
+    Running: 'Running',
+    Candidate: 'Candidate'
+  },
+  StorageObjectType: {
+    Server: 'Server',
+    FirmwareResource: 'FirmwareResource'
+  }
+}));
+
+jest.mock('@openbackhaul/logging-service', () => ({
+  getLogger: () => ({
+    info: jest.fn(),
+    error: jest.fn()
+  })
+}));
+
 const createHttpError = require('http-errors');
 
-jest.mock('../../../utils/writeOperations', () => ({
-    executeTransaction: jest.fn()
-}));
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
 
-jest.mock('../../../utils/DomainControllerStore', () => ({
-    getDatastore: jest.fn(),
-    save: jest.fn()
-}));
-
-const { executeTransaction } = require('../../../utils/writeOperations');
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
 const { deleteServer } = require('./deleteServer');
 
 describe('deleteServer', () => {
-    beforeEach(() => {
-        jest.clearAllMocks();
+  let connector;
+
+  const body = {
+    'server-label': 'SERVER_1'
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    connector = {
+      select: jest.fn(),
+      acquireLock: jest.fn(),
+      releaseLock: jest.fn(),
+      copyDatastore: jest.fn(),
+      delete: jest.fn()
+    };
+
+    DatastoreConnector.getInstance.mockResolvedValue(connector);
+  });
+
+  test('should delete server successfully', async () => {
+    connector.select
+      .mockResolvedValueOnce([
+        {
+          label: 'SERVER_1'
+        }
+      ])
+      .mockResolvedValueOnce([]);
+
+    connector.acquireLock
+      .mockResolvedValueOnce('running-lock')
+      .mockResolvedValueOnce('candidate-lock');
+
+    connector.delete.mockResolvedValue(true);
+
+    await expect(
+      deleteServer(
+        body,
+        'user',
+        'originator',
+        'xCorrelator',
+        'traceIndicator',
+        'customerJourney'
+      )
+    ).resolves.toBeUndefined();
+
+    expect(connector.select).toHaveBeenCalledWith(
+      DatastoreName.Running,
+      StorageObjectType.Server,
+      { label: { eq: 'SERVER_1' } }
+    );
+
+    expect(connector.delete).toHaveBeenCalledWith(
+      DatastoreName.Candidate,
+      StorageObjectType.Server,
+      'SERVER_1',
+      'candidate-lock'
+    );
+
+    expect(connector.releaseLock).toHaveBeenCalledTimes(2);
+  });
+
+  test('should throw 404 when server does not exist', async () => {
+    connector.select.mockResolvedValueOnce([]);
+
+    await expect(
+      deleteServer(
+        body,
+        'user',
+        'originator',
+        'xCorrelator',
+        'traceIndicator',
+        'customerJourney'
+      )
+    ).rejects.toMatchObject({
+      status: 404,
+      message: 'Server does not exist'
     });
 
-    test('should delete server successfully', async () => {
-        const body = {
-            'server-label': 'server1'
-        };
+    expect(connector.delete).not.toHaveBeenCalled();
+  });
 
-        const runningDS = {
-            server: [
-                {
-                    label: 'server1'
-                }
-            ],
-            'firmware-resource': []
-        };
+  test('should throw 463 when server is referenced by firmware resource', async () => {
+    const firmwareReference = [
+      {
+        name: 'FW_1',
+        server: 'SERVER_1'
+      }
+    ];
 
-        const candidateDS = {
-            server: [
-                {
-                    label: 'server1'
-                }
-            ]
-        };
+    connector.select
+      .mockResolvedValueOnce([
+        {
+          label: 'SERVER_1'
+        }
+      ])
+      .mockResolvedValueOnce(firmwareReference);
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: runningDS
-        });
-
-        executeTransaction.mockImplementation(async ({ modifyCandidate }) => {
-            await modifyCandidate(candidateDS);
-
-            expect(candidateDS.server).toHaveLength(0);
-
-            return {
-                success: true
-            };
-        });
-
-        await expect(
-            deleteServer(body)
-        ).resolves.toBeUndefined();
-
-        expect(executeTransaction).toHaveBeenCalled();
-        expect(DomainControllerStore.save).toHaveBeenCalled();
+    await expect(
+      deleteServer(
+        body,
+        'user',
+        'originator',
+        'xCorrelator',
+        'traceIndicator',
+        'customerJourney'
+      )
+    ).rejects.toMatchObject({
+      status: 463
     });
 
-    test('should throw 404 when server does not exist in running datastore', async () => {
-        const body = {
-            'server-label': 'server1'
-        };
+    expect(connector.delete).not.toHaveBeenCalled();
+  });
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [],
-                'firmware-resource': []
-            }
-        });
+  test('should throw 500 when datastore delete returns false', async () => {
+    connector.select
+      .mockResolvedValueOnce([
+        {
+          label: 'SERVER_1'
+        }
+      ])
+      .mockResolvedValueOnce([]);
 
-        await expect(
-            deleteServer(body)
-        ).rejects.toMatchObject({
-            status: 404,
-            message: 'Server does not exist'
-        });
+    connector.acquireLock
+      .mockResolvedValueOnce('running-lock')
+      .mockResolvedValueOnce('candidate-lock');
 
-        expect(executeTransaction).not.toHaveBeenCalled();
-        expect(DomainControllerStore.save).not.toHaveBeenCalled();
+    connector.delete.mockResolvedValue(false);
+
+    await expect(
+      deleteServer(
+        body,
+        'user',
+        'originator',
+        'xCorrelator',
+        'traceIndicator',
+        'customerJourney'
+      )
+    ).rejects.toMatchObject({
+      status: 500,
+      message: 'Delete server failed'
     });
 
-    test('should throw 463 when server is referenced by firmware-resource', async () => {
-        const body = {
-            'server-label': 'server1'
-        };
+    expect(connector.releaseLock).toHaveBeenCalledTimes(2);
+  });
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1'
-                    }
-                ],
-                'firmware-resource': [
-                    {
-                        name: 'HuaweiFirmware',
-                        version: '1.2.3',
-                        server: 'server1'
-                    }
-                ]
-            }
-        });
+  test('should release locks when delete throws error', async () => {
+    connector.select
+      .mockResolvedValueOnce([
+        {
+          label: 'SERVER_1'
+        }
+      ])
+      .mockResolvedValueOnce([]);
 
-        await expect(
-            deleteServer(body)
-        ).rejects.toMatchObject({
-            status: 463
-        });
+    connector.acquireLock
+      .mockResolvedValueOnce('running-lock')
+      .mockResolvedValueOnce('candidate-lock');
 
-        expect(executeTransaction).not.toHaveBeenCalled();
-        expect(DomainControllerStore.save).not.toHaveBeenCalled();
-    });
+    connector.delete.mockRejectedValue(
+      new Error('Datastore delete failed')
+    );
 
-    test('should throw 404 when server does not exist in candidate datastore', async () => {
-        const body = {
-            'server-label': 'server1'
-        };
+    await expect(
+      deleteServer(
+        body,
+        'user',
+        'originator',
+        'xCorrelator',
+        'traceIndicator',
+        'customerJourney'
+      )
+    ).rejects.toThrow('Datastore delete failed');
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1'
-                    }
-                ],
-                'firmware-resource': []
-            }
-        });
+    expect(connector.releaseLock).toHaveBeenCalledWith('candidate-lock');
+    expect(connector.releaseLock).toHaveBeenCalledWith('running-lock');
+  });
 
-        const candidateDS = {
-            server: []
-        };
+  test('should release only running lock when candidate lock acquisition fails', async () => {
+    connector.select
+      .mockResolvedValueOnce([
+        {
+          label: 'SERVER_1'
+        }
+      ])
+      .mockResolvedValueOnce([]);
 
-        executeTransaction.mockImplementation(async ({ modifyCandidate }) => {
-            await modifyCandidate(candidateDS);
+    connector.acquireLock
+      .mockResolvedValueOnce('running-lock')
+      .mockRejectedValueOnce(new Error('Candidate lock failed'));
 
-            return {
-                success: true
-            };
-        });
+    await expect(
+      deleteServer(
+        body,
+        'user',
+        'originator',
+        'xCorrelator',
+        'traceIndicator',
+        'customerJourney'
+      )
+    ).rejects.toThrow('Candidate lock failed');
 
-        await expect(
-            deleteServer(body)
-        ).rejects.toMatchObject({
-            status: 404,
-            message: 'Server does not exist in candidate datastore'
-        });
+    expect(connector.releaseLock).toHaveBeenCalledWith('running-lock');
+  });
 
-        expect(DomainControllerStore.save).not.toHaveBeenCalled();
-    });
+  test('should fail when getInstance throws error', async () => {
+    DatastoreConnector.getInstance.mockRejectedValue(
+      new Error('Connector initialization failed')
+    );
 
-    test('should throw 462 when transaction validation fails', async () => {
-        const body = {
-            'server-label': 'server1'
-        };
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1'
-                    }
-                ],
-                'firmware-resource': []
-            }
-        });
-
-        executeTransaction.mockResolvedValue({
-            success: false
-        });
-
-        await expect(
-            deleteServer(body)
-        ).rejects.toMatchObject({
-            status: 462,
-            message: 'Validation failed.'
-        });
-
-        expect(DomainControllerStore.save).not.toHaveBeenCalled();
-    });
-
-    test('should reject when executeTransaction throws error', async () => {
-        const body = {
-            'server-label': 'server1'
-        };
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1'
-                    }
-                ],
-                'firmware-resource': []
-            }
-        });
-
-        executeTransaction.mockRejectedValue(
-            new Error('Transaction failed')
-        );
-
-        await expect(
-            deleteServer(body)
-        ).rejects.toThrow('Transaction failed');
-
-        expect(DomainControllerStore.save).not.toHaveBeenCalled();
-    });
-
-    test('should handle missing firmware-resource array', async () => {
-        const body = {
-            'server-label': 'server1'
-        };
-
-        const candidateDS = {
-            server: [
-                {
-                    label: 'server1'
-                }
-            ]
-        };
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1'
-                    }
-                ]
-            }
-        });
-
-        executeTransaction.mockImplementation(async ({ modifyCandidate }) => {
-            await modifyCandidate(candidateDS);
-
-            return {
-                success: true
-            };
-        });
-
-        await expect(
-            deleteServer(body)
-        ).resolves.toBeUndefined();
-
-        expect(DomainControllerStore.save).toHaveBeenCalled();
-    });
+    await expect(
+      deleteServer(
+        body,
+        'user',
+        'originator',
+        'xCorrelator',
+        'traceIndicator',
+        'customerJourney'
+      )
+    ).rejects.toThrow('Connector initialization failed');
+  });
 });
