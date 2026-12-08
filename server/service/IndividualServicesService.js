@@ -346,23 +346,7 @@ exports.listExistingDevices = function (user, originator, xCorrelator, traceIndi
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listExistingFirmwareApprovals = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    var examples = {};
-    examples['application/json'] = [{
-      "firmware-resource-version": "firmware-resource-version",
-      "firmware-resource-name": "firmware-resource-name"
-    }, {
-      "firmware-resource-version": "firmware-resource-version",
-      "firmware-resource-name": "firmware-resource-name"
-    }];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
-}
+exports.listExistingFirmwareApprovals = require('./individualServices/listExistingFirmwareApprovals/listExistingFirmwareApprovals').listExistingFirmwareApprovals;
 
 
 /**
