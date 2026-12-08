@@ -1,7 +1,11 @@
 'use strict';
 
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
-const { executeTransaction } = require('../../../utils/writeOperations');
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
+const logger = require('@openbackhaul/logging-service').getLogger();
 const createHttpError = require("http-errors");
 
 /**
@@ -31,77 +35,95 @@ function updateFirmwareResource(body, user, originator, xCorrelator, traceIndica
                 "file-name": fileName
             } = body || {};
 
-            const runningDS = DomainControllerStore.getDatastore('running').data;
-            const firmwareResources = runningDS["firmware-resource"] || [];
+            const connector = await DatastoreConnector.getInstance();
+            const runningDS = DatastoreName.Running;
+            const candidateDS = DatastoreName.Candidate;
+            const objType = StorageObjectType.FirmwareResource;
+            const fwrKey = `${firmwareResourceName},${firmwareResourceVersion}`;
 
-            const indexPos = firmwareResources.findIndex(
-                fwr => fwr.name === firmwareResourceName
-            );
-            if (indexPos == -1) {
-                throw new createHttpError(404, 'firmware-resource-name does not exists');
+            // Check FirmwareResource exist
+            const firmwareResourceList = await connector.select(runningDS, objType, 
+                {and:[{ name: { eq: firmwareResourceName }},
+                { version: { eq: firmwareResourceVersion }}]}
+            )
+            if(firmwareResourceList.length === 0) {
+                logger.error(`FirmwareResource does not exist with key: ${fwrKey}`);
+                throw new createHttpError(404, `FirmwareResource does not exist with key: ${fwrKey}`);
             }
-   
-            //Check input serverLabel exists in runningDS server list
+
+            // Check serverLabel exist
             if (serverLabel !== undefined) {
-                runningDS.server = runningDS.server || [];
-                const serverExists = runningDS.server.some(
-                    server => server.label === serverLabel
-                );
-                if (!serverExists) {
-                    throw new createHttpError(404, 'server-label does not exists');
+                const serverObjType = StorageObjectType.Server;
+                const serverList = await connector.select(runningDS, serverObjType,
+                                                        {label: {eq: serverLabel}})
+                if(serverList.length === 0) {
+                    logger.error(`Server does not exist with label: ${serverLabel}`);
+                    throw new createHttpError(404, 'Server does not exist');
                 }
             }
 
-            // Check server-label, source-uri, file-name combination available
-            const serverLabelTemp = serverLabel ?? firmwareResources[indexPos]["server"];
-            const sourceUriTemp = sourceUri ?? firmwareResources[indexPos]["source-uri"];
-            const fileNameTemp   = fileName ?? firmwareResources[indexPos]["file-name"];
-
-            const fwrExists = firmwareResources.some(fwr =>
-                fwr.server === serverLabelTemp &&
-                fwr["source-uri"] === sourceUriTemp &&
-                fwr["file-name"] === fileNameTemp
-            );
-            if (fwrExists) {
-                throw new createHttpError(422, 'server-label, source-uri, file-name combination already documented');
+            // if server-label, source-uri, file-name not provided then take it from DB
+            let firmwareResourceObj = structuredClone(firmwareResourceList[0]);
+            const serverLabelTemp = serverLabel ?? firmwareResourceObj["server"];
+            const sourceUriTemp = sourceUri ?? firmwareResourceObj["source-uri"];
+            const fileNameTemp   = fileName ?? firmwareResourceObj["file-name"];
+            
+            // Check combination exist in any FirmwareResource
+            const combinationExist = await connector.select(runningDS, objType, 
+                {and:[{server: {eq: serverLabelTemp}},
+                {"source-uri": {eq: sourceUriTemp}},
+                {"file-name": {eq: fileNameTemp}}]}
+            )
+            if(combinationExist.length > 0) {
+                //logger.error(`server-label: ${serverLabelTemp}, source-uri: ${sourceUriTemp},
+                //    file-name: ${fileNameTemp} combination already documented`);
+                logger.error(`combination already documented in FirmwareResource: ${JSON.stringify(combinationExist)}`);
+                throw new createHttpError(422, 
+                    'server-label, source-uri, file-name combination already documented');
             }
 
-            const transactionResult = await executeTransaction({
-                storage: DomainControllerStore,
-                modifyCandidate: async (
-                    candidateDS
-                ) => {
-                    const cdsFwResources = candidateDS["firmware-resource"] || [];
-                    const cdsFwRIndex = cdsFwResources.findIndex(
-                        fwr => fwr.name === firmwareResourceName
-                    );
+            let rLock;
+            let cLock;
+            
+            try {
+                rLock = await connector.acquireLock(runningDS);
+                cLock = await connector.acquireLock(candidateDS);
+                await connector.copyDatastore(runningDS, candidateDS, rLock, cLock);
 
-                    cdsFwResources[cdsFwRIndex]["name"] = firmwareResourceName;
-                    cdsFwResources[cdsFwRIndex]["version"] = firmwareResourceVersion;
-                    if (serverLabel !== undefined) {
-                        cdsFwResources[cdsFwRIndex]["server"] = serverLabel;
-                    }
-                    if (sourceUri !== undefined) {
-                        cdsFwResources[cdsFwRIndex]["source-uri"] = sourceUri;
-                    }
-                    if (fileName !== undefined) {
-                        cdsFwResources[cdsFwRIndex]["file-name"] = fileName;
-                    }
-                    
-                    return {
-                        success: true
-                    };
-                },
+                if (serverLabel !== undefined) {
+                    firmwareResourceObj["server"] = serverLabel;
+                }
+                if (sourceUri !== undefined) {
+                    firmwareResourceObj["source-uri"] = sourceUri;
+                }
+                if (fileName !== undefined) {
+                    firmwareResourceObj["file-name"] = fileName;
+                }
 
-                validations: [
-                    // validateServerLabels,
-                    // validateCredentials
-                ]
-            })
-            if (!transactionResult.success) {
-                throw new createHttpError(462, 'Validation failed.');
+                const result = await connector.update(candidateDS, objType, fwrKey, 
+                                                      firmwareResourceObj, cLock);
+                if(!result) {
+                    logger.error(`FirmwareResource Update failed with key: ${fwrKey}`);
+                    throw createHttpError(500, `Update failed with key: ${fwrKey}`);
+                }
+                
+                // TODO: Add validation here in next release
+
+                await connector.copyDatastore(candidateDS, runningDS, cLock, rLock);
+                logger.info(`FirmwareResource update successful with key: ${fwrKey}`);
+            } catch (error) {
+                logger.error(`Error while updating FirmwareResource with key: ${fwrKey}`, error);
+                throw error;
             }
-            await DomainControllerStore.save();
+            finally {
+                if (cLock) {
+                    await connector.releaseLock(cLock);
+                }
+                if (rLock) {
+                    await connector.releaseLock(rLock);
+                }
+            }
+
             resolve();
         } catch (error) {
             reject(error);
