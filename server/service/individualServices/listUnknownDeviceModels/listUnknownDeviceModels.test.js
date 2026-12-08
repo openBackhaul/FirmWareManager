@@ -1,170 +1,178 @@
 'use strict';
 
 const { listUnknownDeviceModels } = require('./listUnknownDeviceModels');
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
 
-jest.mock('../../../utils/DomainControllerStore');
+jest.mock('@openbackhaul/datastore-connector', () => ({
+  DatastoreConnector: {
+    getInstance: jest.fn()
+  },
+  DatastoreName: {
+    Running: 'Running'
+  },
+  StorageObjectType: {
+    DeviceModel: 'DeviceModel',
+    Device: 'Device'
+  }
+}));
 
 describe('listUnknownDeviceModels', () => {
-    beforeEach(() => {
-        jest.clearAllMocks();
-    });
+  let mockConnector;
 
-    test('should return empty array when all device models are known', async () => {
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                'device-model': [
-                    {
-                        name: 'ALC_42%'
-                    }
-                ],
-                device: [
-                    {
-                        'mount-name': 'radio-001',
-                        'device-model': 'ALC_42%'
-                    }
-                ]
-            }
-        });
+  beforeEach(() => {
+    mockConnector = {
+      select: jest.fn()
+    };
 
-        const result = await listUnknownDeviceModels();
+    DatastoreConnector.getInstance.mockResolvedValue(mockConnector);
 
-        expect(result).toEqual([]);
-    });
+    jest.clearAllMocks();
+  });
 
-    test('should return one unknown device model', async () => {
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                'device-model': [
-                    {
-                        name: 'ALC_42%'
-                    }
-                ],
-                device: [
-                    {
-                        'mount-name': 'radio-001',
-                        'device-model': 'UNKNOWN_MODEL'
-                    }
-                ]
-            }
-        });
+  test('should return empty list when all device models are known', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        { name: 'ALC_42%' },
+        { name: 'Huawei' }
+      ])
+      .mockResolvedValueOnce([
+        { 'device-model': 'ALC_42%' },
+        { 'device-model': 'Huawei' }
+      ]);
 
-        const result = await listUnknownDeviceModels();
+    const result = await listUnknownDeviceModels();
 
-        expect(result).toEqual(['UNKNOWN_MODEL']);
-    });
+    expect(result).toEqual([]);
+  });
 
-    test('should return multiple unknown device models', async () => {
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                'device-model': [
-                    {
-                        name: 'ALC_42%'
-                    }
-                ],
-                device: [
-                    {
-                        'mount-name': 'radio-001',
-                        'device-model': 'UNKNOWN_MODEL_1'
-                    },
-                    {
-                        'mount-name': 'radio-002',
-                        'device-model': 'UNKNOWN_MODEL_2'
-                    }
-                ]
-            }
-        });
+  test('should return single unknown device model', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        { name: 'ALC_42%' }
+      ])
+      .mockResolvedValueOnce([
+        { 'device-model': 'ALC_42%' },
+        { 'device-model': 'UNKNOWN_MODEL' }
+      ]);
 
-        const result = await listUnknownDeviceModels();
+    const result = await listUnknownDeviceModels();
 
-        expect(result).toEqual([
-            'UNKNOWN_MODEL_1',
-            'UNKNOWN_MODEL_2'
-        ]);
-    });
+    expect(result).toEqual(['UNKNOWN_MODEL']);
+  });
 
-    test('should return unique unknown device models only once', async () => {
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                'device-model': [
-                    {
-                        name: 'ALC_42%'
-                    }
-                ],
-                device: [
-                    {
-                        'mount-name': 'radio-001',
-                        'device-model': 'UNKNOWN_MODEL'
-                    },
-                    {
-                        'mount-name': 'radio-002',
-                        'device-model': 'UNKNOWN_MODEL'
-                    }
-                ]
-            }
-        });
+  test('should return multiple unknown device models', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        { name: 'ALC_42%' },
+        { name: 'Huawei' }
+      ])
+      .mockResolvedValueOnce([
+        { 'device-model': 'UNKNOWN_1' },
+        { 'device-model': 'Huawei' },
+        { 'device-model': 'UNKNOWN_2' }
+      ]);
 
-        const result = await listUnknownDeviceModels();
+    const result = await listUnknownDeviceModels();
 
-        expect(result).toEqual(['UNKNOWN_MODEL']);
-    });
+    expect(result).toEqual(
+      expect.arrayContaining([
+        'UNKNOWN_1',
+        'UNKNOWN_2'
+      ])
+    );
 
-    test('should return empty array when there are no devices', async () => {
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                'device-model': [
-                    {
-                        name: 'ALC_42%'
-                    }
-                ],
-                device: []
-            }
-        });
+    expect(result).toHaveLength(2);
+  });
 
-        const result = await listUnknownDeviceModels();
+  test('should return unique unknown device models only', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        { name: 'ALC_42%' }
+      ])
+      .mockResolvedValueOnce([
+        { 'device-model': 'UNKNOWN_1' },
+        { 'device-model': 'UNKNOWN_1' },
+        { 'device-model': 'UNKNOWN_1' }
+      ]);
 
-        expect(result).toEqual([]);
-    });
+    const result = await listUnknownDeviceModels();
 
-    test('should return empty array when device-model and device collections are missing', async () => {
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {}
-        });
+    expect(result).toEqual(['UNKNOWN_1']);
+  });
 
-        const result = await listUnknownDeviceModels();
+  test('should return unknown device model when device model list is empty', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        { 'device-model': 'UNKNOWN_1' },
+        { 'device-model': 'UNKNOWN_2' }
+      ]);
 
-        expect(result).toEqual([]);
-    });
+    const result = await listUnknownDeviceModels();
 
-    test('should reject when datastore throws an error', async () => {
-        DomainControllerStore.getDatastore.mockImplementation(() => {
-            throw {
-                statusCode: 500,
-                message: 'Datastore error'
-            };
-        });
+    expect(result).toEqual(
+      expect.arrayContaining([
+        'UNKNOWN_1',
+        'UNKNOWN_2'
+      ])
+    );
+  });
 
-        await expect(
-            listUnknownDeviceModels()
-        ).rejects.toEqual({
-            code: 500,
-            message: 'Datastore error'
-        });
-    });
+  test('should return empty array when no devices exist', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        { name: 'ALC_42%' }
+      ])
+      .mockResolvedValueOnce([]);
 
-    test('should reject when datastore is unavailable', async () => {
-        DomainControllerStore.getDatastore.mockImplementation(() => {
-            throw {
-                statusCode: 503,
-                message: 'Service unavailable'
-            };
-        });
+    const result = await listUnknownDeviceModels();
 
-        await expect(
-            listUnknownDeviceModels()
-        ).rejects.toEqual({
-            code: 503,
-            message: 'Service unavailable'
-        });
-    });
+    expect(result).toEqual([]);
+  });
+
+  test('should call connector.select with correct parameters', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+
+    await listUnknownDeviceModels();
+
+    expect(mockConnector.select).toHaveBeenNthCalledWith(
+      1,
+      DatastoreName.Running,
+      StorageObjectType.DeviceModel,
+      {}
+    );
+
+    expect(mockConnector.select).toHaveBeenNthCalledWith(
+      2,
+      DatastoreName.Running,
+      StorageObjectType.Device,
+      {}
+    );
+  });
+
+  test('should reject when getInstance throws error', async () => {
+    DatastoreConnector.getInstance.mockRejectedValue(
+      new Error('Connection failed')
+    );
+
+    await expect(
+      listUnknownDeviceModels()
+    ).rejects.toThrow('Connection failed');
+  });
+
+  test('should reject when select throws error', async () => {
+    mockConnector.select.mockRejectedValue(
+      new Error('Select failed')
+    );
+
+    await expect(
+      listUnknownDeviceModels()
+    ).rejects.toThrow('Select failed');
+  });
 });

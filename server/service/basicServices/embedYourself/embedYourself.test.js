@@ -6,7 +6,7 @@ jest.mock('onf-core-model-ap-bs/basicServices/BasicServicesService', () => ({
 jest.mock('mw-sdn-p1-manage-firmware', () => ({
   run: jest.fn(),
 }));
-jest.mock('../../LoggingService.js', () => {
+jest.mock('@openbackhaul/logging-service', () => {
   const logger = { info: jest.fn(), warn: jest.fn(), error: jest.fn() };
   return { getLogger: () => logger };
 });
@@ -27,7 +27,7 @@ describe('embedYourself', () => {
     jest.resetModules();
     genericEmbedYourself = require('onf-core-model-ap-bs/basicServices/BasicServicesService').embedYourself;
     p1ManageFirmware = require('mw-sdn-p1-manage-firmware').run;
-    logger = require('../../LoggingService.js').getLogger();
+    logger = require('@openbackhaul/logging-service').getLogger();
     embedYourself = require('./embedYourself').embedYourself;
 
     genericEmbedYourself.mockResolvedValue(undefined);

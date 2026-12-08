@@ -4,7 +4,7 @@
 const BasicServices = require('onf-core-model-ap-bs/basicServices/BasicServicesService');
 // Functions used by embedYourself (see spec/Services/embedYourself/<function>/)
 const { run: p1ManageFirmware } = require('mw-sdn-p1-manage-firmware');
-const logger = require('../../LoggingService.js').getLogger();
+const logger = require('@openbackhaul/logging-service').getLogger();
 
 // true from the start of p1ManageFirmware until it stops with an error
 let isFirmwareManagementStarted = false;

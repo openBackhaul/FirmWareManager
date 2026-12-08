@@ -1,8 +1,12 @@
 'use strict';
 
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
+const logger = require('@openbackhaul/logging-service').getLogger();
 const createHttpError = require("http-errors");
-const { executeTransaction } = require('../../../utils/writeOperations');
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
 
 /**
  * createServer: POST /create-server
@@ -21,36 +25,58 @@ const DomainControllerStore = require('../../../utils/DomainControllerStore');
 function createServer(body, user, originator, xCorrelator, traceIndicator, customerJourney) {
     return new Promise(async function (resolve, reject) {
         try {
+            // Extract request body
             const { "server-label": serverLabel, ...rest } = body;
-            const runningDS = DomainControllerStore.getDatastore('running').data;
-            runningDS.server = runningDS.server || [];
-            const exists = runningDS.server.some(server => server.label === serverLabel);
-            if (exists) {
-                throw new createHttpError(409, 'Server already exists');
-            }
-            const transactionResult = await executeTransaction({
-                storage: DomainControllerStore,
-                modifyCandidate: async (
-                    candidateDS
-                ) => {
-                    candidateDS.server.push({ "label": serverLabel, ...rest });
-                    return {
-                        success: true
-                    };
-                },
+            
+            // Instantiate the connector
+            const connector = await DatastoreConnector.getInstance();
+            const runningDS = DatastoreName.Running;
+            const candidateDS = DatastoreName.Candidate;
+            const objType = StorageObjectType.Server;
 
-                validations: [
-                    // validateServerLabels,
-                    // validateCredentials
-                ]
-            });
-            if (!transactionResult.success) {
-                throw new createHttpError(462, 'Validation failed.');
+            // Check serverLabel already exists
+            const serverList = await connector.select(runningDS, objType, {label: {eq: serverLabel }});
+            if(serverList.length > 0) {
+                logger.error(`Server already exists with label: ${serverLabel}`);
+                throw createHttpError(409, 'Server already exists');
             }
-            await DomainControllerStore.save();
+
+            let rLock;
+            let cLock;
+            
+            try {
+                rLock = await connector.acquireLock(runningDS);
+                cLock = await connector.acquireLock(candidateDS);
+                await connector.copyDatastore(runningDS, candidateDS, rLock, cLock);
+                        
+                // Insert data
+                const serverObj = { "label": serverLabel, ...rest }
+                const result = await connector.insert(candidateDS, objType, serverLabel, serverObj, cLock);
+                if(!result) {
+                    logger.error(`Insert server failed with label: ${serverLabel}`);
+                    throw createHttpError(500, 'Insert failed');
+                }
+                
+                // TODO: Add validation here in next release
+
+                await connector.copyDatastore(candidateDS, runningDS, cLock, rLock);
+                logger.info(`Server insert successful with label: ${serverLabel}`);
+            } catch (error) {
+                logger.error(`Error while inserting server with label: ${serverLabel}`, error);
+                throw error;
+            }
+            finally {
+                if (cLock) {
+                    await connector.releaseLock(cLock);
+                }
+                if (rLock) {
+                    await connector.releaseLock(rLock);
+                }
+            }        
+            
             resolve();
         } catch (error) {
-            reject({ code: error.statusCode, message: error.message });
+            reject(error);
         }
     })
 };

@@ -1,94 +1,113 @@
 'use strict';
 
 const { listExistingDeviceModels } = require('./listExistingDeviceModels');
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
 
-jest.mock('../../../utils/DomainControllerStore');
+jest.mock('@openbackhaul/datastore-connector', () => ({
+  DatastoreConnector: {
+    getInstance: jest.fn()
+  },
+  DatastoreName: {
+    Running: 'Running'
+  },
+  StorageObjectType: {
+    DeviceModel: 'DeviceModel'
+  }
+}));
 
 describe('listExistingDeviceModels', () => {
-    beforeEach(() => {
-        jest.clearAllMocks();
-    });
+  let mockConnector;
 
-    test('should return all existing device models', async () => {
-        const deviceModels = [
-            {
-                name: 'ALC_42%',
-                approval: ['HuaweiFirmware,1.2.3'],
-                'default-device-group': 'ALC_42%'
-            },
-            {
-                name: 'ABC_99%',
-                approval: ['HuaweiFirmware,2.0.0'],
-                'default-device-group': 'ABC_99%'
-            }
-        ];
+  beforeEach(() => {
+    jest.clearAllMocks();
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                'device-model': deviceModels
-            }
-        });
+    mockConnector = {
+      select: jest.fn()
+    };
 
-        const result = await listExistingDeviceModels();
+    DatastoreConnector.getInstance.mockResolvedValue(mockConnector);
+  });
 
-        expect(DomainControllerStore.getDatastore)
-            .toHaveBeenCalledWith('running');
+  test('should return device model list successfully', async () => {
+    const deviceModelList = [
+      {
+        name: 'DeviceModel1',
+        approval: ['Firmware1,1.0.0']
+      },
+      {
+        name: 'DeviceModel2',
+        approval: ['Firmware2,2.0.0']
+      }
+    ];
 
-        expect(result).toEqual(deviceModels);
-    });
+    mockConnector.select.mockResolvedValue(deviceModelList);
 
-    test('should return empty array when no device models exist', async () => {
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                'device-model': []
-            }
-        });
+    const result = await listExistingDeviceModels(
+      'test-user',
+      'test-originator',
+      'test-correlation-id',
+      '1',
+      'test-journey'
+    );
 
-        const result = await listExistingDeviceModels();
+    expect(DatastoreConnector.getInstance).toHaveBeenCalledTimes(1);
 
-        expect(result).toEqual([]);
-    });
+    expect(mockConnector.select).toHaveBeenCalledWith(
+      DatastoreName.Running,
+      StorageObjectType.DeviceModel,
+      {}
+    );
 
-    test('should return undefined when device-model does not exist', async () => {
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {}
-        });
+    expect(result).toEqual(deviceModelList);
+  });
 
-        const result = await listExistingDeviceModels();
+  test('should return empty list when no device models exist', async () => {
+    mockConnector.select.mockResolvedValue([]);
 
-        expect(result).toBeUndefined();
-    });
+    const result = await listExistingDeviceModels(
+      'test-user',
+      'test-originator',
+      'test-correlation-id',
+      '1',
+      'test-journey'
+    );
 
-    test('should reject when datastore throws an error', async () => {
-        DomainControllerStore.getDatastore.mockImplementation(() => {
-            throw {
-                statusCode: 500,
-                message: 'Datastore error'
-            };
-        });
+    expect(result).toEqual([]);
+  });
 
-        await expect(
-            listExistingDeviceModels()
-        ).rejects.toEqual({
-            code: 500,
-            message: 'Datastore error'
-        });
-    });
+  test('should reject when connector.select throws an error', async () => {
+    const error = new Error('Select failed');
 
-    test('should reject when datastore is unavailable', async () => {
-        DomainControllerStore.getDatastore.mockImplementation(() => {
-            throw {
-                statusCode: 503,
-                message: 'Service unavailable'
-            };
-        });
+    mockConnector.select.mockRejectedValue(error);
 
-        await expect(
-            listExistingDeviceModels()
-        ).rejects.toEqual({
-            code: 503,
-            message: 'Service unavailable'
-        });
-    });
+    await expect(
+      listExistingDeviceModels(
+        'test-user',
+        'test-originator',
+        'test-correlation-id',
+        '1',
+        'test-journey'
+      )
+    ).rejects.toThrow('Select failed');
+  });
+
+  test('should reject when DatastoreConnector.getInstance throws an error', async () => {
+    const error = new Error('Connection failed');
+
+    DatastoreConnector.getInstance.mockRejectedValue(error);
+
+    await expect(
+      listExistingDeviceModels(
+        'test-user',
+        'test-originator',
+        'test-correlation-id',
+        '1',
+        'test-journey'
+      )
+    ).rejects.toThrow('Connection failed');
+  });
 });

@@ -1,0 +1,22 @@
+{
+  "name": "mw-sdn-p1-create-dc-from-startup-ds",
+  "version": "1.0.0",
+  "description": "Builds up the data structure of the DomainController from ElasticSearch",
+  "main": "P1CreateDcFromStartupDS.js",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "@elastic/elasticsearch": "~7.17.0",
+    "mw-sdn-p1-load-parameters": "^1.0.0"
+  },
+  "peerDependencies": {
+    "@openbackhaul/datastore-connector": "^0.1.0",
+    "@openbackhaul/logging-service": "^0.1.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

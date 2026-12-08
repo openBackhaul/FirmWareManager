@@ -1,6 +1,10 @@
 `use strict`;
 
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
 
 /**
  * listUnknownDeviceModels: POST /list-unknown-device-models
@@ -18,23 +22,26 @@ const DomainControllerStore = require('../../../utils/DomainControllerStore');
 function listUnknownDeviceModels(user, originator, xCorrelator, traceIndicator, customerJourney) {
     return new Promise(async function (resolve, reject) {
         try {
-            const runningDS = DomainControllerStore.getDatastore('running').data;
+            const connector = await DatastoreConnector.getInstance();
+            const runningDS = DatastoreName.Running;
+            const objType = StorageObjectType.DeviceModel;
+            const deviceObjType = StorageObjectType.Device;
 
-            const deviceModels = runningDS["device-model"] || [];
-            const devices = runningDS.device || [];
+            const deviceModelList = await connector.select(runningDS, objType, {})
+            const deviceList = await connector.select(runningDS, deviceObjType, {})
 
-            // req: For each Device, deviceDeviceModel != any of [DeviceModel]
+            // unknownDeviceModels: For each Device, deviceDeviceModel != any of [DeviceModel]
             // it become O(number of devices × number of device-models) if we use
             // loop for each Device and loop for [DeviceModel].
             // so used below approch: O(number of devices + number of device-models)
             const knownDeviceModels = new Set(
-                deviceModels.map((deviceModel) => deviceModel.name)
+                deviceModelList.map((deviceModel) => deviceModel.name)
             );
 
             // used Set, since it contain unique values
             const unknownDeviceModels = new Set();
 
-            devices.forEach((device) => {
+            deviceList.forEach((device) => {
                 const deviceDeviceModel = device["device-model"];
 
                 if (!knownDeviceModels.has(deviceDeviceModel)) {
@@ -44,9 +51,9 @@ function listUnknownDeviceModels(user, originator, xCorrelator, traceIndicator, 
 
             resolve([...unknownDeviceModels]);
         } catch (error) {
-            reject({ code: error.statusCode, message: error.message });
+            reject(error);
         }
     });
 }
 
-module.exports = { listUnknownDeviceModels };        
+module.exports = { listUnknownDeviceModels };

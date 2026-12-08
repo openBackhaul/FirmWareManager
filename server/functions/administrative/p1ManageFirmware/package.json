@@ -8,6 +8,15 @@
   "scripts": {
     "test": "jest"
   },
+  "dependencies": {
+    "mw-sdn-p1-create-dc-from-startup-ds": "^1.0.0",
+    "mw-sdn-p1-load-es-addresses": "^1.0.0",
+    "mw-sdn-p1-load-parameters": "^1.0.0"
+  },
+  "peerDependencies": {
+    "@openbackhaul/datastore-connector": "^0.1.0",
+    "@openbackhaul/logging-service": "^0.1.0"
+  },
   "devDependencies": {
     "jest": "^29.7.0"
   }

@@ -1,0 +1,22 @@
+{
+  "name": "@openbackhaul/logging-service",
+  "version": "0.1.0",
+  "description": "Shared pino logger for the services and functions",
+  "license": "Apache-2.0",
+  "main": "./src/index.js",
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pino": "^9.4.0",
+    "pino-pretty": "^11.2.2",
+    "pino-roll": "^2.2.0"
+  }
+}
