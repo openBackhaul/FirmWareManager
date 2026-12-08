@@ -273,17 +273,7 @@ exports.listDeviceGroupsWithoutTargetFirmware = function (user, originator, xCor
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listDeviceModelsWithoutApprovals = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    var examples = {};
-    examples['application/json'] = ["", ""];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
-}
+exports.listDeviceModelsWithoutApprovals = require('./individualServices/listDeviceModelsWithoutApprovals/listDeviceModelsWithoutApprovals').listDeviceModelsWithoutApprovals;
 
 
 /**
