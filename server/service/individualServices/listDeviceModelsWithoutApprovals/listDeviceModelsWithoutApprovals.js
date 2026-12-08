@@ -37,7 +37,8 @@ function listDeviceModelsWithoutApprovals(user, originator, xCorrelator, traceIn
             const deviceModelsWithoutApproval = deviceModelList.filter(
                     (deviceModel) => !Array.isArray(deviceModel.approval) ||
                         deviceModel.approval.length === 0
-                );
+                ).map((deviceModel) => deviceModel.name);    
+
             resolve(deviceModelsWithoutApproval);
         } catch (error) {
             reject(error);
