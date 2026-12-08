@@ -1,0 +1,177 @@
+CFR-01 — Create a new FirmwareResource
+{
+  "firmware-resource-name": "CFR-TestFirmware",
+  "firmware-resource-version": "1.0.0",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "127.0.0.1:21//cfr-test/releases/",
+  "file-name": "cfr-test-firmware-1.0.0.bin"
+}
+
+Expected: 204 if validation succeeds.
+
+----------------------------------------------------------------------------------------------------------------------------------------------
+CFR-02 — Already-existing FirmwareResource name + version
+{
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.4",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "127.0.0.1:21//existing-releases/",
+  "file-name": "existing-firmware-file.bin"
+}
+Expected: 409 if the resource name/version combination already exists and the API rejects the duplicate.
+
+------------------------------------------------------------------------------------------------------------------------------------------------
+CFR-03 — Already-documented combination
+Use the exact server-label, source-uri and file-name combination of an existing FirmwareResource, but use a different name/version for the new resource.
+{
+  "firmware-resource-name": "CFR-DuplicateCombination",
+  "firmware-resource-version": "9.9.9",
+  "server-label": "firmware-server",
+  "source-uri": "127.0.0.1:21//internal-server/approval-cleanup/",
+  "file-name": "approval-cleanup-2.0.0.bin"
+}
+
+Expected: 422 if the already-documented combination is rejected.
+This is testing the combination check, not the name/version duplication check.
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+CFR-04 — Non-existing server-label
+{
+  "firmware-resource-name": "CFR-UnknownServerTest",
+  "firmware-resource-version": "1.0.0",
+  "server-label": "non-existing-server",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-firmware.bin"
+}
+Expected: 404
+The server-label doesn't exist.
+
+---------------------------------------------------------------------------------------------------------------------------------------------------
+CFR-05 — Missing firmware-resource-name
+{
+  "firmware-resource-version": "1.0.0",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-firmware.bin"
+}
+Expected: 400 / request validation error.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CFR-06 — Missing firmware-resource-version
+{
+  "firmware-resource-name": "CFR-TestFirmware",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-firmware.bin"
+}
+Expected: 400 / request validation error.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CFR-07 — Missing server-label
+{
+  "firmware-resource-name": "CFR-TestFirmware",
+  "firmware-resource-version": "1.0.0",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-firmware.bin"
+}
+Expected: 400 / request validation error.
+
+---------------------------------------------------------------------------------------------------------------------------------------------
+CFR-08 — Missing source-uri
+{
+  "firmware-resource-name": "CFR-TestFirmware",
+  "firmware-resource-version": "1.0.0",
+  "server-label": "firmware-server-complete-02",
+  "file-name": "test-firmware.bin"
+}
+Expected: 400 / request validation error.
+
+---------------------------------------------------------------------------------------------------------------------------------------------
+CFR-09 — Missing file-name
+{
+  "firmware-resource-name": "CFR-TestFirmware",
+  "firmware-resource-version": "1.0.0",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "127.0.0.1:21//test-path/"
+}
+Expected: 400 / request validation error.
+
+---------------------------------------------------------------------------------------------------------------------------------------------------
+CFR-10 — Empty firmware-resource-name
+{
+  "firmware-resource-name": "",
+  "firmware-resource-version": "1.0.0",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-firmware.bin"
+}
+Expected: 204
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CFR-11 — Empty firmware-resource-version
+{
+  "firmware-resource-name": "CFR-TestFirmware2",
+  "firmware-resource-version": "",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-firmware.bin2"
+}
+Expected: 204
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+CFR-12 — Empty server-label
+{
+  "firmware-resource-name": "CFR-TestFirmware3",
+  "firmware-resource-version": "1.0.0",
+  "server-label": "",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-firmware.bin"
+}
+Expected: 204
+
+---------------------------------------------------------------------------------------------------------------------------------------
+
+CFR-13 — Empty source-uri
+{
+  "firmware-resource-name": "CFR-TestFirmware4",
+  "firmware-resource-version": "1.0.0",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "",
+  "file-name": "test-firmware.bin"
+}
+Expected: 204
+
+------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CFR-14 — Empty file-name
+{
+  "firmware-resource-name": "CFR-TestFirmware5",
+  "firmware-resource-version": "1.0.0",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": ""
+}
+Expected:204
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CFR-15 — Whitespace-only values
+{
+  "firmware-resource-name": "   ",
+  "firmware-resource-version": "1.0.0",
+  "server-label": "firmware-server-complete-02",
+  "source-uri": "127.0.0.1:21//test-path/",
+  "file-name": "test-firmware.bin4"
+}
+Expected: 204
+
+--------------------------------------------------------------------------------------------------------------------------------------
+
+CFR-16 — Validation failure (462)
+Use an input that passes the initial existence but rejected by p1ValidationManager.
+Expected: 462 – Validation failed.

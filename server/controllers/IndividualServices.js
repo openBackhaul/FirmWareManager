@@ -365,10 +365,10 @@ module.exports.listExistingDeviceModels = function listExistingDeviceModels(req,
   let responseCode = responseCodeEnum.code.OK;
   IndividualServices.listExistingDeviceModels(user, originator, xCorrelator, traceIndicator, customerJourney)
     .then(function (response) {
-      responseBuilder.buildResponse(res, responseCode, response);
+      RestResponseBuilder.buildResponse(res, responseCode, response);
     })
     .catch(function (response) {
-      let sentResp = responseBuilder.buildResponse(res, response.code, response);
+      let sentResp = RestResponseBuilder.buildResponse(res, response.code, response);
       responseCode = sentResp.code;
     });
 };
