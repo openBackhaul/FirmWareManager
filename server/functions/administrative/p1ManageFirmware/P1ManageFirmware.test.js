@@ -32,7 +32,7 @@ beforeEach(() => {
   logger = require('@openbackhaul/logging-service').getLogger();
   ({ run } = require('./P1ManageFirmware'));
 
-  p1LoadParameters.mockResolvedValue({ parameters: {}, configFile: CONFIG_FILE });
+  p1LoadParameters.mockResolvedValue({ parameters: {}, 'config-file': CONFIG_FILE });
   p1LoadEsAddresses.mockResolvedValue('ok');
   p1CreateDcFromStartupDS.mockResolvedValue('ok');
 });
@@ -117,6 +117,14 @@ describe('p1ManageFirmware', () => {
   test('stops when p1LoadParameters returns no result', async () => {
     p1LoadParameters.mockResolvedValue(undefined);
     expect((await failure()).message).toBe(STOPPED);
+    expect(p1LoadEsAddresses).not.toHaveBeenCalled();
+  });
+
+  test('stops when p1LoadParameters returns an error string', async () => {
+    p1LoadParameters.mockResolvedValue('configFile not found or not accessible');
+    const error = await failure();
+    expect(error.message).toBe(STOPPED);
+    expect(error.cause.message).toBe('configFile not found or not accessible');
     expect(p1LoadEsAddresses).not.toHaveBeenCalled();
   });
 

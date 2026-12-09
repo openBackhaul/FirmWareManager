@@ -2,8 +2,22 @@
 
 const path = require('path');
 
-// Runs the real p1LoadParameters unless a test overrides it
-jest.mock('mw-sdn-p1-load-parameters', () => ({ run: jest.fn() }));
+// Mocks p1LoadParameters to return a result with esName parameter
+jest.mock('mw-sdn-p1-load-parameters', () => ({
+  run: jest.fn(async () => ({
+    parameters: {
+      'function-name': 'p1CreateDcFromStartupDS',
+      parameter: [
+        {
+          'parameter-name': 'esName',
+          purpose: 'esName',
+          value: 'domainControllerEsClient',
+        },
+      ],
+    },
+    'config-file': {},
+  })),
+}));
 jest.mock('@elastic/elasticsearch', () => ({ ...jest.requireActual('@elastic/elasticsearch'), Client: jest.fn() }));
 jest.mock('@openbackhaul/logging-service', () => {
   const logger = { error: jest.fn(), warn: jest.fn(), info: jest.fn() };
@@ -66,8 +80,6 @@ beforeEach(async () => {
   ({ run } = require('./P1CreateDcFromStartupDS'));
   connector = await DatastoreConnector.getInstance(loadInitialDatastores);
 
-  // server/database/config.json has esName = domainControllerEsClient
-  p1LoadParameters.mockImplementation(jest.requireActual('mw-sdn-p1-load-parameters').run);
   esGet = jest.fn().mockResolvedValue({
     body: { _index: '23', _id: 'domain-controller', found: true, _source: { 'domain-controller': storedDomainController() } },
   });
@@ -135,10 +147,13 @@ describe('p1CreateDcFromStartupDS', () => {
 
   describe('p1LoadParameters fails', () => {
     test.each([
-      ['config file not accessible', 'config file not accessible'],
-      ['', 'unknown error occurred'],
-    ])('answers the message %p with %p and records it for p1LoadParameters', async (loadParametersError, expected) => {
-      p1LoadParameters.mockRejectedValue(new Error(loadParametersError));
+      ['configFile not found or not accessible', 'configFile not found or not accessible'],
+      ['configFile is not valid JSON', 'configFile is not valid JSON'],
+      ['configFile does not conform to the expected schema', 'configFile does not conform to the expected schema'],
+      ['functionName not found in configFile', 'functionName not found in configFile'],
+      ['unknown error occurred', 'unknown error occurred'],
+    ])('answers the output error %p and records it for p1LoadParameters', async (loadParametersError, expected) => {
+      p1LoadParameters.mockResolvedValue(loadParametersError);
 
       await expect(run()).rejects.toHaveProperty('message', expected);
       expect(await historicalErrors()).toContainEqual(expect.objectContaining({
@@ -151,7 +166,7 @@ describe('p1CreateDcFromStartupDS', () => {
       const loadParameters = jest.requireActual('mw-sdn-p1-load-parameters').run;
       p1LoadParameters.mockImplementation(async request => {
         const result = await loadParameters(request);
-        return { ...result, parameters: { ...result.parameters, 'parameter-list': [] } };
+        return { ...result, parameters: { ...result.parameters, parameter: [] } };
       });
 
       await expect(run()).rejects.toHaveProperty('message', 'general processing error');

@@ -25,7 +25,14 @@ async function run() {
     );
 
     // p1LoadEsAddresses expects the configFile from its caller
-    const { configFile } = await p1LoadParameters({ 'function-name': FUNCTION_NAME });
+    const loadParametersResult = await p1LoadParameters({ 'function-name': FUNCTION_NAME });
+    if (typeof loadParametersResult === 'string') {
+      throw new Error(loadParametersResult);
+    }
+    const configFile = loadParametersResult?.['config-file'];
+    if (!configFile || typeof configFile !== 'object' || Array.isArray(configFile)) {
+      throw new Error('unknown error occurred');
+    }
     await p1LoadEsAddresses({ configFile });
 
     await p1CreateDcFromStartupDS();

@@ -72,7 +72,7 @@ async function run() {
     await replaceDatastores(connector, content);
     return 'ok';
   } catch (error) {
-    const failure = error instanceof FunctionError
+    const failure = (error && typeof error === 'object' && 'erroredFunction' in error)
       ? error
       : new FunctionError(ERRORS.GENERAL_PROCESSING_ERROR, { cause: error });
     logger.error({ err: failure.cause }, `${FUNCTION_NAME}: ${failure.message}`);
@@ -86,11 +86,14 @@ async function loadEsName() {
   try {
     result = await p1LoadParameters({ 'function-name': FUNCTION_NAME });
   } catch (error) {
-    // TODO: spec lists other messages for the p1LoadParameters errors, for now they are passed through
+    // Handle a rejection if p1LoadParameters fails outside its output contract.
     throw new FunctionError(error?.message || ERRORS.UNKNOWN_ERROR, { erroredFunction: LOAD_PARAMETERS_NAME, cause: error });
   }
+  if (typeof result === 'string') {
+    throw new FunctionError(result, { erroredFunction: LOAD_PARAMETERS_NAME });
+  }
   // TODO: parameter-list holds string profile uuids instead of name/value pairs as in the spec (see issue 48)
-  const esName = findParameterValue(result?.parameters, result?.configFile, ES_NAME_PARAMETER);
+  const esName = findParameterValue(result?.parameters, result?.['config-file'], ES_NAME_PARAMETER);
   if (esName === undefined) {
     throw new FunctionError(ERRORS.GENERAL_PROCESSING_ERROR, {
       cause: new Error(`parameter ${ES_NAME_PARAMETER} not found in the function profile of ${FUNCTION_NAME}`),
@@ -100,6 +103,12 @@ async function loadEsName() {
 }
 
 function findParameterValue(functionProfile, configFile, parameterName) {
+  const resolvedParameters = Array.isArray(functionProfile?.parameter) ? functionProfile.parameter : [];
+  const resolvedParameter = resolvedParameters.find(parameter => parameter?.['parameter-name'] === parameterName);
+  if (typeof resolvedParameter?.value === 'string' && resolvedParameter.value !== '') {
+    return resolvedParameter.value;
+  }
+
   const parameterList = functionProfile?.['parameter-list'];
   const uuids = new Set(Array.isArray(parameterList) ? parameterList.map(entry => entry?.parameter) : []);
   const profiles = (configFile?.[CONTROL_CONSTRUCT] ?? configFile)?.['profile-collection']?.profile;

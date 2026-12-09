@@ -127,7 +127,7 @@ describe('P1LoadEsAddresses', () => {
 
     test('should call p1LoadParameters with its own function name', async () => {
       await moduleUnderTest.run({ configFile });
-      expect(p1LoadParameters.run).toHaveBeenCalledWith({ 'function-name': 'p1LoadEsAddresses', configFile });
+      expect(p1LoadParameters.run).toHaveBeenCalledWith({ 'function-name': 'p1LoadEsAddresses' });
     });
 
     test('should call the resolve function once per esName with sub-function parameters and configFile', async () => {
@@ -177,9 +177,9 @@ describe('P1LoadEsAddresses', () => {
       expect(esAddressWrites('insert')[0][3]['service-records-policy']).toBe('policy-1');
     });
 
-    test('should accept configFile in camelCase from p1LoadParameters', async () => {
+    test('should require config-file in the p1LoadParameters success output', async () => {
       p1LoadParameters.run.mockResolvedValue({ parameters: buildParameters(), configFile });
-      await expect(moduleUnderTest.run({ configFile })).resolves.toBe('ok');
+      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
 
     test("should return 'ok' and write nothing when no esName is configured", async () => {
@@ -200,7 +200,7 @@ describe('P1LoadEsAddresses', () => {
       ERRORS.FUNCTION_NAME_NOT_FOUND,
       ERRORS.UNKNOWN_ERROR_OCCURRED,
     ])("should pass the p1LoadParameters error '%s' through", async (message) => {
-      p1LoadParameters.run.mockRejectedValue(new Error(message));
+      p1LoadParameters.run.mockResolvedValue(message);
       await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(message);
       expect(resolve).not.toHaveBeenCalled();
     });
@@ -239,7 +239,7 @@ describe('P1LoadEsAddresses', () => {
       p1LoadParameters.run.mockResolvedValue({
         parameters: profileConfigFile['core-model-1-4:control-construct']['profile-collection'].profile[3]
           ['function-profile-1-0:function-profile-pac']['function-profile-capability'],
-        configFile: profileConfigFile,
+        'config-file': profileConfigFile,
       });
 
       await expect(moduleUnderTest.run({ configFile })).resolves.toBe('ok');
@@ -259,7 +259,7 @@ describe('P1LoadEsAddresses', () => {
           'parameter-list': [{ parameter: 'missing-uuid', owner: 'platform' }],
           'sub-function-list': [],
         },
-        configFile: { 'core-model-1-4:control-construct': { 'profile-collection': { profile: [] } } },
+        'config-file': { 'core-model-1-4:control-construct': { 'profile-collection': { profile: [] } } },
       });
       await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.CONFIG_FILE_INVALID_SCHEMA);
     });

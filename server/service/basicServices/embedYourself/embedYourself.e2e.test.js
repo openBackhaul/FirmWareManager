@@ -73,6 +73,7 @@ async function select(datastore, objectType) {
 describe('embedYourself, end to end', () => {
   test('loads the ES addresses from the configFile and the DomainController from ElasticSearch', async () => {
     await expect(embedYourself(...ARGUMENTS)).resolves.toBeUndefined();
+    await flushPromises();
     await expect(firmwareManagement()).resolves.toBeUndefined();
 
     const esAddresses = await select(DatastoreName.DomainController, DomainControllerObjectType.EsAddress);
@@ -99,6 +100,7 @@ describe('embedYourself, end to end', () => {
     esGet.mockRejectedValue(new Error('connect ECONNREFUSED'));
 
     await expect(embedYourself(...ARGUMENTS)).resolves.toBeUndefined();
+    await flushPromises();
     await expect(firmwareManagement()).rejects.toThrow('Firmware management stopped');
     await flushPromises();
 
