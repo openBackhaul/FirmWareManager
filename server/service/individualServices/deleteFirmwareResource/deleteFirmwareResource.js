@@ -80,21 +80,21 @@ function deleteFirmwareResource(body, user, originator, xCorrelator, traceIndica
                 await connector.copyDatastore(runningDS, candidateDS, rLock, cLock);
 
                 // Fetch Device Models
-                const deviceModelObjType = StorageObjectType.DeviceModel;
-                const deviceModelList = await connector.select(candidateDS, deviceModelObjType, {});
+                const dmObjType = StorageObjectType.DeviceModel;
+                const deviceModelList = await connector.select(candidateDS, dmObjType, {});
                 
                 // Check the given firmwareResourceName and firmwareResourceVersion combination
                 // from DeviceModel approval array and remove the firmware resource key
                 for (let i = 0; i < deviceModelList.length; i++) {
-                    const deviceModel = {...deviceModelList[i]};
+                    const deviceModel = structuredClone(deviceModelList[i]);
 
                     if (Array.isArray(deviceModel.approval) &&
                         deviceModel.approval.includes(fwrKey)) {
                         deviceModel.approval = deviceModel.approval.filter(
-                        (approval) => approval !== fwrKey);
+                                                        (approval) => approval !== fwrKey);
 
-                        const updateResult = await connector.update(candidateDS,deviceModelObjType,
-                                                    deviceModel.name, deviceModel, cLock);
+                        const updateResult = await connector.update(candidateDS, dmObjType,
+                                                        deviceModel.name, deviceModel, cLock);
                         if (!updateResult) {
                             logger.error(
                                 `DeviceModel update failed with key: ${deviceModel.name}`
@@ -107,8 +107,7 @@ function deleteFirmwareResource(body, user, originator, xCorrelator, traceIndica
                         }
 
                         logger.info(
-                        `FirmwareResource key removed from DeviceModel: ${deviceModel.name}`
-                        );
+                            `FirmwareResource key: ${fwrKey} removed from DeviceModel: ${deviceModel.name}`);
                     }
                 }
                 
