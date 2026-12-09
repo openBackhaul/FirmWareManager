@@ -29,11 +29,7 @@ exports.addDevicesToDeviceGroup = function (body, user, originator, xCorrelator,
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-exports.addFirmwareApproval = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    resolve();
-  });
-}
+exports.addFirmwareApproval = require('./individualServices/addFirmwareApproval/addFirmwareApproval').addFirmwareApproval;
 
 
 /**
