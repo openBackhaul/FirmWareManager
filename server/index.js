@@ -12,11 +12,6 @@ const logger = require('@openbackhaul/logging-service').getLogger();
 
 var serverPort = 4036;
 
-// Load JSON ONCE during startup
-DomainControllerStore.initialize(
-    path.join(__dirname, './database/domain-controller.json')
-);
-
 // swaggerRouter configuration
 var options = {
     routing: {
