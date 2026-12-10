@@ -1,5 +1,5 @@
 
-const ERRORS = {
+module.exports = Object.freeze({
     ES_NAME_NOT_FOUND_IN_PARAMETERS: 'es-name not found in parameters',
     ES_CLIENT_UUID_COULD_NOT_BE_RESOLVED: 'es-client-uuid could not be resolved',
     ES_CLIENT_LTP_NOT_FOUND: 'es-client LTP could not be found in config-file',
@@ -13,6 +13,4 @@ const ERRORS = {
     OPERATIONAL_STATE_COULD_NOT_BE_RESOLVED: 'operational-state could not be resolved',
     LIFE_CYCLE_STATE_COULD_NOT_BE_RESOLVED: 'life-cycle-state could not be resolved',
     UNKNOWN_ERROR_OCCURRED: 'unknown error occurred',
-};
-
-module.exports = ERRORS;
+});
