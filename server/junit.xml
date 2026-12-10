@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="51" failures="0" errors="0" time="2.893">
+  <testsuite name="updateServer" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:03" time="0.424" tests="8">
+    <testcase classname="updateServer should update all server fields successfully" name="updateServer should update all server fields successfully" time="0.003">
+    </testcase>
+    <testcase classname="updateServer should update only user-name" name="updateServer should update only user-name" time="0.001">
+    </testcase>
+    <testcase classname="updateServer should update only password" name="updateServer should update only password" time="0.001">
+    </testcase>
+    <testcase classname="updateServer should update only ssh-key" name="updateServer should update only ssh-key" time="0.001">
+    </testcase>
+    <testcase classname="updateServer should throw 404 when server does not exist" name="updateServer should throw 404 when server does not exist" time="0.001">
+    </testcase>
+    <testcase classname="updateServer should throw 462 when transaction validation fails" name="updateServer should throw 462 when transaction validation fails" time="0.003">
+    </testcase>
+    <testcase classname="updateServer should reject when save fails" name="updateServer should reject when save fails" time="0.009">
+    </testcase>
+    <testcase classname="updateServer should keep existing values when optional fields are undefined" name="updateServer should keep existing values when optional fields are undefined" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="updateFirmwareResource" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:03" time="0.22" tests="9">
+    <testcase classname="updateFirmwareResource should update firmware resource successfully" name="updateFirmwareResource should update firmware resource successfully" time="0.002">
+    </testcase>
+    <testcase classname="updateFirmwareResource should return 404 when firmware-resource-name does not exist" name="updateFirmwareResource should return 404 when firmware-resource-name does not exist" time="0">
+    </testcase>
+    <testcase classname="updateFirmwareResource should return 404 when server-label does not exist" name="updateFirmwareResource should return 404 when server-label does not exist" time="0">
+    </testcase>
+    <testcase classname="updateFirmwareResource should return 422 when server-label, source-uri and file-name combination already exists" name="updateFirmwareResource should return 422 when server-label, source-uri and file-name combination already exists" time="0">
+    </testcase>
+    <testcase classname="updateFirmwareResource should update only firmware-resource-version" name="updateFirmwareResource should update only firmware-resource-version" time="0.001">
+    </testcase>
+    <testcase classname="updateFirmwareResource should return 462 when transaction validation fails" name="updateFirmwareResource should return 462 when transaction validation fails" time="0.001">
+    </testcase>
+    <testcase classname="updateFirmwareResource should update only server-label when provided" name="updateFirmwareResource should update only server-label when provided" time="0">
+    </testcase>
+    <testcase classname="updateFirmwareResource should update only file-name when provided" name="updateFirmwareResource should update only file-name when provided" time="0.001">
+    </testcase>
+    <testcase classname="updateFirmwareResource should reject when DomainControllerStore.save throws error" name="updateFirmwareResource should reject when DomainControllerStore.save throws error" time="0.01">
+    </testcase>
+  </testsuite>
+  <testsuite name="executeTransaction" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:04" time="0.226" tests="11">
+    <testcase classname="executeTransaction creates a candidate when absent and commits validated changes" name="executeTransaction creates a candidate when absent and commits validated changes" time="0.002">
+    </testcase>
+    <testcase classname="executeTransaction returns a lock error when running is locked" name="executeTransaction returns a lock error when running is locked" time="0.002">
+    </testcase>
+    <testcase classname="executeTransaction returns a lock error and releases running when candidate is locked" name="executeTransaction returns a lock error and releases running when candidate is locked" time="0.001">
+    </testcase>
+    <testcase classname="executeTransaction returns a failure from running clone and releases both locks" name="executeTransaction returns a failure from running clone and releases both locks" time="0">
+    </testcase>
+    <testcase classname="executeTransaction returns a failure from candidate creation and releases both locks" name="executeTransaction returns a failure from candidate creation and releases both locks" time="0">
+    </testcase>
+    <testcase classname="executeTransaction returns a failure from candidate clone and releases both locks" name="executeTransaction returns a failure from candidate clone and releases both locks" time="0.001">
+    </testcase>
+    <testcase classname="executeTransaction returns a failure from running commit and releases both locks" name="executeTransaction returns a failure from running commit and releases both locks" time="0.001">
+    </testcase>
+    <testcase classname="executeTransaction stops without committing when modification fails" name="executeTransaction stops without committing when modification fails" time="0">
+    </testcase>
+    <testcase classname="executeTransaction stops at the first failed validation without committing" name="executeTransaction stops at the first failed validation without committing" time="0">
+    </testcase>
+    <testcase classname="executeTransaction releases both locks when modifyCandidate throws" name="executeTransaction releases both locks when modifyCandidate throws" time="0">
+    </testcase>
+    <testcase classname="executeTransaction releases both locks when validation throws" name="executeTransaction releases both locks when validation throws" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="createServer" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:04" time="0.223" tests="3">
+    <testcase classname="createServer creates a server and saves the datastore" name="createServer creates a server and saves the datastore" time="0.003">
+    </testcase>
+    <testcase classname="createServer rejects when the server label already exists" name="createServer rejects when the server label already exists" time="0.002">
+    </testcase>
+    <testcase classname="createServer rejects when the transaction fails without saving" name="createServer rejects when the transaction fails without saving" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="listIncompleteServers" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:04" time="0.215" tests="3">
+    <testcase classname="listIncompleteServers returns labels for servers missing any required credentials" name="listIncompleteServers returns labels for servers missing any required credentials" time="0.002">
+    </testcase>
+    <testcase classname="listIncompleteServers returns an empty list when the datastore has no server list" name="listIncompleteServers returns an empty list when the datastore has no server list" time="0">
+    </testcase>
+    <testcase classname="listIncompleteServers rejects with the datastore error code and message" name="listIncompleteServers rejects with the datastore error code and message" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="listExistingDeviceGroups" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:04" time="0.228" tests="1">
+    <testcase classname="listExistingDeviceGroups answers" name="listExistingDeviceGroups answers" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="listExistingServers" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:05" time="0.232" tests="4">
+    <testcase classname="listExistingServers should return list of existing servers" name="listExistingServers should return list of existing servers" time="0.002">
+    </testcase>
+    <testcase classname="listExistingServers should return empty array when no servers exist" name="listExistingServers should return empty array when no servers exist" time="0.001">
+    </testcase>
+    <testcase classname="listExistingServers should reject when getDatastore throws an error" name="listExistingServers should reject when getDatastore throws an error" time="0.001">
+    </testcase>
+    <testcase classname="listExistingServers should reject with undefined code if statusCode is missing" name="listExistingServers should reject with undefined code if statusCode is missing" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="embedYourself" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:05" time="0.257" tests="5">
+    <testcase classname="embedYourself hands over to the generic embedYourself, without the originator" name="embedYourself hands over to the generic embedYourself, without the originator" time="0.005">
+    </testcase>
+    <testcase classname="embedYourself starts p1ManageFirmware and answers without waiting for it" name="embedYourself starts p1ManageFirmware and answers without waiting for it" time="0.002">
+    </testcase>
+    <testcase classname="embedYourself does not start p1ManageFirmware, if the generic embedYourself fails" name="embedYourself does not start p1ManageFirmware, if the generic embedYourself fails" time="0.002">
+    </testcase>
+    <testcase classname="embedYourself does not start p1ManageFirmware a second time" name="embedYourself does not start p1ManageFirmware a second time" time="0.001">
+    </testcase>
+    <testcase classname="embedYourself logs the error of p1ManageFirmware and allows starting it again" name="embedYourself logs the error of p1ManageFirmware and allows starting it again" time="0.002">
+    </testcase>
+  </testsuite>
+  <testsuite name="p1ManageFirmware" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:05" time="0.246" tests="1">
+    <testcase classname="p1ManageFirmware is not implemented yet" name="p1ManageFirmware is not implemented yet" time="0.007">
+    </testcase>
+  </testsuite>
+  <testsuite name="listExistingFirmwareResources" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:05" time="0.243" tests="4">
+    <testcase classname="listExistingFirmwareResources should return list of existing firmware resources" name="listExistingFirmwareResources should return list of existing firmware resources" time="0.001">
+    </testcase>
+    <testcase classname="listExistingFirmwareResources should return empty array when no firmware resources exist" name="listExistingFirmwareResources should return empty array when no firmware resources exist" time="0.001">
+    </testcase>
+    <testcase classname="listExistingFirmwareResources should reject when getDatastore throws an error" name="listExistingFirmwareResources should reject when getDatastore throws an error" time="0.001">
+    </testcase>
+    <testcase classname="listExistingFirmwareResources should reject with undefined code if statusCode is missing" name="listExistingFirmwareResources should reject with undefined code if statusCode is missing" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="DomainControllerStore" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:06" time="0.258" tests="2">
+    <testcase classname="DomainControllerStore returns the running datastore when present" name="DomainControllerStore returns the running datastore when present" time="0.002">
+    </testcase>
+    <testcase classname="DomainControllerStore returns an error when the running datastore is missing" name="DomainControllerStore returns an error when the running datastore is missing" time="0.001">
+    </testcase>
+  </testsuite>
+</testsuites>
