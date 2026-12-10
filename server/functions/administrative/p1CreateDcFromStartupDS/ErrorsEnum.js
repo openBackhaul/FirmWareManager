@@ -1,7 +1,7 @@
 'use strict';
 
 // TODO: the configFile and functionName messages are unused, p1LoadParameters errors are passed through.
-const ERRORS = Object.freeze({
+module.exports = Object.freeze({
   CONFIG_FILE_NOT_ACCESSIBLE: 'configFile not found or not accessible',
   CONFIG_FILE_INVALID_JSON: 'configFile is not valid JSON',
   CONFIG_FILE_INVALID_SCHEMA: 'configFile does not conform to the expected schema',
@@ -13,5 +13,3 @@ const ERRORS = Object.freeze({
   DOMAIN_CONTROLLER_NOT_FOUND: 'DomainController data not found in ElasticSearch',
   GENERAL_PROCESSING_ERROR: 'general processing error',
 });
-
-module.exports = { ERRORS };
