@@ -23,7 +23,6 @@ const logger = require('@openbackhaul/logging-service').getLogger();
 const ERRORS = require('./ErrorsEnum');
 const p1LoadParameters = require('mw-sdn-p1-load-parameters');
 const p1ResolveEsAddress = require('mw-sdn-p1-resolve-es-address');
-const { toParameterTree } = require('../p1LoadParameters/parameterTree');
 
 const P1_LOAD_ES_ADDRESSES = 'p1LoadEsAddresses';
 const P1_LOAD_PARAMETERS = 'p1LoadParameters';
@@ -89,16 +88,9 @@ function readSubFunctionParameters(parameters, functionName) {
 }
 
 /**
- * Messages of mw-sdn-p1-load-parameters that differ from the error enum of this spec.
- * Messages already in the enum pass unchanged, all others become 'unknown error occurred'.
+ * Errors of p1LoadParameters in the error enum of this spec.
+ * They pass unchanged, all others become 'unknown error occurred'.
  */
-const LOAD_PARAMETERS_ERRORS = {
-  'config file not accessible': ERRORS.CONFIG_FILE_NOT_FOUND,
-  'config file contains invalid JSON': ERRORS.CONFIG_FILE_NOT_VALID_JSON,
-  'config file schema validation failed': ERRORS.CONFIG_FILE_INVALID_SCHEMA,
-  'function profile not found': ERRORS.FUNCTION_NAME_NOT_FOUND,
-};
-
 const LOAD_PARAMETERS_KNOWN_ERRORS = new Set([
   ERRORS.CONFIG_FILE_NOT_FOUND,
   ERRORS.CONFIG_FILE_NOT_VALID_JSON,
@@ -108,8 +100,7 @@ const LOAD_PARAMETERS_KNOWN_ERRORS = new Set([
 ]);
 
 function toLoadParametersMessage(error) {
-  const rawMessage = typeof error === 'string' ? error : error?.message;
-  const message = LOAD_PARAMETERS_ERRORS[rawMessage] ?? rawMessage;
+  const message = typeof error === 'string' ? error : error?.message;
   return LOAD_PARAMETERS_KNOWN_ERRORS.has(message) ? message : ERRORS.UNKNOWN_ERROR_OCCURRED;
 }
 
@@ -125,18 +116,12 @@ async function loadParameters() {
     throw new FunctionError(P1_LOAD_PARAMETERS, toLoadParametersMessage(result));
   }
 
+  const parameters = result?.parameters;
   const configFile = result?.['config-file'];
-  if (!result?.parameters || typeof result.parameters !== 'object' || !configFile || typeof configFile !== 'object') {
+  if (!parameters || typeof parameters !== 'object' || !configFile || typeof configFile !== 'object') {
     throw new FunctionError(P1_LOAD_PARAMETERS, ERRORS.UNKNOWN_ERROR_OCCURRED);
   }
-
-  try {
-    return { parameters: toParameterTree(result.parameters, configFile), configFile };
-  } catch (error) {
-    // The configFile references a profile that does not exist
-    logger.error(`${P1_LOAD_ES_ADDRESSES}: parameters could not be resolved: ${error.message}`);
-    throw new FunctionError(P1_LOAD_PARAMETERS, ERRORS.CONFIG_FILE_INVALID_SCHEMA);
-  }
+  return { parameters, configFile };
 }
 
 async function resolveEsAddress(subFunctionParameters, configFile, esName) {

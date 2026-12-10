@@ -58,31 +58,6 @@ function esAddressOf(esName) {
   };
 }
 
-function stringProfile(uuid, name, purpose, value) {
-  return {
-    uuid,
-    'string-profile-1-0:string-profile-pac': {
-      'string-profile-capability': { 'string-name': name, 'string-purpose': purpose },
-      'string-profile-configuration': { 'string-value': value },
-    },
-  };
-}
-
-function functionProfile(uuid, name, parameterUuids, subFunctionUuids) {
-  return {
-    uuid,
-    'function-profile-1-0:function-profile-pac': {
-      'function-profile-capability': {
-        'function-name': name,
-        'function-description': name,
-        'parameter-list': parameterUuids.map((parameter) => ({ parameter, owner: 'platform' })),
-        'sub-function-list': subFunctionUuids,
-      },
-      'function-profile-configuration': { 'is-active': true },
-    },
-  };
-}
-
 function esAddressWrites(method) {
   return connector[method].mock.calls.filter((call) => call[1] === 'es-address');
 }
@@ -193,62 +168,19 @@ describe('P1LoadEsAddresses', () => {
     });
 
     test.each([
-      ['config file not accessible', ERRORS.CONFIG_FILE_NOT_FOUND],
-      ['config file contains invalid JSON', ERRORS.CONFIG_FILE_NOT_VALID_JSON],
-      ['config file schema validation failed', ERRORS.CONFIG_FILE_INVALID_SCHEMA],
-      ['function profile not found', ERRORS.FUNCTION_NAME_NOT_FOUND],
-      ['function name not provided', ERRORS.UNKNOWN_ERROR_OCCURRED],
-      ['general processing error', ERRORS.UNKNOWN_ERROR_OCCURRED],
-    ])("should map the p1LoadParameters message '%s' to '%s'", async (message, expected) => {
+      ERRORS.CONFIG_FILE_NOT_FOUND,
+      ERRORS.FUNCTION_NAME_NOT_FOUND,
+    ])("should pass the rejected p1LoadParameters error '%s' through", async (message) => {
       p1LoadParameters.run.mockRejectedValue(new Error(message));
-      await expect(moduleUnderTest.run()).rejects.toThrow(expected);
+      await expect(moduleUnderTest.run()).rejects.toThrow(message);
     });
 
-    test('should map an unknown error message to unknown error occurred', async () => {
-      p1LoadParameters.run.mockRejectedValue(new Error('ENOENT'));
+    test.each([
+      'ENOENT',
+      'general processing error',
+    ])("should map the p1LoadParameters message '%s' to unknown error occurred", async (message) => {
+      p1LoadParameters.run.mockResolvedValue(message);
       await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
-    });
-
-    test('should resolve a function-profile-capability against the configFile', async () => {
-      const profileConfigFile = {
-        'core-model-1-4:control-construct': {
-          'profile-collection': {
-            profile: [
-              stringProfile('s-1', 'resolveEsAddressFunctionName', 'Name of the function', 'p1ResolveEsAddress'),
-              stringProfile('s-2', 'esName#0', 'esName', 'mwdiEsClient'),
-              stringProfile('s-3', 'mwdiEsClient', 'UUID of the MWDI ES client', 'es-uuid-mwdi'),
-              functionProfile('f-1', 'p1LoadEsAddresses', ['s-1', 's-2'], ['f-2']),
-              functionProfile('f-2', 'p1ResolveEsAddress', ['s-3'], []),
-            ],
-          },
-        },
-      };
-      p1LoadParameters.run.mockResolvedValue({
-        parameters: profileConfigFile['core-model-1-4:control-construct']['profile-collection'].profile[3]
-          ['function-profile-1-0:function-profile-pac']['function-profile-capability'],
-        'config-file': profileConfigFile,
-      });
-
-      await expect(moduleUnderTest.run()).resolves.toBe('ok');
-      expect(resolve).toHaveBeenCalledTimes(1);
-      const { parameters, esName } = resolve.mock.calls[0][0];
-      expect(esName).toBe('mwdiEsClient');
-      expect(parameters['function-name']).toBe('p1ResolveEsAddress');
-      expect(parameters.parameter).toEqual([
-        { 'parameter-name': 'mwdiEsClient', purpose: 'UUID of the MWDI ES client', owner: 'platform', value: 'es-uuid-mwdi' },
-      ]);
-    });
-
-    test('should reject with configFile schema error when a referenced profile is missing', async () => {
-      p1LoadParameters.run.mockResolvedValue({
-        parameters: {
-          'function-name': 'p1LoadEsAddresses',
-          'parameter-list': [{ parameter: 'missing-uuid', owner: 'platform' }],
-          'sub-function-list': [],
-        },
-        'config-file': { 'core-model-1-4:control-construct': { 'profile-collection': { profile: [] } } },
-      });
-      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.CONFIG_FILE_INVALID_SCHEMA);
     });
 
     test('should reject with unknown error occurred when the result is incomplete', async () => {
