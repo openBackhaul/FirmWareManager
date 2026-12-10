@@ -1,6 +1,5 @@
 'use strict';
 
-jest.mock('mw-sdn-p1-load-parameters', () => ({ run: jest.fn() }));
 jest.mock('mw-sdn-p1-load-es-addresses', () => ({ run: jest.fn() }));
 jest.mock('mw-sdn-p1-create-dc-from-startup-ds', () => ({ run: jest.fn() }));
 jest.mock('@openbackhaul/logging-service', () => {
@@ -9,7 +8,6 @@ jest.mock('@openbackhaul/logging-service', () => {
 });
 
 const STOPPED = 'Firmware management stopped';
-const CONFIG_FILE = { 'core-model-1-4:control-construct': { 'profile-collection': { profile: [] } } };
 const INITIAL_DATASTORES = require('../../../lib/datastore-connector/test/fixtures/initial-datastores.json');
 
 let run;
@@ -17,7 +15,6 @@ let DatastoreConnector;
 let DatastoreName;
 let DomainControllerObjectType;
 let StorageObjectType;
-let p1LoadParameters;
 let p1LoadEsAddresses;
 let p1CreateDcFromStartupDS;
 let logger;
@@ -26,13 +23,11 @@ beforeEach(() => {
   // fresh connector per test
   jest.resetModules();
   ({ DatastoreConnector, DatastoreName, DomainControllerObjectType, StorageObjectType } = require('@openbackhaul/datastore-connector'));
-  ({ run: p1LoadParameters } = require('mw-sdn-p1-load-parameters'));
   ({ run: p1LoadEsAddresses } = require('mw-sdn-p1-load-es-addresses'));
   ({ run: p1CreateDcFromStartupDS } = require('mw-sdn-p1-create-dc-from-startup-ds'));
   logger = require('@openbackhaul/logging-service').getLogger();
   ({ run } = require('./P1ManageFirmware'));
 
-  p1LoadParameters.mockResolvedValue({ parameters: {}, 'config-file': CONFIG_FILE });
   p1LoadEsAddresses.mockResolvedValue('ok');
   p1CreateDcFromStartupDS.mockResolvedValue('ok');
 });
@@ -93,14 +88,12 @@ describe('p1ManageFirmware', () => {
     expect(content).toEqual(initialContent());
   });
 
-  test('passes its configFile to p1LoadEsAddresses', async () => {
+  test('calls p1LoadEsAddresses without input', async () => {
     await run();
-    expect(p1LoadParameters).toHaveBeenCalledWith({ 'function-name': 'p1ManageFirmware' });
-    expect(p1LoadEsAddresses).toHaveBeenCalledWith({ configFile: CONFIG_FILE });
+    expect(p1LoadEsAddresses).toHaveBeenCalledWith();
   });
 
   test.each([
-    ['p1LoadParameters', () => p1LoadParameters],
     ['p1LoadEsAddresses', () => p1LoadEsAddresses],
     ['p1CreateDcFromStartupDS', () => p1CreateDcFromStartupDS],
   ])('stops when %s fails', async (_, failingFunction) => {
@@ -112,20 +105,6 @@ describe('p1ManageFirmware', () => {
     expect(error.message).toBe(STOPPED);
     expect(error.cause).toBe(cause);
     expect(logger.error).toHaveBeenCalledWith({ err: cause }, `p1ManageFirmware: ${STOPPED}`);
-  });
-
-  test('stops when p1LoadParameters returns no result', async () => {
-    p1LoadParameters.mockResolvedValue(undefined);
-    expect((await failure()).message).toBe(STOPPED);
-    expect(p1LoadEsAddresses).not.toHaveBeenCalled();
-  });
-
-  test('stops when p1LoadParameters returns an error string', async () => {
-    p1LoadParameters.mockResolvedValue('configFile not found or not accessible');
-    const error = await failure();
-    expect(error.message).toBe(STOPPED);
-    expect(error.cause.message).toBe('configFile not found or not accessible');
-    expect(p1LoadEsAddresses).not.toHaveBeenCalled();
   });
 
   test('does not create the DomainController when the ES addresses could not be loaded', async () => {

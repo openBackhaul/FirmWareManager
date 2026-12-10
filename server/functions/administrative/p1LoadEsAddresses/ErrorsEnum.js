@@ -21,6 +21,4 @@ const ERRORS = {
   GENERAL_PROCESSING_ERROR: 'general processing error',
 };
 
-ERRORS.knownErrors = new Set(Object.values(ERRORS));
-
 module.exports = ERRORS;

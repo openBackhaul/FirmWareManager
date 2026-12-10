@@ -6,7 +6,6 @@
  */
 
 const { DatastoreConnector } = require('@openbackhaul/datastore-connector');
-const { run: p1LoadParameters } = require('mw-sdn-p1-load-parameters');
 const { run: p1LoadEsAddresses } = require('mw-sdn-p1-load-es-addresses');
 const { run: p1CreateDcFromStartupDS } = require('mw-sdn-p1-create-dc-from-startup-ds');
 const logger = require('@openbackhaul/logging-service').getLogger();
@@ -24,16 +23,7 @@ async function run() {
       async () => require('../../../lib/datastore-connector/test/fixtures/initial-datastores.json')
     );
 
-    // p1LoadEsAddresses expects the configFile from its caller
-    const loadParametersResult = await p1LoadParameters({ 'function-name': FUNCTION_NAME });
-    if (typeof loadParametersResult === 'string') {
-      throw new Error(loadParametersResult);
-    }
-    const configFile = loadParametersResult?.['config-file'];
-    if (!configFile || typeof configFile !== 'object' || Array.isArray(configFile)) {
-      throw new Error('unknown error occurred');
-    }
-    await p1LoadEsAddresses({ configFile });
+    await p1LoadEsAddresses();
 
     await p1CreateDcFromStartupDS();
 

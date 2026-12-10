@@ -6,9 +6,7 @@
  *
  * Spec: spec/Functions/Administrative/p1LoadEsAddresses/1.0.0
  *
- * Input: { configFile } content of the configFile, already read by the caller.
- *   Deviation from the spec (input: none): a Function never reads the configFile from disk,
- *   see spec/ALTERNATIVE_A_FUNCTION_PACKAGES.md §3 rule 2.
+ * Input: none. The configFile is the one returned by p1LoadParameters.
  * Output: 'ok'
  * Error: rejects with an Error whose message is one of ERRORS (ErrorsEnum.js);
  *   the error is also written to the historical error list of the DomainController TODO.
@@ -50,11 +48,6 @@ class FunctionError extends Error {
     super(message);
     this.erroredFunction = erroredFunction;
   }
-}
-
-function toKnownMessage(error, fallback) {
-  const message = error?.message;
-  return ERRORS.knownErrors.has(message) ? message : fallback;
 }
 
 function parameterList(parameters) {
@@ -155,7 +148,11 @@ async function resolveEsAddress(subFunctionParameters, configFile, esName) {
     }
     return esAddress;
   } catch (error) {
-    throw new FunctionError(P1_RESOLVE_ES_ADDRESS, toKnownMessage(error, ERRORS.UNKNOWN_ERROR_OCCURRED));
+    // Messages of ErrorsEnum pass unchanged: anything else is unexpected.
+    if (Object.values(ERRORS).includes(error?.message)) {
+      throw new FunctionError(P1_RESOLVE_ES_ADDRESS, error.message);
+    }
+    throw new FunctionError(P1_RESOLVE_ES_ADDRESS, ERRORS.UNKNOWN_ERROR_OCCURRED);
   }
 }
 
@@ -188,17 +185,11 @@ async function writeEsAddress(connector, entry) {
 }
 
 /**
- * @param {object} input
- * @param {object} input.configFile content of the configFile
  * @returns {Promise<'ok'>}
  * @throws {Error} with one of the messages in ErrorsEnum.js
  */
-async function run(input) {
+async function run() {
   try {
-    const inputConfigFile = input?.configFile;
-    if (!inputConfigFile || typeof inputConfigFile !== 'object' || Array.isArray(inputConfigFile)) {
-      throw new FunctionError(P1_LOAD_ES_ADDRESSES, ERRORS.CONFIG_FILE_NOT_FOUND);
-    }
     const connector = await getConnector();
     const { parameters, configFile } = await loadParameters();
 

@@ -103,48 +103,35 @@ describe('P1LoadEsAddresses', () => {
     });
 
     test('ErrorsEnum should contain every error of the spec', () => {
-      expect([...ERRORS.knownErrors]).toHaveLength(18);
-    });
-  });
-
-  describe('Input Validation', () => {
-    test.each([
-      ['no input', undefined],
-      ['null input', null],
-      ['no configFile', {}],
-      ['configFile not an object', { configFile: 'config.json' }],
-      ['configFile an array', { configFile: [] }],
-    ])('should reject with configFile not found or not accessible on %s', async (_, input) => {
-      await expect(moduleUnderTest.run(input)).rejects.toThrow(ERRORS.CONFIG_FILE_NOT_FOUND);
-      expect(p1LoadParameters.run).not.toHaveBeenCalled();
+      expect(Object.values(ERRORS)).toHaveLength(18);
     });
   });
 
   describe('Happy Path', () => {
     test("should return 'ok'", async () => {
-      await expect(moduleUnderTest.run({ configFile })).resolves.toBe('ok');
+      await expect(moduleUnderTest.run()).resolves.toBe('ok');
     });
 
     test('should call p1LoadParameters with its own function name', async () => {
-      await moduleUnderTest.run({ configFile });
+      await moduleUnderTest.run();
       expect(p1LoadParameters.run).toHaveBeenCalledWith({ 'function-name': 'p1LoadEsAddresses' });
     });
 
     test('should call the resolve function once per esName with sub-function parameters and configFile', async () => {
-      await moduleUnderTest.run({ configFile });
+      await moduleUnderTest.run();
       expect(resolve).toHaveBeenCalledTimes(2);
       expect(resolve).toHaveBeenNthCalledWith(1, { parameters: resolveSubFunction, configFile, esName: 'domainControllerEsClient' });
       expect(resolve).toHaveBeenNthCalledWith(2, { parameters: resolveSubFunction, configFile, esName: 'mwdiEsClient' });
     });
 
     test('should ignore parameters whose purpose is not esName', async () => {
-      await moduleUnderTest.run({ configFile });
+      await moduleUnderTest.run();
       const esNames = resolve.mock.calls.map((call) => call[0].esName);
       expect(esNames).not.toContain('p1ResolveEsAddress');
     });
 
     test('should insert es-address instances without uuid, keyed by es-name', async () => {
-      await moduleUnderTest.run({ configFile });
+      await moduleUnderTest.run();
       const inserts = esAddressWrites('insert');
       expect(inserts).toHaveLength(2);
       expect(inserts[1]).toEqual([
@@ -164,7 +151,7 @@ describe('P1LoadEsAddresses', () => {
 
     test('should update an existing es-address instead of inserting it', async () => {
       connector.update.mockResolvedValue(true);
-      await moduleUnderTest.run({ configFile });
+      await moduleUnderTest.run();
       expect(esAddressWrites('update')).toHaveLength(2);
       expect(esAddressWrites('insert')).toHaveLength(0);
     });
@@ -173,20 +160,20 @@ describe('P1LoadEsAddresses', () => {
       resolve.mockImplementation(async ({ esName }) => ({
         esAddress: { ...esAddressOf(esName), 'service-records-policy': 'policy-1' },
       }));
-      await moduleUnderTest.run({ configFile });
+      await moduleUnderTest.run();
       expect(esAddressWrites('insert')[0][3]['service-records-policy']).toBe('policy-1');
     });
 
     test('should require config-file in the p1LoadParameters success output', async () => {
       p1LoadParameters.run.mockResolvedValue({ parameters: buildParameters(), configFile });
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
 
     test("should return 'ok' and write nothing when no esName is configured", async () => {
       const parameters = buildParameters();
       parameters.parameter = parameters.parameter.filter((item) => item.purpose !== 'esName');
       p1LoadParameters.run.mockResolvedValue({ parameters, 'config-file': configFile });
-      await expect(moduleUnderTest.run({ configFile })).resolves.toBe('ok');
+      await expect(moduleUnderTest.run()).resolves.toBe('ok');
       expect(resolve).not.toHaveBeenCalled();
       expect(connector.insert).not.toHaveBeenCalled();
     });
@@ -201,7 +188,7 @@ describe('P1LoadEsAddresses', () => {
       ERRORS.UNKNOWN_ERROR_OCCURRED,
     ])("should pass the p1LoadParameters error '%s' through", async (message) => {
       p1LoadParameters.run.mockResolvedValue(message);
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(message);
+      await expect(moduleUnderTest.run()).rejects.toThrow(message);
       expect(resolve).not.toHaveBeenCalled();
     });
 
@@ -214,12 +201,12 @@ describe('P1LoadEsAddresses', () => {
       ['general processing error', ERRORS.UNKNOWN_ERROR_OCCURRED],
     ])("should map the p1LoadParameters message '%s' to '%s'", async (message, expected) => {
       p1LoadParameters.run.mockRejectedValue(new Error(message));
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(expected);
+      await expect(moduleUnderTest.run()).rejects.toThrow(expected);
     });
 
     test('should map an unknown error message to unknown error occurred', async () => {
       p1LoadParameters.run.mockRejectedValue(new Error('ENOENT'));
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
 
     test('should resolve a function-profile-capability against the configFile', async () => {
@@ -242,7 +229,7 @@ describe('P1LoadEsAddresses', () => {
         'config-file': profileConfigFile,
       });
 
-      await expect(moduleUnderTest.run({ configFile })).resolves.toBe('ok');
+      await expect(moduleUnderTest.run()).resolves.toBe('ok');
       expect(resolve).toHaveBeenCalledTimes(1);
       const { parameters, esName } = resolve.mock.calls[0][0];
       expect(esName).toBe('mwdiEsClient');
@@ -261,12 +248,12 @@ describe('P1LoadEsAddresses', () => {
         },
         'config-file': { 'core-model-1-4:control-construct': { 'profile-collection': { profile: [] } } },
       });
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.CONFIG_FILE_INVALID_SCHEMA);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.CONFIG_FILE_INVALID_SCHEMA);
     });
 
     test('should reject with unknown error occurred when the result is incomplete', async () => {
       p1LoadParameters.run.mockResolvedValue({ parameters: buildParameters() });
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
   });
 
@@ -278,25 +265,25 @@ describe('P1LoadEsAddresses', () => {
       ERRORS.LIFE_CYCLE_STATE_COULD_NOT_BE_RESOLVED,
     ])("should pass the p1ResolveEsAddress error '%s' through", async (message) => {
       resolve.mockRejectedValue(new Error(message));
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(message);
+      await expect(moduleUnderTest.run()).rejects.toThrow(message);
     });
 
     test('should stop at the first failing esName', async () => {
       resolve
         .mockResolvedValueOnce({ esAddress: esAddressOf('domainControllerEsClient') })
         .mockRejectedValueOnce(new Error(ERRORS.URL_COULD_NOT_BE_RESOLVED));
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.URL_COULD_NOT_BE_RESOLVED);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.URL_COULD_NOT_BE_RESOLVED);
       expect(esAddressWrites('insert')).toHaveLength(1);
     });
 
     test('should map an unknown error message to unknown error occurred', async () => {
       resolve.mockRejectedValue(new TypeError('x is undefined'));
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
 
     test('should reject with unknown error occurred when no esAddress is returned', async () => {
       resolve.mockResolvedValue({});
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
   });
 
@@ -305,14 +292,14 @@ describe('P1LoadEsAddresses', () => {
       const parameters = buildParameters();
       parameters.parameter = parameters.parameter.filter((item) => item['parameter-name'] !== 'resolveEsAddressFunctionName');
       p1LoadParameters.run.mockResolvedValue({ parameters, 'config-file': configFile });
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
     });
 
     test('should fail when the sub-function of the resolve function is missing', async () => {
       const parameters = buildParameters();
       parameters['sub-function'] = [];
       p1LoadParameters.run.mockResolvedValue({ parameters, 'config-file': configFile });
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
     });
 
     test('should fail when resolveEsAddressFunctionName is not p1ResolveEsAddress', async () => {
@@ -320,18 +307,18 @@ describe('P1LoadEsAddresses', () => {
       parameters.parameter[0].value = 'p2ResolveEsAddress';
       parameters['sub-function'][0] = { ...resolveSubFunction, 'function-name': 'p2ResolveEsAddress' };
       p1LoadParameters.run.mockResolvedValue({ parameters, 'config-file': configFile });
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
     });
 
     test('should fail when the DomainController is not available', async () => {
       datastore.DatastoreConnector.getInstance.mockRejectedValueOnce(new Error('not initialized'));
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
       expect(p1LoadParameters.run).not.toHaveBeenCalled();
     });
 
     test('should fail when an es-address cannot be written', async () => {
       connector.update.mockRejectedValue(new Error('InvalidObjectError'));
-      await expect(moduleUnderTest.run({ configFile })).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
     });
   });
 });
