@@ -636,9 +636,5 @@ exports.updateTargetFirmware = function (body, user, originator, xCorrelator, tr
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-exports.withdrawFirmwareApproval = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    resolve();
-  });
-}
+exports.withdrawFirmwareApproval = require('./individualServices/withdrawFirmwareApproval/withdrawFirmwareApproval').withdrawFirmwareApproval;
 
