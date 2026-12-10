@@ -25,7 +25,7 @@ const logger = require('@openbackhaul/logging-service').getLogger();
 const ERRORS = require('./ErrorsEnum');
 const p1LoadParameters = require('mw-sdn-p1-load-parameters');
 const p1ResolveEsAddress = require('mw-sdn-p1-resolve-es-address');
-const { toParameterTree } = require('./parameterTree');
+const { toParameterTree } = require('../p1LoadParameters/parameterTree');
 
 const P1_LOAD_ES_ADDRESSES = 'p1LoadEsAddresses';
 const P1_LOAD_PARAMETERS = 'p1LoadParameters';
@@ -115,19 +115,24 @@ const LOAD_PARAMETERS_KNOWN_ERRORS = new Set([
 ]);
 
 function toLoadParametersMessage(error) {
-  const message = LOAD_PARAMETERS_ERRORS[error?.message] ?? error?.message;
+  const rawMessage = typeof error === 'string' ? error : error?.message;
+  const message = LOAD_PARAMETERS_ERRORS[rawMessage] ?? rawMessage;
   return LOAD_PARAMETERS_KNOWN_ERRORS.has(message) ? message : ERRORS.UNKNOWN_ERROR_OCCURRED;
 }
 
-async function loadParameters(inputConfigFile) {
+async function loadParameters() {
   let result;
   try {
-    result = await p1LoadParameters.run({ 'function-name': P1_LOAD_ES_ADDRESSES, configFile: inputConfigFile });
+    result = await p1LoadParameters.run({ 'function-name': P1_LOAD_ES_ADDRESSES });
   } catch (error) {
     throw new FunctionError(P1_LOAD_PARAMETERS, toLoadParametersMessage(error));
   }
 
-  const configFile = result?.['config-file'] ?? result?.configFile;
+  if (typeof result === 'string') {
+    throw new FunctionError(P1_LOAD_PARAMETERS, toLoadParametersMessage(result));
+  }
+
+  const configFile = result?.['config-file'];
   if (!result?.parameters || typeof result.parameters !== 'object' || !configFile || typeof configFile !== 'object') {
     throw new FunctionError(P1_LOAD_PARAMETERS, ERRORS.UNKNOWN_ERROR_OCCURRED);
   }
@@ -195,7 +200,7 @@ async function run(input) {
       throw new FunctionError(P1_LOAD_ES_ADDRESSES, ERRORS.CONFIG_FILE_NOT_FOUND);
     }
     const connector = await getConnector();
-    const { parameters, configFile } = await loadParameters(inputConfigFile);
+    const { parameters, configFile } = await loadParameters();
 
     const resolveFunctionName = readResolveEsAddressFunctionName(parameters);
     const subFunctionParameters = readSubFunctionParameters(parameters, resolveFunctionName);

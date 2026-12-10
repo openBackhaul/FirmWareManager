@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ERRORS } = require('./ErrorsEnum');
+const { toParameterTree } = require('./parameterTree');
   
 const logger = require('@openbackhaul/logging-service').getLogger();
 
@@ -73,54 +74,40 @@ function loadDefaultConfig() {
 /**
  * Loads the parameters of a function from the configFile.
  *
- * Request:
- * {
- *   functionName: "p1StreamPmData",
- *   configFile?: <control-construct object>
- * }
+ * Request: { 'function-name': "p1StreamPmData" }
  *
  * Response:
  * {
  *   parameters: <function-profile-capability>,
- *   configFile: <control-construct>
+ *   'config-file': <control-construct>
  * }
  *
- * @param {object} request - Request object
- * @param {string} request.functionName - Name of the function (or key "function-name")
- * @param {object} [request.configFile] - Optional configFile; if omitted, server/database/config.json is used
- * @returns {Promise<{parameters: object, configFile: object}>} Function parameters and the configFile used
- * @throws {Error} 'function name not provided' if functionName is missing
- * @throws {Error} 'config file not accessible' if the default config cannot be read
- * @throws {Error} 'config file contains invalid JSON' if the default config has invalid JSON
- * @throws {Error} 'config file schema validation failed' if the schema is invalid
- * @throws {Error} 'function profile not found' if the function does not exist in the config
- * @throws {Error} 'general processing error' for unexpected errors
+ * @param {object} request - Request object containing `function-name`
+ * @param {string} request['function-name'] - Name of the function
+ * @returns {Promise<{parameters: object, 'config-file': object} | string>} Success output or a spec-defined error
  */
 async function run(request) {
   try {
     if (!request || typeof request !== "object") {
       throw new Error(ERRORS.ERR_UNKNOWN);
     }
-    const functionName = request.functionName || request["function-name"];
+    const functionName = request["function-name"];
 
     if (!functionName) {
-      logger.error("functionName is not provided in the request");
+      logger.error("'function-name' is not provided in the request");
       throw new Error(ERRORS.ERR_FUNCTION_NAME_NOT_PROVIDED);
     }
 
-    let configFile = request.configFile || request["config-file"];
-
-    if (!configFile) {
-      try {
-        configFile = loadDefaultConfig();
-      } catch (error) {
-        if (error instanceof SyntaxError) {
-          logger.error("Config file contains invalid JSON:", error);
-          throw new Error(ERRORS.ERR_INVALID_JSON);
-        }
-        logger.error("Error occurred while loading config file:", error);
-        throw new Error(ERRORS.ERR_CONFIG_NOT_ACCESSIBLE);
+    let configFile;
+    try {
+      configFile = loadDefaultConfig();
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        logger.error("Config file contains invalid JSON:", error);
+        throw new Error(ERRORS.ERR_INVALID_JSON);
       }
+      logger.error("Error occurred while loading config file:", error);
+      throw new Error(ERRORS.ERR_CONFIG_NOT_ACCESSIBLE);
     }
 
     if (!isConfigSchemaValid(configFile)) {
@@ -141,18 +128,21 @@ async function run(request) {
       throw new Error(ERRORS.ERR_UNKNOWN);
     }
 
+    // Risolvi l'albero dei parametri usando il modulo locale
+    const resolvedParameters = toParameterTree(parameters, configFile);
+
     return {
-      parameters,
-      configFile
+      parameters: resolvedParameters,
+      'config-file': configFile
     };
   } catch (error) {
     const message = String((error && error.message) || "");
-    if (ERRORS.knownErrors.has(message)) {
+    if (Object.values(ERRORS).includes(message)) {
       logger.error(`Error in p1LoadParameters: ${message}`);
-      throw new Error(message);
+      return message;
     }
     logger.error("Unexpected error in p1LoadParameters:", error);
-    throw new Error(ERRORS.ERR_UNKNOWN);
+    return ERRORS.ERR_UNKNOWN;
   }
 }
 
