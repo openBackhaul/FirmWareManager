@@ -1,6 +1,6 @@
 'use strict';
 
-const ERRORS = {
+module.exports = Object.freeze({
   CONFIG_FILE_NOT_FOUND: 'configFile not found or not accessible',
   CONFIG_FILE_NOT_VALID_JSON: 'configFile is not valid JSON',
   CONFIG_FILE_INVALID_SCHEMA: 'configFile does not conform to the expected schema',
@@ -19,6 +19,5 @@ const ERRORS = {
   OPERATIONAL_STATE_COULD_NOT_BE_RESOLVED: 'operational-state could not be resolved',
   LIFE_CYCLE_STATE_COULD_NOT_BE_RESOLVED: 'life-cycle-state could not be resolved',
   GENERAL_PROCESSING_ERROR: 'general processing error',
-};
+});
 
-module.exports = ERRORS;

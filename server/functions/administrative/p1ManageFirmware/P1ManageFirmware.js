@@ -9,7 +9,7 @@ const { DatastoreConnector } = require('@openbackhaul/datastore-connector');
 const { run: p1LoadEsAddresses } = require('mw-sdn-p1-load-es-addresses');
 const { run: p1CreateDcFromStartupDS } = require('mw-sdn-p1-create-dc-from-startup-ds');
 const logger = require('@openbackhaul/logging-service').getLogger();
-const { ERRORS } = require('./ErrorsEnum');
+const ERRORS = require('./ErrorsEnum')
 
 const FUNCTION_NAME = 'p1ManageFirmware';
 
