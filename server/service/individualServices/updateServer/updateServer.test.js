@@ -1,314 +1,232 @@
 'use strict';
 
 const { updateServer } = require('./updateServer');
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
-const { executeTransaction } = require('../../../utils/writeOperations');
+const {
+    DatastoreConnector,
+    DatastoreName,
+    StorageObjectType
+} = require('@openbackhaul/datastore-connector');
 
-jest.mock('../../../utils/DomainControllerStore');
-jest.mock('../../../utils/writeOperations', () => ({
-    executeTransaction: jest.fn()
+jest.mock('@openbackhaul/datastore-connector', () => ({
+    DatastoreConnector: {
+        getInstance: jest.fn()
+    },
+    DatastoreName: {
+        Running: 'running',
+        Candidate: 'candidate'
+    },
+    StorageObjectType: {
+        Server: 'server'
+    }
+}));
+
+jest.mock('@openbackhaul/logging-service', () => ({
+    getLogger: () => ({
+        info: jest.fn(),
+        error: jest.fn()
+    })
 }));
 
 describe('updateServer', () => {
+    let mockConnector;
 
     beforeEach(() => {
         jest.clearAllMocks();
 
-        DomainControllerStore.save = jest.fn().mockResolvedValue();
+        mockConnector = {
+            select: jest.fn(),
+            acquireLock: jest.fn(),
+            copyDatastore: jest.fn(),
+            update: jest.fn(),
+            releaseLock: jest.fn()
+        };
+
+        DatastoreConnector.getInstance.mockResolvedValue(mockConnector);
     });
 
-    test('should update all server fields successfully', async () => {
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1',
-                        'user-name': 'user1',
-                        password: 'pass1',
-                        'ssh-key': 'key1'
-                    }
-                ]
+    test('should update server successfully', async () => {
+        mockConnector.select.mockResolvedValue([
+            {
+                label: 'server1',
+                'user-name': 'old-user',
+                password: 'old-password',
+                'ssh-key': 'old-key'
             }
-        });
+        ]);
 
-        executeTransaction.mockImplementation(
-            async ({ modifyCandidate }) => {
+        mockConnector.acquireLock
+            .mockResolvedValueOnce('running-lock')
+            .mockResolvedValueOnce('candidate-lock');
 
-                const candidateDS = {
-                    server: [
-                        {
-                            label: 'server1',
-                            'user-name': 'user1',
-                            password: 'pass1',
-                            'ssh-key': 'key1'
-                        }
-                    ]
-                };
+        mockConnector.copyDatastore.mockResolvedValue();
+        mockConnector.update.mockResolvedValue(true);
+        mockConnector.releaseLock.mockResolvedValue();
 
-                await modifyCandidate(candidateDS);
+        await expect(
+            updateServer({
+                'server-label': 'server1',
+                'user-name': 'new-user',
+                password: 'new-password',
+                'ssh-key': 'new-key'
+            })
+        ).resolves.toBeUndefined();
 
-                expect(candidateDS.server[0]).toEqual({
-                    label: 'server1',
-                    'user-name': 'newUser',
-                    password: 'newPassword',
-                    'ssh-key': 'newKey'
-                });
-
-                return { success: true };
+        expect(mockConnector.select).toHaveBeenCalledWith(
+            DatastoreName.Running,
+            StorageObjectType.Server,
+            {
+                label: { eq: 'server1' }
             }
         );
 
-        await expect(
-            updateServer({
-                'server-label': 'server1',
-                'user-name': 'newUser',
-                password: 'newPassword',
-                'ssh-key': 'newKey'
-            })
-        ).resolves.toBeUndefined();
-
-        expect(executeTransaction).toHaveBeenCalled();
-        expect(DomainControllerStore.save).toHaveBeenCalled();
-    });
-
-    test('should update only user-name', async () => {
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1',
-                        'user-name': 'oldUser',
-                        password: 'oldPassword',
-                        'ssh-key': 'oldKey'
-                    }
-                ]
-            }
-        });
-
-        executeTransaction.mockImplementation(
-            async ({ modifyCandidate }) => {
-
-                const candidateDS = {
-                    server: [
-                        {
-                            label: 'server1',
-                            'user-name': 'oldUser',
-                            password: 'oldPassword',
-                            'ssh-key': 'oldKey'
-                        }
-                    ]
-                };
-
-                await modifyCandidate(candidateDS);
-
-                expect(candidateDS.server[0]).toEqual({
-                    label: 'server1',
-                    'user-name': 'newUser',
-                    password: 'oldPassword',
-                    'ssh-key': 'oldKey'
-                });
-
-                return { success: true };
-            }
+        expect(mockConnector.update).toHaveBeenCalledWith(
+            DatastoreName.Candidate,
+            StorageObjectType.Server,
+            'server1',
+            {
+                label: 'server1',
+                'user-name': 'new-user',
+                password: 'new-password',
+                'ssh-key': 'new-key'
+            },
+            'candidate-lock'
         );
 
-        await expect(
-            updateServer({
-                'server-label': 'server1',
-                'user-name': 'newUser'
-            })
-        ).resolves.toBeUndefined();
-    });
-
-    test('should update only password', async () => {
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1',
-                        password: 'oldPassword'
-                    }
-                ]
-            }
-        });
-
-        executeTransaction.mockResolvedValue({
-            success: true
-        });
-
-        await expect(
-            updateServer({
-                'server-label': 'server1',
-                password: 'newPassword'
-            })
-        ).resolves.toBeUndefined();
-
-        expect(executeTransaction).toHaveBeenCalled();
-    });
-
-    test('should update only ssh-key', async () => {
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1',
-                        'ssh-key': 'oldKey'
-                    }
-                ]
-            }
-        });
-
-        executeTransaction.mockResolvedValue({
-            success: true
-        });
-
-        await expect(
-            updateServer({
-                'server-label': 'server1',
-                'ssh-key': 'newKey'
-            })
-        ).resolves.toBeUndefined();
-    });
-
-    test('should succeed when no optional fields are provided', async () => {
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1',
-                        'user-name': 'user1'
-                    }
-                ]
-            }
-        });
-
-        executeTransaction.mockResolvedValue({
-            success: true
-        });
-
-        await expect(
-            updateServer({
-                'server-label': 'server1'
-            })
-        ).resolves.toBeUndefined();
-
-        expect(executeTransaction).toHaveBeenCalled();
+        expect(mockConnector.releaseLock).toHaveBeenCalledTimes(2);
     });
 
     test('should throw 404 when server does not exist', async () => {
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: []
-            }
-        });
+        mockConnector.select.mockResolvedValue([]);
 
         await expect(
             updateServer({
-                'server-label': 'unknownServer'
+                'server-label': 'unknown-server'
             })
         ).rejects.toMatchObject({
             status: 404,
-            message: 'Server does not exists'
+            message: 'Server does not exist'
         });
+
+        expect(mockConnector.acquireLock).not.toHaveBeenCalled();
     });
 
-    test('should throw 404 when server array is undefined', async () => {
+    test('should throw 500 when update returns false', async () => {
+        mockConnector.select.mockResolvedValue([
+            {
+                label: 'server1'
+            }
+        ]);
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {}
-        });
+        mockConnector.acquireLock
+            .mockResolvedValueOnce('running-lock')
+            .mockResolvedValueOnce('candidate-lock');
+
+        mockConnector.copyDatastore.mockResolvedValue();
+        mockConnector.update.mockResolvedValue(false);
+        mockConnector.releaseLock.mockResolvedValue();
 
         await expect(
             updateServer({
                 'server-label': 'server1'
             })
         ).rejects.toMatchObject({
-            status: 404,
-            message: 'Server does not exists'
+            status: 500,
+            message: 'Update failed'
         });
+
+        expect(mockConnector.releaseLock).toHaveBeenCalledTimes(2);
     });
 
-    test('should throw 462 when transaction validation fails', async () => {
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1'
-                    }
-                ]
+    test('should update only user-name when provided', async () => {
+        mockConnector.select.mockResolvedValue([
+            {
+                label: 'server1',
+                'user-name': 'old-user',
+                password: 'old-password',
+                'ssh-key': 'old-key'
             }
+        ]);
+
+        mockConnector.acquireLock
+            .mockResolvedValueOnce('running-lock')
+            .mockResolvedValueOnce('candidate-lock');
+
+        mockConnector.copyDatastore.mockResolvedValue();
+        mockConnector.update.mockResolvedValue(true);
+        mockConnector.releaseLock.mockResolvedValue();
+
+        await updateServer({
+            'server-label': 'server1',
+            'user-name': 'new-user'
         });
 
-        executeTransaction.mockResolvedValue({
-            success: false
-        });
-
-        await expect(
-            updateServer({
-                'server-label': 'server1',
-                'user-name': 'newUser'
-            })
-        ).rejects.toMatchObject({
-            status: 462,
-            message: 'Validation failed.'
-        });
-    });
-
-    test('should reject when executeTransaction throws error', async () => {
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1'
-                    }
-                ]
-            }
-        });
-
-        executeTransaction.mockRejectedValue(
-            new Error('transaction failed')
+        expect(mockConnector.update).toHaveBeenCalledWith(
+            DatastoreName.Candidate,
+            StorageObjectType.Server,
+            'server1',
+            {
+                label: 'server1',
+                'user-name': 'new-user',
+                password: 'old-password',
+                'ssh-key': 'old-key'
+            },
+            'candidate-lock'
         );
+    });
+
+    test('should release locks when update throws error', async () => {
+        mockConnector.select.mockResolvedValue([
+            {
+                label: 'server1'
+            }
+        ]);
+
+        mockConnector.acquireLock
+            .mockResolvedValueOnce('running-lock')
+            .mockResolvedValueOnce('candidate-lock');
+
+        mockConnector.copyDatastore.mockResolvedValue();
+
+        mockConnector.update.mockRejectedValue(
+            new Error('Update exception')
+        );
+
+        mockConnector.releaseLock.mockResolvedValue();
 
         await expect(
             updateServer({
                 'server-label': 'server1'
             })
-        ).rejects.toThrow('transaction failed');
+        ).rejects.toThrow('Update exception');
+
+        expect(mockConnector.releaseLock).toHaveBeenCalledTimes(2);
+        expect(mockConnector.releaseLock).toHaveBeenCalledWith('candidate-lock');
+        expect(mockConnector.releaseLock).toHaveBeenCalledWith('running-lock');
     });
 
-    test('should reject when save fails', async () => {
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    {
-                        label: 'server1'
-                    }
-                ]
+    test('should release locks when copyDatastore throws error', async () => {
+        mockConnector.select.mockResolvedValue([
+            {
+                label: 'server1'
             }
-        });
+        ]);
 
-        executeTransaction.mockResolvedValue({
-            success: true
-        });
+        mockConnector.acquireLock
+            .mockResolvedValueOnce('running-lock')
+            .mockResolvedValueOnce('candidate-lock');
 
-        DomainControllerStore.save.mockRejectedValue(
-            new Error('save failed')
+        mockConnector.copyDatastore.mockRejectedValue(
+            new Error('copy failed')
         );
+
+        mockConnector.releaseLock.mockResolvedValue();
 
         await expect(
             updateServer({
                 'server-label': 'server1'
             })
-        ).rejects.toThrow('save failed');
-    });
+        ).rejects.toThrow('copy failed');
 
+        expect(mockConnector.releaseLock).toHaveBeenCalledTimes(2);
+    });
 });

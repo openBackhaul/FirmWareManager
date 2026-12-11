@@ -1,305 +1,277 @@
 'use strict';
 
 const { updateFirmwareResource } = require('./updateFirmwareResource');
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
-const { executeTransaction } = require('../../../utils/writeOperations');
+const { DatastoreConnector, DatastoreName, StorageObjectType } = require('@openbackhaul/datastore-connector');
 
-jest.mock('../../../utils/DomainControllerStore');
-jest.mock('../../../utils/writeOperations', () => ({
-    executeTransaction: jest.fn()
+jest.mock('@openbackhaul/datastore-connector');
+jest.mock('@openbackhaul/logging-service', () => ({
+  getLogger: () => ({
+    info: jest.fn(),
+    error: jest.fn()
+  })
 }));
 
 describe('updateFirmwareResource', () => {
+  let mockConnector;
 
-    beforeEach(() => {
-        jest.clearAllMocks();
+  const body = {
+    'firmware-resource-name': 'HuaweiFirmware',
+    'firmware-resource-version': '1.2.3',
+    'server-label': 'Server1',
+    'source-uri': '/firmware',
+    'file-name': 'fw.bin'
+  };
 
-        DomainControllerStore.save = jest.fn().mockResolvedValue();
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    mockConnector = {
+      select: jest.fn(),
+      acquireLock: jest.fn(),
+      releaseLock: jest.fn(),
+      copyDatastore: jest.fn(),
+      update: jest.fn()
+    };
+
+    DatastoreConnector.getInstance.mockResolvedValue(mockConnector);
+
+    DatastoreName.Running = 'Running';
+    DatastoreName.Candidate = 'Candidate';
+
+    StorageObjectType.FirmwareResource = 'FirmwareResource';
+    StorageObjectType.Server = 'Server';
+  });
+
+  it('should update firmware resource successfully', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        {
+          name: 'HuaweiFirmware',
+          version: '1.2.3',
+          server: 'OldServer',
+          'source-uri': '/old',
+          'file-name': 'old.bin'
+        }
+      ])
+      .mockResolvedValueOnce([
+        {
+          label: 'Server1'
+        }
+      ])
+      .mockResolvedValueOnce([]);
+
+    mockConnector.acquireLock
+      .mockResolvedValueOnce('running-lock')
+      .mockResolvedValueOnce('candidate-lock');
+
+    mockConnector.update.mockResolvedValue(true);
+
+    await expect(
+      updateFirmwareResource(body)
+    ).resolves.toBeUndefined();
+
+    expect(mockConnector.update).toHaveBeenCalledWith(
+      'Candidate',
+      'FirmwareResource',
+      'HuaweiFirmware,1.2.3',
+      {
+        name: 'HuaweiFirmware',
+        version: '1.2.3',
+        server: 'Server1',
+        'source-uri': '/firmware',
+        'file-name': 'fw.bin'
+      },
+      'candidate-lock'
+    );
+  });
+
+  it('should throw 404 when firmware resource does not exist', async () => {
+    mockConnector.select.mockResolvedValueOnce([]);
+
+    await expect(
+      updateFirmwareResource(body)
+    ).rejects.toMatchObject({
+      status: 404
     });
+  });
 
-    test('should update firmware resource successfully', async () => {
+  it('should throw 404 when server does not exist', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        {
+          name: 'HuaweiFirmware',
+          version: '1.2.3'
+        }
+      ])
+      .mockResolvedValueOnce([]);
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    { label: 'server2' }
-                ],
-                'firmware-resource': [
-                    {
-                        name: 'FW1',
-                        version: '1.0',
-                        server: 'server1',
-                        'source-uri': 'uri1',
-                        'file-name': 'file1'
-                    },
-                    {
-                        name: 'FW2',
-                        version: '1.0',
-                        server: 'server3',
-                        'source-uri': 'uri3',
-                        'file-name': 'file3'
-                    }
-                ]
-            }
-        });
-
-        executeTransaction.mockImplementation(
-            async ({ modifyCandidate }) => {
-
-                const candidateDS = {
-                    'firmware-resource': [
-                        {
-                            name: 'FW1',
-                            version: '1.0',
-                            server: 'server1',
-                            'source-uri': 'uri1',
-                            'file-name': 'file1'
-                        }
-                    ]
-                };
-
-                await modifyCandidate(candidateDS);
-
-                expect(candidateDS['firmware-resource'][0]).toEqual({
-                    name: 'FW1',
-                    version: '2.0',
-                    server: 'server2',
-                    'source-uri': 'uri2',
-                    'file-name': 'file2'
-                });
-
-                return { success: true };
-            }
-        );
-
-        await expect(
-            updateFirmwareResource({
-                'firmware-resource-name': 'FW1',
-                'firmware-resource-version': '2.0',
-                'server-label': 'server2',
-                'source-uri': 'uri2',
-                'file-name': 'file2'
-            })
-        ).resolves.toBeUndefined();
-
-        expect(executeTransaction).toHaveBeenCalled();
-        expect(DomainControllerStore.save).toHaveBeenCalled();
+    await expect(
+      updateFirmwareResource(body)
+    ).rejects.toMatchObject({
+      status: 404
     });
+  });
 
-    test('should throw 404 when firmware-resource-name does not exist', async () => {
+  it('should throw 422 when combination already exists', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        {
+          name: 'HuaweiFirmware',
+          version: '1.2.3',
+          server: 'Server1',
+          'source-uri': '/firmware',
+          'file-name': 'fw.bin'
+        }
+      ])
+      .mockResolvedValueOnce([
+        {
+          label: 'Server1'
+        }
+      ])
+      .mockResolvedValueOnce([
+        {
+          name: 'AnotherFirmware',
+          version: '2.0.0'
+        }
+      ]);
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [],
-                'firmware-resource': []
-            }
-        });
-
-        await expect(
-            updateFirmwareResource({
-                'firmware-resource-name': 'INVALID'
-            })
-        ).rejects.toMatchObject({
-            status: 404,
-            message: 'firmware-resource-name does not exists'
-        });
+    await expect(
+      updateFirmwareResource(body)
+    ).rejects.toMatchObject({
+      status: 422
     });
+  });
 
-    test('should throw 404 when server-label does not exist', async () => {
+  it('should update only source-uri when provided', async () => {
+    const request = {
+      'firmware-resource-name': 'HuaweiFirmware',
+      'firmware-resource-version': '1.2.3',
+      'source-uri': '/new-uri'
+    };
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    { label: 'server1' }
-                ],
-                'firmware-resource': [
-                    {
-                        name: 'FW1',
-                        version: '1.0',
-                        server: 'server1',
-                        'source-uri': 'uri1',
-                        'file-name': 'file1'
-                    }
-                ]
-            }
-        });
+    mockConnector.select
+      .mockResolvedValueOnce([
+        {
+          name: 'HuaweiFirmware',
+          version: '1.2.3',
+          server: 'Server1',
+          'source-uri': '/old-uri',
+          'file-name': 'fw.bin'
+        }
+      ])
+      .mockResolvedValueOnce([]);
 
-        await expect(
-            updateFirmwareResource({
-                'firmware-resource-name': 'FW1',
-                'server-label': 'invalidServer'
-            })
-        ).rejects.toMatchObject({
-            status: 404,
-            message: 'server-label does not exists'
-        });
+    mockConnector.acquireLock
+      .mockResolvedValueOnce('running-lock')
+      .mockResolvedValueOnce('candidate-lock');
+
+    mockConnector.update.mockResolvedValue(true);
+
+    await updateFirmwareResource(request);
+
+    expect(mockConnector.update).toHaveBeenCalledWith(
+      'Candidate',
+      'FirmwareResource',
+      'HuaweiFirmware,1.2.3',
+      {
+        name: 'HuaweiFirmware',
+        version: '1.2.3',
+        server: 'Server1',
+        'source-uri': '/new-uri',
+        'file-name': 'fw.bin'
+      },
+      'candidate-lock'
+    );
+  });
+
+  it('should throw 500 when update returns false', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        {
+          name: 'HuaweiFirmware',
+          version: '1.2.3',
+          server: 'Server1',
+          'source-uri': '/old',
+          'file-name': 'old.bin'
+        }
+      ])
+      .mockResolvedValueOnce([
+        {
+          label: 'Server1'
+        }
+      ])
+      .mockResolvedValueOnce([]);
+
+    mockConnector.acquireLock
+      .mockResolvedValueOnce('running-lock')
+      .mockResolvedValueOnce('candidate-lock');
+
+    mockConnector.update.mockResolvedValue(false);
+
+    await expect(
+      updateFirmwareResource(body)
+    ).rejects.toMatchObject({
+      status: 500
     });
+  });
 
-    test('should throw 422 when duplicate combination already exists', async () => {
+  it('should release locks when update throws error', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        {
+          name: 'HuaweiFirmware',
+          version: '1.2.3',
+          server: 'Server1',
+          'source-uri': '/old',
+          'file-name': 'old.bin'
+        }
+      ])
+      .mockResolvedValueOnce([
+        {
+          label: 'Server1'
+        }
+      ])
+      .mockResolvedValueOnce([]);
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    { label: 'server1' },
-                    { label: 'server2' }
-                ],
-                'firmware-resource': [
-                    {
-                        name: 'FW1',
-                        version: '1.0',
-                        server: 'server1',
-                        'source-uri': 'uri1',
-                        'file-name': 'file1'
-                    },
-                    {
-                        name: 'FW2',
-                        version: '1.0',
-                        server: 'server2',
-                        'source-uri': 'uri2',
-                        'file-name': 'file2'
-                    }
-                ]
-            }
-        });
+    mockConnector.acquireLock
+      .mockResolvedValueOnce('running-lock')
+      .mockResolvedValueOnce('candidate-lock');
 
-        await expect(
-            updateFirmwareResource({
-                'firmware-resource-name': 'FW1',
-                'server-label': 'server2',
-                'source-uri': 'uri2',
-                'file-name': 'file2'
-            })
-        ).rejects.toMatchObject({
-            status: 422,
-            message: 'server-label, source-uri, file-name combination already documented'
-        });
-    });
+    mockConnector.update.mockRejectedValue(
+      new Error('Update failure')
+    );
 
-    test('should throw 462 when executeTransaction returns success false', async () => {
+    await expect(
+      updateFirmwareResource(body)
+    ).rejects.toThrow('Update failure');
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    { label: 'server2' }
-                ],
-                'firmware-resource': [
-                    {
-                        name: 'FW1',
-                        version: '1.0',
-                        server: 'server1',
-                        'source-uri': 'uri1',
-                        'file-name': 'file1'
-                    },
-                    {
-                        name: 'FW2',
-                        version: '1.0',
-                        server: 'server3',
-                        'source-uri': 'uri3',
-                        'file-name': 'file3'
-                    }
-                ]
-            }
-        });
+    expect(mockConnector.releaseLock).toHaveBeenCalledWith('candidate-lock');
+    expect(mockConnector.releaseLock).toHaveBeenCalledWith('running-lock');
+  });
 
-        executeTransaction.mockResolvedValue({
-            success: false
-        });
+  it('should release only acquired lock when second lock acquisition fails', async () => {
+    mockConnector.select
+      .mockResolvedValueOnce([
+        {
+          name: 'HuaweiFirmware',
+          version: '1.2.3'
+        }
+      ])
+      .mockResolvedValueOnce([
+        {
+          label: 'Server1'
+        }
+      ])
+      .mockResolvedValueOnce([]);
 
-        await expect(
-            updateFirmwareResource({
-                'firmware-resource-name': 'FW1',
-                'server-label': 'server2',
-                'source-uri': 'uri2',
-                'file-name': 'file2'
-            })
-        ).rejects.toMatchObject({
-            status: 462,
-            message: 'Validation failed.'
-        });
-    });
+    mockConnector.acquireLock
+      .mockResolvedValueOnce('running-lock')
+      .mockRejectedValueOnce(new Error('Lock error'));
 
-    test('should reject when executeTransaction throws error', async () => {
+    await expect(
+      updateFirmwareResource(body)
+    ).rejects.toThrow('Lock error');
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    { label: 'server2' }
-                ],
-                'firmware-resource': [
-                    {
-                        name: 'FW1',
-                        version: '1.0',
-                        server: 'server1',
-                        'source-uri': 'uri1',
-                        'file-name': 'file1'
-                    },
-                    {
-                        name: 'FW2',
-                        version: '1.0',
-                        server: 'server3',
-                        'source-uri': 'uri3',
-                        'file-name': 'file3'
-                    }
-                ]
-            }
-        });
-
-        executeTransaction.mockRejectedValue(
-            new Error('transaction failed')
-        );
-
-        await expect(
-            updateFirmwareResource({
-                'firmware-resource-name': 'FW1',
-                'server-label': 'server2',
-                'source-uri': 'uri2',
-                'file-name': 'file2'
-            })
-        ).rejects.toThrow('transaction failed');
-    });
-
-    test('should reject when save fails', async () => {
-
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                server: [
-                    { label: 'server2' }
-                ],
-                'firmware-resource': [
-                    {
-                        name: 'FW1',
-                        version: '1.0',
-                        server: 'server1',
-                        'source-uri': 'uri1',
-                        'file-name': 'file1'
-                    },
-                    {
-                        name: 'FW2',
-                        version: '1.0',
-                        server: 'server3',
-                        'source-uri': 'uri3',
-                        'file-name': 'file3'
-                    }
-                ]
-            }
-        });
-
-        executeTransaction.mockResolvedValue({
-            success: true
-        });
-
-        DomainControllerStore.save.mockRejectedValue(
-            new Error('save failed')
-        );
-
-        await expect(
-            updateFirmwareResource({
-                'firmware-resource-name': 'FW1',
-                'server-label': 'server2',
-                'source-uri': 'uri2',
-                'file-name': 'file2'
-            })
-        ).rejects.toThrow('save failed');
-    });
-
+    expect(mockConnector.releaseLock).toHaveBeenCalledWith('running-lock');
+  });
 });

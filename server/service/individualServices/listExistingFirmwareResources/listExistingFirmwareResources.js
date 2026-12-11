@@ -1,6 +1,10 @@
 `use strict`;
 
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
 
 /**
  * listExistingFirmwareResources: POST /list-existing-firmware-resources
@@ -18,11 +22,14 @@ const DomainControllerStore = require('../../../utils/DomainControllerStore');
 function listExistingFirmwareResources(user, originator, xCorrelator, traceIndicator, customerJourney) {
     return new Promise(async function (resolve, reject) {
         try {
-            const runningDS = DomainControllerStore.getDatastore('running').data;
-            const returnObject = runningDS["firmware-resource"];
-            resolve(returnObject);
+            const connector = await DatastoreConnector.getInstance();
+            const runningDS = DatastoreName.Running;
+            const objType = StorageObjectType.FirmwareResource;
+        
+            const FirmwareResourceList = await connector.select(runningDS, objType, {})
+            resolve(FirmwareResourceList);
         } catch (error) {
-            reject({ code: error.statusCode, message: error.message });
+            reject(error);
         }
     });
 }

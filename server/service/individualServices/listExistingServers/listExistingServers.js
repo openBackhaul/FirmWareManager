@@ -1,6 +1,10 @@
 `use strict`;
 
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
 
 /**
  * listExistingServers: POST /list-existing-servers
@@ -18,11 +22,14 @@ const DomainControllerStore = require('../../../utils/DomainControllerStore');
 function listExistingServers(user, originator, xCorrelator, traceIndicator, customerJourney) {
     return new Promise(async function (resolve, reject) {
         try {
-            const runningDS = DomainControllerStore.getDatastore('running').data;
-            const returnObject = runningDS.server;
-            resolve(returnObject);
+            const connector = await DatastoreConnector.getInstance();
+            const runningDS = DatastoreName.Running;
+            const objType = StorageObjectType.Server;
+        
+            const serverList = await connector.select(runningDS, objType, {})
+            resolve(serverList);
         } catch (error) {
-            reject({ code: error.statusCode, message: error.message });
+            reject(error);
         }
     });
 }

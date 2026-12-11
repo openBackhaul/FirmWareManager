@@ -1,7 +1,11 @@
 'use strict';
 
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
-const { executeTransaction } = require('../../../utils/writeOperations');
+const {
+    DatastoreConnector,
+    DatastoreName,
+    StorageObjectType
+} = require('@openbackhaul/datastore-connector');
+const logger = require('@openbackhaul/logging-service').getLogger();
 const createHttpError = require("http-errors");
 
 /**
@@ -29,45 +33,67 @@ function updateServer(body, user, originator, xCorrelator, traceIndicator, custo
                 password,
                 "ssh-key": sshKey
             } = body || {};
-            
-            const runningDS = DomainControllerStore.getDatastore('running').data;
-            runningDS.server = runningDS.server || [];
-            
-            const indexPos = runningDS.server.findIndex(server => server.label === serverLabel);
-            if (indexPos == -1) {
-                throw new createHttpError(404, 'Server does not exists');
-            }
-            
-            const transactionResult = await executeTransaction({
-                storage: DomainControllerStore,
-                modifyCandidate: async (
-                    candidateDS
-                ) => {
-                    candidateDS.server[indexPos]["label"] = serverLabel;
-                    
-                    if (userName !== undefined) {
-                       candidateDS.server[indexPos]["user-name"] = userName;
-                    }
-                    if (password !== undefined) {
-                        candidateDS.server[indexPos]["password"] = password;
-                    }
-                    if (sshKey !== undefined) {
-                        candidateDS.server[indexPos]["ssh-key"] = sshKey;
-                    }
-                    return {
-                        success: true
-                    };
-                },
 
-                validations: [
-                    // validateServerLabels,
-                    // validateCredentials
-                ]
-            })
-            if (!transactionResult.success) {
-                throw new createHttpError(462, 'Validation failed.');
+            // Validate key fields
+            if (!serverLabel.trim()) {
+                logger.error('server-label field must not be empty');
+                throw createHttpError(400, 'server-label field must not be empty');
             }
-            await DomainControllerStore.save();
+            const connector = await DatastoreConnector.getInstance();
+            const runningDS = DatastoreName.Running;
+            const candidateDS = DatastoreName.Candidate;
+            const objType = StorageObjectType.Server;
+
+            // Check serverLabel
+            const serverList = await connector.select(runningDS, objType, { label: { eq: serverLabel } });
+            if (serverList.length === 0) {
+                logger.error(`Server does not exist with label: ${serverLabel}`);
+                throw createHttpError(404, 'Server does not exist');
+            }
+
+            let rLock;
+            let cLock;
+            let serverObj;
+
+            try {
+                rLock = await connector.acquireLock(runningDS);
+                cLock = await connector.acquireLock(candidateDS);
+                await connector.copyDatastore(runningDS, candidateDS, rLock, cLock);
+
+                serverObj = structuredClone(serverList[0]);
+                if (userName !== undefined) {
+                    serverObj["user-name"] = userName;
+                }
+                if (password !== undefined) {
+                    serverObj.password = password;
+                }
+                if (sshKey !== undefined) {
+                    serverObj["ssh-key"] = sshKey;
+                }
+                const result = await connector.update(candidateDS, objType, serverLabel,
+                    serverObj, cLock);
+                if (!result) {
+                    logger.error(`Update server failed with label: ${serverLabel}`);
+                    throw createHttpError(500, 'Update failed');
+                }
+
+                // TODO: Add validation here in next release
+
+                await connector.copyDatastore(candidateDS, runningDS, cLock, rLock);
+                logger.info(`Server update successful with label: ${serverLabel}`);
+            } catch (error) {
+                logger.error(`Error while updating server with label: ${serverLabel}`, error);
+                throw error;
+            }
+            finally {
+                if (cLock) {
+                    await connector.releaseLock(cLock);
+                }
+                if (rLock) {
+                    await connector.releaseLock(rLock);
+                }
+            }
+
             resolve();
         } catch (error) {
             reject(error);
