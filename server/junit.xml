@@ -1,127 +1,445 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="51" failures="0" errors="0" time="2.893">
-  <testsuite name="updateServer" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:03" time="0.424" tests="8">
-    <testcase classname="updateServer should update all server fields successfully" name="updateServer should update all server fields successfully" time="0.003">
+<testsuites name="jest tests" tests="200" failures="0" errors="0" time="5.901">
+  <testsuite name="DomainControllerStore" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.209" tests="2">
+    <testcase classname="DomainControllerStore returns the running datastore when present" name="DomainControllerStore returns the running datastore when present" time="0.03">
     </testcase>
-    <testcase classname="updateServer should update only user-name" name="updateServer should update only user-name" time="0.001">
-    </testcase>
-    <testcase classname="updateServer should update only password" name="updateServer should update only password" time="0.001">
-    </testcase>
-    <testcase classname="updateServer should update only ssh-key" name="updateServer should update only ssh-key" time="0.001">
-    </testcase>
-    <testcase classname="updateServer should throw 404 when server does not exist" name="updateServer should throw 404 when server does not exist" time="0.001">
-    </testcase>
-    <testcase classname="updateServer should throw 462 when transaction validation fails" name="updateServer should throw 462 when transaction validation fails" time="0.003">
-    </testcase>
-    <testcase classname="updateServer should reject when save fails" name="updateServer should reject when save fails" time="0.009">
-    </testcase>
-    <testcase classname="updateServer should keep existing values when optional fields are undefined" name="updateServer should keep existing values when optional fields are undefined" time="0">
+    <testcase classname="DomainControllerStore returns an error when the running datastore is missing" name="DomainControllerStore returns an error when the running datastore is missing" time="0">
     </testcase>
   </testsuite>
-  <testsuite name="updateFirmwareResource" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:03" time="0.22" tests="9">
-    <testcase classname="updateFirmwareResource should update firmware resource successfully" name="updateFirmwareResource should update firmware resource successfully" time="0.002">
+  <testsuite name="P1ResolveEsAddress" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.269" tests="26">
+    <testcase classname="P1ResolveEsAddress Module Validation should export only the run function" name="P1ResolveEsAddress Module Validation should export only the run function" time="0.025">
     </testcase>
-    <testcase classname="updateFirmwareResource should return 404 when firmware-resource-name does not exist" name="updateFirmwareResource should return 404 when firmware-resource-name does not exist" time="0">
+    <testcase classname="P1ResolveEsAddress Input Validation should throw UNKNOWN_ERROR_OCCURRED when request is null" name="P1ResolveEsAddress Input Validation should throw UNKNOWN_ERROR_OCCURRED when request is null" time="0.029">
     </testcase>
-    <testcase classname="updateFirmwareResource should return 404 when server-label does not exist" name="updateFirmwareResource should return 404 when server-label does not exist" time="0">
+    <testcase classname="P1ResolveEsAddress Input Validation should throw UNKNOWN_ERROR_OCCURRED when request is undefined" name="P1ResolveEsAddress Input Validation should throw UNKNOWN_ERROR_OCCURRED when request is undefined" time="0.001">
     </testcase>
-    <testcase classname="updateFirmwareResource should return 422 when server-label, source-uri and file-name combination already exists" name="updateFirmwareResource should return 422 when server-label, source-uri and file-name combination already exists" time="0">
+    <testcase classname="P1ResolveEsAddress Input Validation should throw UNKNOWN_ERROR_OCCURRED when parameters is missing" name="P1ResolveEsAddress Input Validation should throw UNKNOWN_ERROR_OCCURRED when parameters is missing" time="0.001">
     </testcase>
-    <testcase classname="updateFirmwareResource should update only firmware-resource-version" name="updateFirmwareResource should update only firmware-resource-version" time="0.001">
+    <testcase classname="P1ResolveEsAddress Input Validation should throw UNKNOWN_ERROR_OCCURRED when configFile is missing" name="P1ResolveEsAddress Input Validation should throw UNKNOWN_ERROR_OCCURRED when configFile is missing" time="0.001">
     </testcase>
-    <testcase classname="updateFirmwareResource should return 462 when transaction validation fails" name="updateFirmwareResource should return 462 when transaction validation fails" time="0.001">
+    <testcase classname="P1ResolveEsAddress Input Validation should throw UNKNOWN_ERROR_OCCURRED when esName is missing" name="P1ResolveEsAddress Input Validation should throw UNKNOWN_ERROR_OCCURRED when esName is missing" time="0.001">
     </testcase>
-    <testcase classname="updateFirmwareResource should update only server-label when provided" name="updateFirmwareResource should update only server-label when provided" time="0">
+    <testcase classname="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameter array is missing" name="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameter array is missing" time="0.001">
     </testcase>
-    <testcase classname="updateFirmwareResource should update only file-name when provided" name="updateFirmwareResource should update only file-name when provided" time="0.001">
+    <testcase classname="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameter array is empty" name="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameter array is empty" time="0.001">
     </testcase>
-    <testcase classname="updateFirmwareResource should reject when DomainControllerStore.save throws error" name="updateFirmwareResource should reject when DomainControllerStore.save throws error" time="0.01">
+    <testcase classname="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameter name does not match" name="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameter name does not match" time="0.002">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameter object is malformed" name="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameter object is malformed" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameters.parameter is not an array" name="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameters.parameter is not an array" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameters is a non-object string" name="P1ResolveEsAddress Parameter Lookup should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameters is a non-object string" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Happy Path should resolve ES address successfully and return esAddress" name="P1ResolveEsAddress Happy Path should resolve ES address successfully and return esAddress" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Happy Path should find the correct parameter when multiple entries exist" name="P1ResolveEsAddress Happy Path should find the correct parameter when multiple entries exist" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Happy Path should return esAddress containing all spec-required fields" name="P1ResolveEsAddress Happy Path should return esAddress containing all spec-required fields" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Happy Path should accept a configFile without the control-construct wrapper" name="P1ResolveEsAddress Happy Path should accept a configFile without the control-construct wrapper" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Happy Path should use the domain name when no IPv4 address is configured" name="P1ResolveEsAddress Happy Path should use the domain name when no IPv4 address is configured" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Happy Path should accept an empty api-key" name="P1ResolveEsAddress Happy Path should accept an empty api-key" time="0">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Error Path should throw ES_CLIENT_UUID_COULD_NOT_BE_RESOLVED when parameter value is undefined" name="P1ResolveEsAddress Error Path should throw ES_CLIENT_UUID_COULD_NOT_BE_RESOLVED when parameter value is undefined" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Error Path should throw UNKNOWN_ERROR_OCCURRED when an unexpected error occurs" name="P1ResolveEsAddress Error Path should throw UNKNOWN_ERROR_OCCURRED when an unexpected error occurs" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Error Path should throw ES_CLIENT_LTP_NOT_FOUND when the es-client LTP does not exist" name="P1ResolveEsAddress Error Path should throw ES_CLIENT_LTP_NOT_FOUND when the es-client LTP does not exist" time="0.002">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Error Path should throw HTTP_CLIENT_UUID_COULD_NOT_BE_RESOLVED when es-client has no server-ltp" name="P1ResolveEsAddress Error Path should throw HTTP_CLIENT_UUID_COULD_NOT_BE_RESOLVED when es-client has no server-ltp" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Error Path should throw TCP_CLIENT_LTP_NOT_FOUND when the tcp-client LTP does not exist" name="P1ResolveEsAddress Error Path should throw TCP_CLIENT_LTP_NOT_FOUND when the tcp-client LTP does not exist" time="0.002">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Error Path should throw URL_COULD_NOT_BE_RESOLVED when remote-port is missing" name="P1ResolveEsAddress Error Path should throw URL_COULD_NOT_BE_RESOLVED when remote-port is missing" time="0.002">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Error Path should throw API_KEY_COULD_NOT_BE_RESOLVED when api-key is missing" name="P1ResolveEsAddress Error Path should throw API_KEY_COULD_NOT_BE_RESOLVED when api-key is missing" time="0.001">
+    </testcase>
+    <testcase classname="P1ResolveEsAddress Error Path should throw INDEX_ALIAS_COULD_NOT_BE_RESOLVED when index-alias is missing" name="P1ResolveEsAddress Error Path should throw INDEX_ALIAS_COULD_NOT_BE_RESOLVED when index-alias is missing" time="0.001">
     </testcase>
   </testsuite>
-  <testsuite name="executeTransaction" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:04" time="0.226" tests="11">
-    <testcase classname="executeTransaction creates a candidate when absent and commits validated changes" name="executeTransaction creates a candidate when absent and commits validated changes" time="0.002">
+  <testsuite name="listExistingDeviceGroups" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.241" tests="1">
+    <testcase classname="listExistingDeviceGroups answers" name="listExistingDeviceGroups answers" time="0.028">
+    </testcase>
+  </testsuite>
+  <testsuite name="embedYourself" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.263" tests="5">
+    <testcase classname="embedYourself hands over to the generic embedYourself, without the originator" name="embedYourself hands over to the generic embedYourself, without the originator" time="0.045">
+    </testcase>
+    <testcase classname="embedYourself starts p1ManageFirmware and answers without waiting for it" name="embedYourself starts p1ManageFirmware and answers without waiting for it" time="0.005">
+    </testcase>
+    <testcase classname="embedYourself does not start p1ManageFirmware, if the generic embedYourself fails" name="embedYourself does not start p1ManageFirmware, if the generic embedYourself fails" time="0.006">
+    </testcase>
+    <testcase classname="embedYourself does not start p1ManageFirmware a second time" name="embedYourself does not start p1ManageFirmware a second time" time="0.008">
+    </testcase>
+    <testcase classname="embedYourself logs the error of p1ManageFirmware and allows starting it again" name="embedYourself logs the error of p1ManageFirmware and allows starting it again" time="0.007">
+    </testcase>
+  </testsuite>
+  <testsuite name="listExistingFirmwareResources" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.271" tests="4">
+    <testcase classname="listExistingFirmwareResources should return list of firmware resources" name="listExistingFirmwareResources should return list of firmware resources" time="0.028">
+    </testcase>
+    <testcase classname="listExistingFirmwareResources should return empty list when no firmware resources exist" name="listExistingFirmwareResources should return empty list when no firmware resources exist" time="0.001">
+    </testcase>
+    <testcase classname="listExistingFirmwareResources should reject when getInstance throws error" name="listExistingFirmwareResources should reject when getInstance throws error" time="0.034">
+    </testcase>
+    <testcase classname="listExistingFirmwareResources should reject when select throws error" name="listExistingFirmwareResources should reject when select throws error" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="listIncompleteServers" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.252" tests="9">
+    <testcase classname="listIncompleteServers should return empty array when all servers are complete" name="listIncompleteServers should return empty array when all servers are complete" time="0.022">
+    </testcase>
+    <testcase classname="listIncompleteServers should return labels of servers with missing user-name" name="listIncompleteServers should return labels of servers with missing user-name" time="0.002">
+    </testcase>
+    <testcase classname="listIncompleteServers should return labels of servers with missing password" name="listIncompleteServers should return labels of servers with missing password" time="0.001">
+    </testcase>
+    <testcase classname="listIncompleteServers should return labels of servers with missing ssh-key" name="listIncompleteServers should return labels of servers with missing ssh-key" time="0.001">
+    </testcase>
+    <testcase classname="listIncompleteServers should return labels of servers with null values" name="listIncompleteServers should return labels of servers with null values" time="0">
+    </testcase>
+    <testcase classname="listIncompleteServers should return labels of multiple incomplete servers" name="listIncompleteServers should return labels of multiple incomplete servers" time="0">
+    </testcase>
+    <testcase classname="listIncompleteServers should return empty array when no servers exist" name="listIncompleteServers should return empty array when no servers exist" time="0.001">
+    </testcase>
+    <testcase classname="listIncompleteServers should reject when getInstance throws error" name="listIncompleteServers should reject when getInstance throws error" time="0.039">
+    </testcase>
+    <testcase classname="listIncompleteServers should reject when select throws error" name="listIncompleteServers should reject when select throws error" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="listExistingServers" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.297" tests="4">
+    <testcase classname="listExistingServers should return list of servers" name="listExistingServers should return list of servers" time="0.033">
+    </testcase>
+    <testcase classname="listExistingServers should return empty list when no servers exist" name="listExistingServers should return empty list when no servers exist" time="0.001">
+    </testcase>
+    <testcase classname="listExistingServers should reject when getInstance throws error" name="listExistingServers should reject when getInstance throws error" time="0.017">
+    </testcase>
+    <testcase classname="listExistingServers should reject when select throws error" name="listExistingServers should reject when select throws error" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="updateServer" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.322" tests="6">
+    <testcase classname="updateServer should update server successfully" name="updateServer should update server successfully" time="0.031">
+    </testcase>
+    <testcase classname="updateServer should throw 404 when server does not exist" name="updateServer should throw 404 when server does not exist" time="0.002">
+    </testcase>
+    <testcase classname="updateServer should throw 500 when update returns false" name="updateServer should throw 500 when update returns false" time="0.001">
+    </testcase>
+    <testcase classname="updateServer should update only user-name when provided" name="updateServer should update only user-name when provided" time="0">
+    </testcase>
+    <testcase classname="updateServer should release locks when update throws error" name="updateServer should release locks when update throws error" time="0.016">
+    </testcase>
+    <testcase classname="updateServer should release locks when copyDatastore throws error" name="updateServer should release locks when copyDatastore throws error" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="listUnknownDeviceModels" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.299" tests="9">
+    <testcase classname="listUnknownDeviceModels should return empty list when all device models are known" name="listUnknownDeviceModels should return empty list when all device models are known" time="0.024">
+    </testcase>
+    <testcase classname="listUnknownDeviceModels should return single unknown device model" name="listUnknownDeviceModels should return single unknown device model" time="0">
+    </testcase>
+    <testcase classname="listUnknownDeviceModels should return multiple unknown device models" name="listUnknownDeviceModels should return multiple unknown device models" time="0.001">
+    </testcase>
+    <testcase classname="listUnknownDeviceModels should return unique unknown device models only" name="listUnknownDeviceModels should return unique unknown device models only" time="0.001">
+    </testcase>
+    <testcase classname="listUnknownDeviceModels should return unknown device model when device model list is empty" name="listUnknownDeviceModels should return unknown device model when device model list is empty" time="0">
+    </testcase>
+    <testcase classname="listUnknownDeviceModels should return empty array when no devices exist" name="listUnknownDeviceModels should return empty array when no devices exist" time="0.001">
+    </testcase>
+    <testcase classname="listUnknownDeviceModels should call connector.select with correct parameters" name="listUnknownDeviceModels should call connector.select with correct parameters" time="0">
+    </testcase>
+    <testcase classname="listUnknownDeviceModels should reject when getInstance throws error" name="listUnknownDeviceModels should reject when getInstance throws error" time="0.014">
+    </testcase>
+    <testcase classname="listUnknownDeviceModels should reject when select throws error" name="listUnknownDeviceModels should reject when select throws error" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="executeTransaction" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.316" tests="11">
+    <testcase classname="executeTransaction creates a candidate when absent and commits validated changes" name="executeTransaction creates a candidate when absent and commits validated changes" time="0.037">
     </testcase>
     <testcase classname="executeTransaction returns a lock error when running is locked" name="executeTransaction returns a lock error when running is locked" time="0.002">
     </testcase>
     <testcase classname="executeTransaction returns a lock error and releases running when candidate is locked" name="executeTransaction returns a lock error and releases running when candidate is locked" time="0.001">
     </testcase>
-    <testcase classname="executeTransaction returns a failure from running clone and releases both locks" name="executeTransaction returns a failure from running clone and releases both locks" time="0">
+    <testcase classname="executeTransaction returns a failure from running clone and releases both locks" name="executeTransaction returns a failure from running clone and releases both locks" time="0.001">
     </testcase>
-    <testcase classname="executeTransaction returns a failure from candidate creation and releases both locks" name="executeTransaction returns a failure from candidate creation and releases both locks" time="0">
+    <testcase classname="executeTransaction returns a failure from candidate creation and releases both locks" name="executeTransaction returns a failure from candidate creation and releases both locks" time="0.001">
     </testcase>
     <testcase classname="executeTransaction returns a failure from candidate clone and releases both locks" name="executeTransaction returns a failure from candidate clone and releases both locks" time="0.001">
     </testcase>
-    <testcase classname="executeTransaction returns a failure from running commit and releases both locks" name="executeTransaction returns a failure from running commit and releases both locks" time="0.001">
+    <testcase classname="executeTransaction returns a failure from running commit and releases both locks" name="executeTransaction returns a failure from running commit and releases both locks" time="0">
     </testcase>
-    <testcase classname="executeTransaction stops without committing when modification fails" name="executeTransaction stops without committing when modification fails" time="0">
+    <testcase classname="executeTransaction stops without committing when modification fails" name="executeTransaction stops without committing when modification fails" time="0.001">
     </testcase>
-    <testcase classname="executeTransaction stops at the first failed validation without committing" name="executeTransaction stops at the first failed validation without committing" time="0">
+    <testcase classname="executeTransaction stops at the first failed validation without committing" name="executeTransaction stops at the first failed validation without committing" time="0.002">
     </testcase>
-    <testcase classname="executeTransaction releases both locks when modifyCandidate throws" name="executeTransaction releases both locks when modifyCandidate throws" time="0">
+    <testcase classname="executeTransaction releases both locks when modifyCandidate throws" name="executeTransaction releases both locks when modifyCandidate throws" time="0.002">
     </testcase>
     <testcase classname="executeTransaction releases both locks when validation throws" name="executeTransaction releases both locks when validation throws" time="0.001">
     </testcase>
   </testsuite>
-  <testsuite name="createServer" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:04" time="0.223" tests="3">
-    <testcase classname="createServer creates a server and saves the datastore" name="createServer creates a server and saves the datastore" time="0.003">
+  <testsuite name="listExistingDeviceModels" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.193" tests="4">
+    <testcase classname="listExistingDeviceModels should return device model list successfully" name="listExistingDeviceModels should return device model list successfully" time="0.021">
     </testcase>
-    <testcase classname="createServer rejects when the server label already exists" name="createServer rejects when the server label already exists" time="0.002">
+    <testcase classname="listExistingDeviceModels should return empty list when no device models exist" name="listExistingDeviceModels should return empty list when no device models exist" time="0">
     </testcase>
-    <testcase classname="createServer rejects when the transaction fails without saving" name="createServer rejects when the transaction fails without saving" time="0">
+    <testcase classname="listExistingDeviceModels should reject when connector.select throws an error" name="listExistingDeviceModels should reject when connector.select throws an error" time="0.017">
     </testcase>
-  </testsuite>
-  <testsuite name="listIncompleteServers" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:04" time="0.215" tests="3">
-    <testcase classname="listIncompleteServers returns labels for servers missing any required credentials" name="listIncompleteServers returns labels for servers missing any required credentials" time="0.002">
-    </testcase>
-    <testcase classname="listIncompleteServers returns an empty list when the datastore has no server list" name="listIncompleteServers returns an empty list when the datastore has no server list" time="0">
-    </testcase>
-    <testcase classname="listIncompleteServers rejects with the datastore error code and message" name="listIncompleteServers rejects with the datastore error code and message" time="0.001">
+    <testcase classname="listExistingDeviceModels should reject when DatastoreConnector.getInstance throws an error" name="listExistingDeviceModels should reject when DatastoreConnector.getInstance throws an error" time="0.002">
     </testcase>
   </testsuite>
-  <testsuite name="listExistingDeviceGroups" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:04" time="0.228" tests="1">
-    <testcase classname="listExistingDeviceGroups answers" name="listExistingDeviceGroups answers" time="0.001">
+  <testsuite name="deleteFirmwareResource" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.35" tests="7">
+    <testcase classname="deleteFirmwareResource should delete firmware resource successfully" name="deleteFirmwareResource should delete firmware resource successfully" time="0.024">
+    </testcase>
+    <testcase classname="deleteFirmwareResource should throw 404 when firmware resource does not exist" name="deleteFirmwareResource should throw 404 when firmware resource does not exist" time="0.002">
+    </testcase>
+    <testcase classname="deleteFirmwareResource should throw 463 when firmware resource is referenced by device group" name="deleteFirmwareResource should throw 463 when firmware resource is referenced by device group" time="0.001">
+    </testcase>
+    <testcase classname="deleteFirmwareResource should delete firmware resource when no device model contains approval" name="deleteFirmwareResource should delete firmware resource when no device model contains approval" time="0.002">
+    </testcase>
+    <testcase classname="deleteFirmwareResource should throw 500 when device model update fails" name="deleteFirmwareResource should throw 500 when device model update fails" time="0.002">
+    </testcase>
+    <testcase classname="deleteFirmwareResource should throw 500 when firmware resource delete fails" name="deleteFirmwareResource should throw 500 when firmware resource delete fails" time="0.002">
+    </testcase>
+    <testcase classname="deleteFirmwareResource should release locks when error occurs" name="deleteFirmwareResource should release locks when error occurs" time="0.023">
     </testcase>
   </testsuite>
-  <testsuite name="listExistingServers" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:05" time="0.232" tests="4">
-    <testcase classname="listExistingServers should return list of existing servers" name="listExistingServers should return list of existing servers" time="0.002">
+  <testsuite name="deleteServer" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.365" tests="7">
+    <testcase classname="deleteServer should delete server successfully" name="deleteServer should delete server successfully" time="0.028">
     </testcase>
-    <testcase classname="listExistingServers should return empty array when no servers exist" name="listExistingServers should return empty array when no servers exist" time="0.001">
+    <testcase classname="deleteServer should throw 404 when server does not exist" name="deleteServer should throw 404 when server does not exist" time="0.001">
     </testcase>
-    <testcase classname="listExistingServers should reject when getDatastore throws an error" name="listExistingServers should reject when getDatastore throws an error" time="0.001">
+    <testcase classname="deleteServer should throw 463 when server is referenced by firmware resource" name="deleteServer should throw 463 when server is referenced by firmware resource" time="0">
     </testcase>
-    <testcase classname="listExistingServers should reject with undefined code if statusCode is missing" name="listExistingServers should reject with undefined code if statusCode is missing" time="0.001">
+    <testcase classname="deleteServer should throw 500 when datastore delete returns false" name="deleteServer should throw 500 when datastore delete returns false" time="0.001">
     </testcase>
-  </testsuite>
-  <testsuite name="embedYourself" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:05" time="0.257" tests="5">
-    <testcase classname="embedYourself hands over to the generic embedYourself, without the originator" name="embedYourself hands over to the generic embedYourself, without the originator" time="0.005">
+    <testcase classname="deleteServer should release locks when delete throws error" name="deleteServer should release locks when delete throws error" time="0.024">
     </testcase>
-    <testcase classname="embedYourself starts p1ManageFirmware and answers without waiting for it" name="embedYourself starts p1ManageFirmware and answers without waiting for it" time="0.002">
+    <testcase classname="deleteServer should release only running lock when candidate lock acquisition fails" name="deleteServer should release only running lock when candidate lock acquisition fails" time="0.002">
     </testcase>
-    <testcase classname="embedYourself does not start p1ManageFirmware, if the generic embedYourself fails" name="embedYourself does not start p1ManageFirmware, if the generic embedYourself fails" time="0.002">
-    </testcase>
-    <testcase classname="embedYourself does not start p1ManageFirmware a second time" name="embedYourself does not start p1ManageFirmware a second time" time="0.001">
-    </testcase>
-    <testcase classname="embedYourself logs the error of p1ManageFirmware and allows starting it again" name="embedYourself logs the error of p1ManageFirmware and allows starting it again" time="0.002">
+    <testcase classname="deleteServer should fail when getInstance throws error" name="deleteServer should fail when getInstance throws error" time="0.003">
     </testcase>
   </testsuite>
-  <testsuite name="p1ManageFirmware" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:05" time="0.246" tests="1">
-    <testcase classname="p1ManageFirmware is not implemented yet" name="p1ManageFirmware is not implemented yet" time="0.007">
+  <testsuite name="createServer" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.351" tests="7">
+    <testcase classname="createServer should create server successfully" name="createServer should create server successfully" time="0.026">
+    </testcase>
+    <testcase classname="createServer should throw 409 when server already exists" name="createServer should throw 409 when server already exists" time="0.003">
+    </testcase>
+    <testcase classname="createServer should throw 500 when insert returns false" name="createServer should throw 500 when insert returns false" time="0.001">
+    </testcase>
+    <testcase classname="createServer should insert only mandatory field" name="createServer should insert only mandatory field" time="0.001">
+    </testcase>
+    <testcase classname="createServer should release locks when insert throws error" name="createServer should release locks when insert throws error" time="0.023">
+    </testcase>
+    <testcase classname="createServer should release locks when copyDatastore throws error" name="createServer should release locks when copyDatastore throws error" time="0.001">
+    </testcase>
+    <testcase classname="createServer should release only running lock when candidate lock acquisition fails" name="createServer should release only running lock when candidate lock acquisition fails" time="0.001">
     </testcase>
   </testsuite>
-  <testsuite name="listExistingFirmwareResources" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:05" time="0.243" tests="4">
-    <testcase classname="listExistingFirmwareResources should return list of existing firmware resources" name="listExistingFirmwareResources should return list of existing firmware resources" time="0.001">
+  <testsuite name="createFirmwareResource" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.347" tests="8">
+    <testcase classname="createFirmwareResource should create firmware resource successfully" name="createFirmwareResource should create firmware resource successfully" time="0.021">
     </testcase>
-    <testcase classname="listExistingFirmwareResources should return empty array when no firmware resources exist" name="listExistingFirmwareResources should return empty array when no firmware resources exist" time="0.001">
+    <testcase classname="createFirmwareResource should throw 409 when firmware resource already exists" name="createFirmwareResource should throw 409 when firmware resource already exists" time="0.003">
     </testcase>
-    <testcase classname="listExistingFirmwareResources should reject when getDatastore throws an error" name="listExistingFirmwareResources should reject when getDatastore throws an error" time="0.001">
+    <testcase classname="createFirmwareResource should throw 404 when server does not exist" name="createFirmwareResource should throw 404 when server does not exist" time="0.002">
     </testcase>
-    <testcase classname="listExistingFirmwareResources should reject with undefined code if statusCode is missing" name="listExistingFirmwareResources should reject with undefined code if statusCode is missing" time="0">
+    <testcase classname="createFirmwareResource should throw 422 when server-label/source-uri/file-name combination already exists" name="createFirmwareResource should throw 422 when server-label/source-uri/file-name combination already exists" time="0.001">
+    </testcase>
+    <testcase classname="createFirmwareResource should throw 500 when insert fails" name="createFirmwareResource should throw 500 when insert fails" time="0.002">
+    </testcase>
+    <testcase classname="createFirmwareResource should create firmware resource without optional fields" name="createFirmwareResource should create firmware resource without optional fields" time="0.002">
+    </testcase>
+    <testcase classname="createFirmwareResource should release locks when error occurs after locks acquired" name="createFirmwareResource should release locks when error occurs after locks acquired" time="0.023">
+    </testcase>
+    <testcase classname="createFirmwareResource should release locks when copyDatastore fails" name="createFirmwareResource should release locks when copyDatastore fails" time="0.007">
     </testcase>
   </testsuite>
-  <testsuite name="DomainControllerStore" errors="0" failures="0" skipped="0" timestamp="2026-11-30T15:09:06" time="0.258" tests="2">
-    <testcase classname="DomainControllerStore returns the running datastore when present" name="DomainControllerStore returns the running datastore when present" time="0.002">
+  <testsuite name="P1LoadEsAddresses" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.37" tests="43">
+    <testcase classname="P1LoadEsAddresses Module Structure should export only run" name="P1LoadEsAddresses Module Structure should export only run" time="0.023">
     </testcase>
-    <testcase classname="DomainControllerStore returns an error when the running datastore is missing" name="DomainControllerStore returns an error when the running datastore is missing" time="0.001">
+    <testcase classname="P1LoadEsAddresses Module Structure ErrorsEnum should contain every error of the spec" name="P1LoadEsAddresses Module Structure ErrorsEnum should contain every error of the spec" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Input Validation should reject with configFile not found or not accessible on no input" name="P1LoadEsAddresses Input Validation should reject with configFile not found or not accessible on no input" time="0.041">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Input Validation should reject with configFile not found or not accessible on null input" name="P1LoadEsAddresses Input Validation should reject with configFile not found or not accessible on null input" time="0.002">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Input Validation should reject with configFile not found or not accessible on no configFile" name="P1LoadEsAddresses Input Validation should reject with configFile not found or not accessible on no configFile" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Input Validation should reject with configFile not found or not accessible on configFile not an object" name="P1LoadEsAddresses Input Validation should reject with configFile not found or not accessible on configFile not an object" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Input Validation should reject with configFile not found or not accessible on configFile an array" name="P1LoadEsAddresses Input Validation should reject with configFile not found or not accessible on configFile an array" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Happy Path should return &apos;ok&apos;" name="P1LoadEsAddresses Happy Path should return &apos;ok&apos;" time="0.002">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Happy Path should call p1LoadParameters with its own function name" name="P1LoadEsAddresses Happy Path should call p1LoadParameters with its own function name" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Happy Path should call the resolve function once per esName with sub-function parameters and configFile" name="P1LoadEsAddresses Happy Path should call the resolve function once per esName with sub-function parameters and configFile" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Happy Path should ignore parameters whose purpose is not esName" name="P1LoadEsAddresses Happy Path should ignore parameters whose purpose is not esName" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Happy Path should insert es-address instances without uuid, keyed by es-name" name="P1LoadEsAddresses Happy Path should insert es-address instances without uuid, keyed by es-name" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Happy Path should update an existing es-address instead of inserting it" name="P1LoadEsAddresses Happy Path should update an existing es-address instead of inserting it" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Happy Path should take service-records-policy if it exists" name="P1LoadEsAddresses Happy Path should take service-records-policy if it exists" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Happy Path should accept configFile in camelCase from p1LoadParameters" name="P1LoadEsAddresses Happy Path should accept configFile in camelCase from p1LoadParameters" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Happy Path should return &apos;ok&apos; and write nothing when no esName is configured" name="P1LoadEsAddresses Happy Path should return &apos;ok&apos; and write nothing when no esName is configured" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should pass the p1LoadParameters error &apos;configFile not found or not accessible&apos; through" name="P1LoadEsAddresses Errors of p1LoadParameters should pass the p1LoadParameters error &apos;configFile not found or not accessible&apos; through" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should pass the p1LoadParameters error &apos;configFile is not valid JSON&apos; through" name="P1LoadEsAddresses Errors of p1LoadParameters should pass the p1LoadParameters error &apos;configFile is not valid JSON&apos; through" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should pass the p1LoadParameters error &apos;configFile does not conform to the expected schema&apos; through" name="P1LoadEsAddresses Errors of p1LoadParameters should pass the p1LoadParameters error &apos;configFile does not conform to the expected schema&apos; through" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should pass the p1LoadParameters error &apos;functionName not found in configFile&apos; through" name="P1LoadEsAddresses Errors of p1LoadParameters should pass the p1LoadParameters error &apos;functionName not found in configFile&apos; through" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should pass the p1LoadParameters error &apos;unknown error occurred&apos; through" name="P1LoadEsAddresses Errors of p1LoadParameters should pass the p1LoadParameters error &apos;unknown error occurred&apos; through" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;config file not accessible&apos; to &apos;configFile not found or not accessible&apos;" name="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;config file not accessible&apos; to &apos;configFile not found or not accessible&apos;" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;config file contains invalid JSON&apos; to &apos;configFile is not valid JSON&apos;" name="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;config file contains invalid JSON&apos; to &apos;configFile is not valid JSON&apos;" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;config file schema validation failed&apos; to &apos;configFile does not conform to the expected schema&apos;" name="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;config file schema validation failed&apos; to &apos;configFile does not conform to the expected schema&apos;" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;function profile not found&apos; to &apos;functionName not found in configFile&apos;" name="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;function profile not found&apos; to &apos;functionName not found in configFile&apos;" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;function name not provided&apos; to &apos;unknown error occurred&apos;" name="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;function name not provided&apos; to &apos;unknown error occurred&apos;" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;general processing error&apos; to &apos;unknown error occurred&apos;" name="P1LoadEsAddresses Errors of p1LoadParameters should map the p1LoadParameters message &apos;general processing error&apos; to &apos;unknown error occurred&apos;" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should map an unknown error message to unknown error occurred" name="P1LoadEsAddresses Errors of p1LoadParameters should map an unknown error message to unknown error occurred" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should resolve a function-profile-capability against the configFile" name="P1LoadEsAddresses Errors of p1LoadParameters should resolve a function-profile-capability against the configFile" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should reject with configFile schema error when a referenced profile is missing" name="P1LoadEsAddresses Errors of p1LoadParameters should reject with configFile schema error when a referenced profile is missing" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of p1LoadParameters should reject with unknown error occurred when the result is incomplete" name="P1LoadEsAddresses Errors of p1LoadParameters should reject with unknown error occurred when the result is incomplete" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of the resolve function should pass the p1ResolveEsAddress error &apos;es-name not found in parameters&apos; through" name="P1LoadEsAddresses Errors of the resolve function should pass the p1ResolveEsAddress error &apos;es-name not found in parameters&apos; through" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of the resolve function should pass the p1ResolveEsAddress error &apos;es-client LTP could not be found in config-file&apos; through" name="P1LoadEsAddresses Errors of the resolve function should pass the p1ResolveEsAddress error &apos;es-client LTP could not be found in config-file&apos; through" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of the resolve function should pass the p1ResolveEsAddress error &apos;url could not be resolved&apos; through" name="P1LoadEsAddresses Errors of the resolve function should pass the p1ResolveEsAddress error &apos;url could not be resolved&apos; through" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of the resolve function should pass the p1ResolveEsAddress error &apos;life-cycle-state could not be resolved&apos; through" name="P1LoadEsAddresses Errors of the resolve function should pass the p1ResolveEsAddress error &apos;life-cycle-state could not be resolved&apos; through" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of the resolve function should stop at the first failing esName" name="P1LoadEsAddresses Errors of the resolve function should stop at the first failing esName" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of the resolve function should map an unknown error message to unknown error occurred" name="P1LoadEsAddresses Errors of the resolve function should map an unknown error message to unknown error occurred" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses Errors of the resolve function should reject with unknown error occurred when no esAddress is returned" name="P1LoadEsAddresses Errors of the resolve function should reject with unknown error occurred when no esAddress is returned" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses General processing errors should fail when resolveEsAddressFunctionName is missing" name="P1LoadEsAddresses General processing errors should fail when resolveEsAddressFunctionName is missing" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses General processing errors should fail when the sub-function of the resolve function is missing" name="P1LoadEsAddresses General processing errors should fail when the sub-function of the resolve function is missing" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses General processing errors should fail when resolveEsAddressFunctionName is not p1ResolveEsAddress" name="P1LoadEsAddresses General processing errors should fail when resolveEsAddressFunctionName is not p1ResolveEsAddress" time="0.001">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses General processing errors should fail when the DomainController is not available" name="P1LoadEsAddresses General processing errors should fail when the DomainController is not available" time="0">
+    </testcase>
+    <testcase classname="P1LoadEsAddresses General processing errors should fail when an es-address cannot be written" name="P1LoadEsAddresses General processing errors should fail when an es-address cannot be written" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="updateFirmwareResource" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.406" tests="8">
+    <testcase classname="updateFirmwareResource should update firmware resource successfully" name="updateFirmwareResource should update firmware resource successfully" time="0.022">
+    </testcase>
+    <testcase classname="updateFirmwareResource should throw 404 when firmware resource does not exist" name="updateFirmwareResource should throw 404 when firmware resource does not exist" time="0.002">
+    </testcase>
+    <testcase classname="updateFirmwareResource should throw 404 when server does not exist" name="updateFirmwareResource should throw 404 when server does not exist" time="0.001">
+    </testcase>
+    <testcase classname="updateFirmwareResource should throw 422 when combination already exists" name="updateFirmwareResource should throw 422 when combination already exists" time="0.001">
+    </testcase>
+    <testcase classname="updateFirmwareResource should update only source-uri when provided" name="updateFirmwareResource should update only source-uri when provided" time="0.001">
+    </testcase>
+    <testcase classname="updateFirmwareResource should throw 500 when update returns false" name="updateFirmwareResource should throw 500 when update returns false" time="0">
+    </testcase>
+    <testcase classname="updateFirmwareResource should release locks when update throws error" name="updateFirmwareResource should release locks when update throws error" time="0.014">
+    </testcase>
+    <testcase classname="updateFirmwareResource should release only acquired lock when second lock acquisition fails" name="updateFirmwareResource should release only acquired lock when second lock acquisition fails" time="0.002">
+    </testcase>
+  </testsuite>
+  <testsuite name="p1LoadParameters" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.47" tests="6">
+    <testcase classname="p1LoadParameters loads parameters for existing function using default config" name="p1LoadParameters loads parameters for existing function using default config" time="0.013">
+    </testcase>
+    <testcase classname="p1LoadParameters throws ERR_FUNCTION_NAME_NOT_PROVIDED when functionName is missing" name="p1LoadParameters throws ERR_FUNCTION_NAME_NOT_PROVIDED when functionName is missing" time="0.016">
+    </testcase>
+    <testcase classname="p1LoadParameters throws ERR_INVALID_SCHEMA when configFile is invalid" name="p1LoadParameters throws ERR_INVALID_SCHEMA when configFile is invalid" time="0">
+    </testcase>
+    <testcase classname="p1LoadParameters throws ERR_FUNCTION_NOT_FOUND when function does not exist in config" name="p1LoadParameters throws ERR_FUNCTION_NOT_FOUND when function does not exist in config" time="0.002">
+    </testcase>
+    <testcase classname="p1LoadParameters uses explicit configFile when provided" name="p1LoadParameters uses explicit configFile when provided" time="0">
+    </testcase>
+    <testcase classname="p1LoadParameters loads default config from server/database/config.json" name="p1LoadParameters loads default config from server/database/config.json" time="0.008">
+    </testcase>
+  </testsuite>
+  <testsuite name="p1ManageFirmware" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.522" tests="9">
+    <testcase classname="p1ManageFirmware resolves after loading the ES addresses and the DomainController" name="p1ManageFirmware resolves after loading the ES addresses and the DomainController" time="0.14">
+    </testcase>
+    <testcase classname="p1ManageFirmware loads the datastores from the json before p1LoadEsAddresses" name="p1ManageFirmware loads the datastores from the json before p1LoadEsAddresses" time="0.017">
+    </testcase>
+    <testcase classname="p1ManageFirmware passes its configFile to p1LoadEsAddresses" name="p1ManageFirmware passes its configFile to p1LoadEsAddresses" time="0.012">
+    </testcase>
+    <testcase classname="p1ManageFirmware stops when p1LoadParameters fails" name="p1ManageFirmware stops when p1LoadParameters fails" time="0.02">
+    </testcase>
+    <testcase classname="p1ManageFirmware stops when p1LoadEsAddresses fails" name="p1ManageFirmware stops when p1LoadEsAddresses fails" time="0.016">
+    </testcase>
+    <testcase classname="p1ManageFirmware stops when p1CreateDcFromStartupDS fails" name="p1ManageFirmware stops when p1CreateDcFromStartupDS fails" time="0.011">
+    </testcase>
+    <testcase classname="p1ManageFirmware stops when p1LoadParameters returns no result" name="p1ManageFirmware stops when p1LoadParameters returns no result" time="0.017">
+    </testcase>
+    <testcase classname="p1ManageFirmware does not create the DomainController when the ES addresses could not be loaded" name="p1ManageFirmware does not create the DomainController when the ES addresses could not be loaded" time="0.013">
+    </testcase>
+    <testcase classname="p1ManageFirmware keeps the state of the datastores when started again after it stopped" name="p1ManageFirmware keeps the state of the datastores when started again after it stopped" time="0.012">
+    </testcase>
+  </testsuite>
+  <testsuite name="embedYourself, end to end" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="2.671" tests="2">
+    <testcase classname="embedYourself, end to end loads the ES addresses from the configFile and the DomainController from ElasticSearch" name="embedYourself, end to end loads the ES addresses from the configFile and the DomainController from ElasticSearch" time="0.376">
+    </testcase>
+    <testcase classname="embedYourself, end to end answers the embedding, but stops firmware management if ElasticSearch cannot be read" name="embedYourself, end to end answers the embedding, but stops firmware management if ElasticSearch cannot be read" time="0.087">
+    </testcase>
+  </testsuite>
+  <testsuite name="p1CreateDcFromStartupDS" errors="0" failures="0" skipped="0" timestamp="2026-12-12T14:01:27" time="3.802" tests="22">
+    <testcase classname="p1CreateDcFromStartupDS success replaces the DomainController by the stored one" name="p1CreateDcFromStartupDS success replaces the DomainController by the stored one" time="0.296">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS success replaces the RunningDS by the startup network-control-domain" name="p1CreateDcFromStartupDS success replaces the RunningDS by the startup network-control-domain" time="0.07">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS success keeps the es-address list loaded from the configFile" name="p1CreateDcFromStartupDS success keeps the es-address list loaded from the configFile" time="0.066">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS success reads the domain-controller document through the es-address of esName" name="p1CreateDcFromStartupDS success reads the domain-controller document through the es-address of esName" time="0.057">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS success releases the RunningDS lock" name="p1CreateDcFromStartupDS success releases the RunningDS lock" time="0.054">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS p1LoadParameters fails answers the message &quot;config file not accessible&quot; with &quot;config file not accessible&quot; and records it for p1LoadParameters" name="p1CreateDcFromStartupDS p1LoadParameters fails answers the message &quot;config file not accessible&quot; with &quot;config file not accessible&quot; and records it for p1LoadParameters" time="0.057">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS p1LoadParameters fails answers the message &quot;&quot; with &quot;unknown error occurred&quot; and records it for p1LoadParameters" name="p1CreateDcFromStartupDS p1LoadParameters fails answers the message &quot;&quot; with &quot;unknown error occurred&quot; and records it for p1LoadParameters" time="0.058">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS p1LoadParameters fails answers a function profile without esName as general processing error" name="p1CreateDcFromStartupDS p1LoadParameters fails answers a function profile without esName as general processing error" time="0.059">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS fails before reading ElasticSearch if the DomainController has no es-address for esName" name="p1CreateDcFromStartupDS fails before reading ElasticSearch if the DomainController has no es-address for esName" time="0.071">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS fails before reading ElasticSearch if the url is &quot;not a url&quot;" name="p1CreateDcFromStartupDS fails before reading ElasticSearch if the url is &quot;not a url&quot;" time="0.058">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS fails before reading ElasticSearch if the url is &quot;ftp://es.example&quot;" name="p1CreateDcFromStartupDS fails before reading ElasticSearch if the url is &quot;ftp://es.example&quot;" time="0.058">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS fails before reading ElasticSearch if the url is &quot;&quot;" name="p1CreateDcFromStartupDS fails before reading ElasticSearch if the url is &quot;&quot;" time="0.057">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS reading ElasticSearch fails answers a missing document as DomainController data not found" name="p1CreateDcFromStartupDS reading ElasticSearch fails answers a missing document as DomainController data not found" time="0.056">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS reading ElasticSearch fails answers a document without domain-controller as DomainController data not found" name="p1CreateDcFromStartupDS reading ElasticSearch fails answers a document without domain-controller as DomainController data not found" time="0.055">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS reading ElasticSearch fails answers an error response as ElasticSearch read error" name="p1CreateDcFromStartupDS reading ElasticSearch fails answers an error response as ElasticSearch read error" time="0.057">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS reading ElasticSearch fails answers a connection error as ElasticSearch read error" name="p1CreateDcFromStartupDS reading ElasticSearch fails answers a connection error as ElasticSearch read error" time="0.056">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS leaves the datastores unchanged if a list is missing in the document" name="p1CreateDcFromStartupDS leaves the datastores unchanged if a list is missing in the document" time="0.056">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS leaves the datastores unchanged if an object lacks its key in the document" name="p1CreateDcFromStartupDS leaves the datastores unchanged if an object lacks its key in the document" time="0.064">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS leaves the datastores unchanged if two objects have the same ID in the document" name="p1CreateDcFromStartupDS leaves the datastores unchanged if two objects have the same ID in the document" time="0.054">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS leaves the datastores unchanged if the startup network-control-domain is missing in the document" name="p1CreateDcFromStartupDS leaves the datastores unchanged if the startup network-control-domain is missing in the document" time="0.062">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS leaves the datastores unchanged if a startup list is missing in the document" name="p1CreateDcFromStartupDS leaves the datastores unchanged if a startup list is missing in the document" time="0.051">
+    </testcase>
+    <testcase classname="p1CreateDcFromStartupDS leaves the datastores unchanged if another change holds the RunningDS lock" name="p1CreateDcFromStartupDS leaves the datastores unchanged if another change holds the RunningDS lock" time="0.056">
     </testcase>
   </testsuite>
 </testsuites>
