@@ -10,6 +10,7 @@ on:
     branches:
       - develop
       - main
+      - techm/v1.0.0_impl
 
 permissions:
   contents: read
