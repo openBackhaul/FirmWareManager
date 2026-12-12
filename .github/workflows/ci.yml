@@ -2,13 +2,22 @@ name: CI
 
 on:
   push:
+    branches:
+      - develop
+      - main
   pull_request:
-    branches: [ main, develop, techm/v1.0.0_impl ]
+    branches:
+      - develop
+      - main
 
 permissions:
   contents: read
   checks: write
   issues: write
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
@@ -22,10 +31,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v4
         with:
           node-version: "24"
           cache: "npm"
@@ -47,10 +56,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v4
         with:
           node-version: "24"
           cache: "npm"
@@ -60,9 +69,11 @@ jobs:
         run: npm ci
 
       - name: Run tests with coverage
-        run: npm test -- --coverage
+        run: npx jest --coverage --reporters=default --reporters=jest-junit
         env:
           CI: "true"
+          JEST_JUNIT_OUTPUT_DIR: "./"
+          JEST_JUNIT_OUTPUT_NAME: "junit.xml"
 
       - name: Publish Jest test report
         if: always()
@@ -71,11 +82,11 @@ jobs:
           name: Jest Tests
           path: server/junit.xml
           reporter: jest-junit
-          fail-on-error: "false"
+          fail-on-error: "true"
 
       - name: Upload coverage artifact
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: coverage
           path: server/coverage
@@ -83,7 +94,7 @@ jobs:
 
       - name: Upload JUnit artifact
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: junit
           path: server/junit.xml
