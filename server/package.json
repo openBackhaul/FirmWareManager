@@ -7,7 +7,8 @@
     "prestart": "npm install",
     "start": "node index.js",
     "test": "jest --passWithNoTests",
-    "test:coverage": "jest --passWithNoTests --coverage",
+    "test:coverage": "jest --coverage",
+    "test:ci": "jest --coverage --ci",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
