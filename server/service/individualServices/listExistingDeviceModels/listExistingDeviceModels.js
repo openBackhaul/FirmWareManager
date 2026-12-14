@@ -1,9 +1,9 @@
 `use strict`;
 
 const {
-  DatastoreConnector,
-  DatastoreName,
-  StorageObjectType
+    DatastoreConnector,
+    DatastoreName,
+    StorageObjectType
 } = require('@openbackhaul/datastore-connector');
 
 /**
@@ -25,9 +25,15 @@ function listExistingDeviceModels(user, originator, xCorrelator, traceIndicator,
             const connector = await DatastoreConnector.getInstance();
             const runningDS = DatastoreName.Running;
             const objType = StorageObjectType.DeviceModel;
-        
+
             const deviceModelList = await connector.select(runningDS, objType, {})
-            resolve(deviceModelList);
+            // Extract name and default-device-group
+            const resultDMList = deviceModelList.map(deviceModel => ({
+                name: deviceModel.name,
+                "default-device-group": deviceModel["default-device-group"]
+            }));
+
+            resolve(resultDMList);
         } catch (error) {
             reject(error);
         }

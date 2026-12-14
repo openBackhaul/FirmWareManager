@@ -2,9 +2,9 @@
 'use strict';
 
 const {
-  DatastoreConnector,
-  DatastoreName,
-  StorageObjectType
+    DatastoreConnector,
+    DatastoreName,
+    StorageObjectType
 } = require('@openbackhaul/datastore-connector');
 
 /**
@@ -26,17 +26,20 @@ function listIncompleteServers(user, originator, xCorrelator, traceIndicator, cu
             const connector = await DatastoreConnector.getInstance();
             const runningDS = DatastoreName.Running;
             const objType = StorageObjectType.Server;
-        
-            const serverList = await connector.select(runningDS, objType, {})
-            
-            // return server labels if any of [server] values are null or zero length
-            // i.e. userName.length > 0, password.length > 0, sshKey.length > 0
-            const returnObject = serverList
-                .filter((server) => ![server['user-name'], server.password, server['ssh-key']
-                ].every((value) => value != null && value.length > 0))
-                .map((server) => server.label);
-            
-            resolve(returnObject);
+
+            const serverList = await connector.select(runningDS, objType, {});
+
+            // Return Server labels if any required field is null or empty
+            const incompleteServerList = serverList
+                .filter(server =>
+                    [
+                        server['user-name'],
+                        server.password,
+                        server['ssh-key']
+                    ].some(value => value == null || value.length === 0)
+                ).map(server => server.label);
+
+            resolve(incompleteServerList);
         } catch (error) {
             reject(error);
         }

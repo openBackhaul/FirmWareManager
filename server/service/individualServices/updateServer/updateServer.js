@@ -1,9 +1,9 @@
 'use strict';
 
 const {
-  DatastoreConnector,
-  DatastoreName,
-  StorageObjectType
+    DatastoreConnector,
+    DatastoreName,
+    StorageObjectType
 } = require('@openbackhaul/datastore-connector');
 const logger = require('@openbackhaul/logging-service').getLogger();
 const createHttpError = require("http-errors");
@@ -33,15 +33,20 @@ function updateServer(body, user, originator, xCorrelator, traceIndicator, custo
                 password,
                 "ssh-key": sshKey
             } = body || {};
-            
+
+            // Validate key fields
+            if (!serverLabel.trim()) {
+                logger.error('server-label field must not be empty');
+                throw createHttpError(400, 'server-label field must not be empty');
+            }
             const connector = await DatastoreConnector.getInstance();
             const runningDS = DatastoreName.Running;
             const candidateDS = DatastoreName.Candidate;
             const objType = StorageObjectType.Server;
 
             // Check serverLabel
-            const serverList = await connector.select(runningDS, objType, {label: {eq: serverLabel }});
-            if(serverList.length === 0) {
+            const serverList = await connector.select(runningDS, objType, { label: { eq: serverLabel } });
+            if (serverList.length === 0) {
                 logger.error(`Server does not exist with label: ${serverLabel}`);
                 throw createHttpError(404, 'Server does not exist');
             }
@@ -54,7 +59,7 @@ function updateServer(body, user, originator, xCorrelator, traceIndicator, custo
                 rLock = await connector.acquireLock(runningDS);
                 cLock = await connector.acquireLock(candidateDS);
                 await connector.copyDatastore(runningDS, candidateDS, rLock, cLock);
-                
+
                 serverObj = structuredClone(serverList[0]);
                 if (userName !== undefined) {
                     serverObj["user-name"] = userName;
@@ -65,9 +70,9 @@ function updateServer(body, user, originator, xCorrelator, traceIndicator, custo
                 if (sshKey !== undefined) {
                     serverObj["ssh-key"] = sshKey;
                 }
-                const result = await connector.update(candidateDS, objType, serverLabel, 
-                                                      serverObj, cLock);
-                if(!result) {
+                const result = await connector.update(candidateDS, objType, serverLabel,
+                    serverObj, cLock);
+                if (!result) {
                     logger.error(`Update server failed with label: ${serverLabel}`);
                     throw createHttpError(500, 'Update failed');
                 }
@@ -88,7 +93,7 @@ function updateServer(body, user, originator, xCorrelator, traceIndicator, custo
                     await connector.releaseLock(rLock);
                 }
             }
-            
+
             resolve();
         } catch (error) {
             reject(error);

@@ -40,11 +40,14 @@ function listUnknownDeviceModels(user, originator, xCorrelator, traceIndicator, 
 
             // used Set, since it contain unique values
             const unknownDeviceModels = new Set();
-
+            
+            // Identify unknown DeviceModels
             deviceList.forEach((device) => {
                 const deviceDeviceModel = device["device-model"];
-
-                if (!knownDeviceModels.has(deviceDeviceModel)) {
+                if (
+                    deviceDeviceModel != null &&
+                    !knownDeviceModels.has(deviceDeviceModel)
+                ) {
                     unknownDeviceModels.add(deviceDeviceModel);
                 }
             });

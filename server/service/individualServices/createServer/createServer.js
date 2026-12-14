@@ -1,9 +1,9 @@
 'use strict';
 
 const {
-  DatastoreConnector,
-  DatastoreName,
-  StorageObjectType
+    DatastoreConnector,
+    DatastoreName,
+    StorageObjectType
 } = require('@openbackhaul/datastore-connector');
 const logger = require('@openbackhaul/logging-service').getLogger();
 const createHttpError = require("http-errors");
@@ -27,7 +27,12 @@ function createServer(body, user, originator, xCorrelator, traceIndicator, custo
         try {
             // Extract request body
             const { "server-label": serverLabel, ...rest } = body;
-            
+
+            // Validate key fields
+            if (!serverLabel.trim()) {
+                logger.error('server-label field must not be empty');
+                throw createHttpError(400, 'server-label field must not be empty');
+            }
             // Instantiate the connector
             const connector = await DatastoreConnector.getInstance();
             const runningDS = DatastoreName.Running;
@@ -35,29 +40,29 @@ function createServer(body, user, originator, xCorrelator, traceIndicator, custo
             const objType = StorageObjectType.Server;
 
             // Check serverLabel already exists
-            const serverList = await connector.select(runningDS, objType, {label: {eq: serverLabel }});
-            if(serverList.length > 0) {
+            const serverList = await connector.select(runningDS, objType, { label: { eq: serverLabel } });
+            if (serverList.length > 0) {
                 logger.error(`Server already exists with label: ${serverLabel}`);
                 throw createHttpError(409, 'Server already exists');
             }
 
             let rLock;
             let cLock;
-            
+
             try {
                 rLock = await connector.acquireLock(runningDS);
                 cLock = await connector.acquireLock(candidateDS);
                 await connector.copyDatastore(runningDS, candidateDS, rLock, cLock);
-                        
+
                 // Insert data
                 const serverObj = { "label": serverLabel, ...rest }
                 const result = await connector.insert(candidateDS, objType, serverLabel, serverObj, cLock);
-                if(!result) {
+                if (!result) {
                     logger.error(`Insert server failed with label: ${serverLabel}`);
                     throw createHttpError(500, 'Insert failed');
                 }
-                
-                // TODO: Add validation here in next release
+
+                // TODO: Trigger validation here in next release
 
                 await connector.copyDatastore(candidateDS, runningDS, cLock, rLock);
                 logger.info(`Server insert successful with label: ${serverLabel}`);
@@ -72,8 +77,8 @@ function createServer(body, user, originator, xCorrelator, traceIndicator, custo
                 if (rLock) {
                     await connector.releaseLock(rLock);
                 }
-            }        
-            
+            }
+
             resolve();
         } catch (error) {
             reject(error);

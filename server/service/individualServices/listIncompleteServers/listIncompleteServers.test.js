@@ -1,6 +1,18 @@
 'use strict';
 
-const { listIncompleteServers } = require('./listIncompleteServers');
+// Mock datastore connector
+jest.mock('@openbackhaul/datastore-connector', () => ({
+    DatastoreConnector: {
+        getInstance: jest.fn()
+    },
+    DatastoreName: {
+        Running: 'running',
+        Candidate: 'candidate'
+    },
+    StorageObjectType: {
+        Server: 'server'
+    }
+}));
 
 const {
     DatastoreConnector,
@@ -8,22 +20,19 @@ const {
     StorageObjectType
 } = require('@openbackhaul/datastore-connector');
 
-jest.mock('@openbackhaul/datastore-connector', () => ({
-    DatastoreConnector: {
-        getInstance: jest.fn()
-    },
-    DatastoreName: {
-        Running: 'running'
-    },
-    StorageObjectType: {
-        Server: 'server'
-    }
-}));
+const {
+    listIncompleteServers
+} = require('./listIncompleteServers');
 
 describe('listIncompleteServers', () => {
+
     let mockConnector;
 
+    const runningDS = DatastoreName.Running;
+    const serverObjType = StorageObjectType.Server;
+
     beforeEach(() => {
+
         jest.clearAllMocks();
 
         mockConnector = {
@@ -33,176 +42,413 @@ describe('listIncompleteServers', () => {
         DatastoreConnector.getInstance.mockResolvedValue(mockConnector);
     });
 
-    test('should return empty array when all servers are complete', async () => {
-        mockConnector.select.mockResolvedValue([
+    // ---------------------------------------------------------
+    // Test 1: Empty user-name
+    // ---------------------------------------------------------
+
+    test('should return Server label when user-name is empty', async () => {
+
+        const serverList = [
             {
-                label: 'server1',
-                'user-name': 'user1',
-                password: 'password1',
-                'ssh-key': 'ssh-key1'
+                label: 'Server1',
+                'user-name': '',
+                password: 'password123',
+                'ssh-key': 'ssh123'
+            }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual(['Server1']);
+    });
+
+    // ---------------------------------------------------------
+    // Test 2: Empty password
+    // ---------------------------------------------------------
+
+    test('should return Server label when password is empty', async () => {
+
+        const serverList = [
+            {
+                label: 'Server1',
+                'user-name': 'admin',
+                password: '',
+                'ssh-key': 'ssh123'
+            }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual(['Server1']);
+    });
+
+    // ---------------------------------------------------------
+    // Test 3: Empty ssh-key
+    // ---------------------------------------------------------
+
+    test('should return Server label when ssh-key is empty', async () => {
+
+        const serverList = [
+            {
+                label: 'Server1',
+                'user-name': 'admin',
+                password: 'password123',
+                'ssh-key': ''
+            }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual(['Server1']);
+    });
+
+    // ---------------------------------------------------------
+    // Test 4: Null user-name
+    // ---------------------------------------------------------
+
+    test('should return Server label when user-name is null', async () => {
+
+        const serverList = [
+            {
+                label: 'Server1',
+                'user-name': null,
+                password: 'password123',
+                'ssh-key': 'ssh123'
+            }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual(['Server1']);
+    });
+
+    // ---------------------------------------------------------
+    // Test 5: Null password
+    // ---------------------------------------------------------
+
+    test('should return Server label when password is null', async () => {
+
+        const serverList = [
+            {
+                label: 'Server1',
+                'user-name': 'admin',
+                password: null,
+                'ssh-key': 'ssh123'
+            }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual(['Server1']);
+    });
+
+    // ---------------------------------------------------------
+    // Test 6: Null ssh-key
+    // ---------------------------------------------------------
+
+    test('should return Server label when ssh-key is null', async () => {
+
+        const serverList = [
+            {
+                label: 'Server1',
+                'user-name': 'admin',
+                password: 'password123',
+                'ssh-key': null
+            }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual(['Server1']);
+    });
+
+    // ---------------------------------------------------------
+    // Test 7: Undefined required fields
+    // ---------------------------------------------------------
+
+    test.each([
+        'user-name',
+        'password',
+        'ssh-key'
+    ])('should return Server label when %s is undefined', async (field) => {
+
+        const server = {
+            label: 'Server1',
+            'user-name': 'admin',
+            password: 'password123',
+            'ssh-key': 'ssh123'
+        };
+
+        delete server[field];
+
+        mockConnector.select.mockResolvedValue([server]);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual(['Server1']);
+    });
+
+    // ---------------------------------------------------------
+    // Test 8: Multiple incomplete Servers
+    // ---------------------------------------------------------
+
+    test('should return multiple incomplete Server labels', async () => {
+
+        const serverList = [
+            {
+                label: 'Server1',
+                'user-name': '',
+                password: 'password123',
+                'ssh-key': 'ssh123'
             },
             {
-                label: 'server2',
-                'user-name': 'user2',
-                password: 'password2',
-                'ssh-key': 'ssh-key2'
+                label: 'Server2',
+                'user-name': 'admin',
+                password: '',
+                'ssh-key': 'ssh123'
+            },
+            {
+                label: 'Server3',
+                'user-name': 'admin',
+                password: 'password123',
+                'ssh-key': ''
+            },
+            {
+                label: 'Server4',
+                'user-name': 'admin',
+                password: 'password123',
+                'ssh-key': 'ssh123'
             }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual([
+            'Server1',
+            'Server2',
+            'Server3'
         ]);
+
+        expect(result).toHaveLength(3);
+    });
+
+    // ---------------------------------------------------------
+    // Test 9: All Servers complete
+    // ---------------------------------------------------------
+
+    test('should return empty array when all Servers are complete', async () => {
+
+        const serverList = [
+            {
+                label: 'Server1',
+                'user-name': 'admin',
+                password: 'password123',
+                'ssh-key': 'ssh123'
+            },
+            {
+                label: 'Server2',
+                'user-name': 'user',
+                password: 'password456',
+                'ssh-key': 'ssh456'
+            }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
 
         const result = await listIncompleteServers();
 
         expect(result).toEqual([]);
 
-        expect(mockConnector.select).toHaveBeenCalledWith(
-            DatastoreName.Running,
-            StorageObjectType.Server,
-            {}
-        );
+        expect(result).toHaveLength(0);
     });
 
-    test('should return labels of servers with missing user-name', async () => {
-        mockConnector.select.mockResolvedValue([
-            {
-                label: 'server1',
-                'user-name': '',
-                password: 'password1',
-                'ssh-key': 'ssh-key1'
-            },
-            {
-                label: 'server2',
-                'user-name': 'user2',
-                password: 'password2',
-                'ssh-key': 'ssh-key2'
-            }
-        ]);
+    // ---------------------------------------------------------
+    // Test 10: No Servers exist
+    // ---------------------------------------------------------
 
-        const result = await listIncompleteServers();
+    test('should return empty array when no Servers exist', async () => {
 
-        expect(result).toEqual(['server1']);
-    });
-
-    test('should return labels of servers with missing password', async () => {
-        mockConnector.select.mockResolvedValue([
-            {
-                label: 'server1',
-                'user-name': 'user1',
-                password: '',
-                'ssh-key': 'ssh-key1'
-            }
-        ]);
-
-        const result = await listIncompleteServers();
-
-        expect(result).toEqual(['server1']);
-    });
-
-    test('should return labels of servers with missing ssh-key', async () => {
-        mockConnector.select.mockResolvedValue([
-            {
-                label: 'server1',
-                'user-name': 'user1',
-                password: 'password1',
-                'ssh-key': ''
-            }
-        ]);
-
-        const result = await listIncompleteServers();
-
-        expect(result).toEqual(['server1']);
-    });
-
-    test('should return labels of servers with null values', async () => {
-        mockConnector.select.mockResolvedValue([
-            {
-                label: 'server1',
-                'user-name': null,
-                password: 'password1',
-                'ssh-key': 'ssh-key1'
-            },
-            {
-                label: 'server2',
-                'user-name': 'user2',
-                password: null,
-                'ssh-key': 'ssh-key2'
-            },
-            {
-                label: 'server3',
-                'user-name': 'user3',
-                password: 'password3',
-                'ssh-key': null
-            }
-        ]);
-
-        const result = await listIncompleteServers();
-
-        expect(result).toEqual([
-            'server1',
-            'server2',
-            'server3'
-        ]);
-    });
-
-    test('should return labels of multiple incomplete servers', async () => {
-        mockConnector.select.mockResolvedValue([
-            {
-                label: 'server1',
-                'user-name': '',
-                password: 'password1',
-                'ssh-key': 'ssh-key1'
-            },
-            {
-                label: 'server2',
-                'user-name': 'user2',
-                password: '',
-                'ssh-key': 'ssh-key2'
-            },
-            {
-                label: 'server3',
-                'user-name': 'user3',
-                password: 'password3',
-                'ssh-key': 'ssh-key3'
-            }
-        ]);
-
-        const result = await listIncompleteServers();
-
-        expect(result).toEqual([
-            'server1',
-            'server2'
-        ]);
-    });
-
-    test('should return empty array when no servers exist', async () => {
         mockConnector.select.mockResolvedValue([]);
 
         const result = await listIncompleteServers();
 
         expect(result).toEqual([]);
+
+        expect(result).toHaveLength(0);
     });
 
-    test('should reject when getInstance throws error', async () => {
-        DatastoreConnector.getInstance.mockRejectedValue(
-            new Error('Failed to get connector')
-        );
+    // ---------------------------------------------------------
+    // Test 11: Verify datastore select parameters
+    // ---------------------------------------------------------
 
-        await expect(
-            listIncompleteServers()
-        ).rejects.toThrow('Failed to get connector');
-    });
+    test('should select Servers from Running datastore', async () => {
 
-    test('should reject when select throws error', async () => {
-        mockConnector.select.mockRejectedValue(
-            new Error('Database error')
-        );
+        mockConnector.select.mockResolvedValue([]);
 
-        await expect(
-            listIncompleteServers()
-        ).rejects.toThrow('Database error');
+        await listIncompleteServers();
 
         expect(mockConnector.select).toHaveBeenCalledWith(
-            DatastoreName.Running,
-            StorageObjectType.Server,
+            runningDS,
+            serverObjType,
             {}
         );
+
+        expect(mockConnector.select).toHaveBeenCalledTimes(1);
     });
+
+    // ---------------------------------------------------------
+    // Test 12: Return only Server labels
+    // ---------------------------------------------------------
+
+    test('should return only Server labels', async () => {
+
+        const serverList = [
+            {
+                label: 'Server1',
+                'user-name': '',
+                password: 'password123',
+                'ssh-key': 'ssh123',
+                description: 'Test Server'
+            }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual(['Server1']);
+
+        expect(typeof result[0]).toBe('string');
+
+        expect(result[0]).toBe('Server1');
+    });
+
+    // ---------------------------------------------------------
+    // Test 13: Connector initialization failure
+    // ---------------------------------------------------------
+
+    test('should reject when DatastoreConnector initialization fails', async () => {
+
+        DatastoreConnector.getInstance.mockRejectedValueOnce(
+            new Error('Connector initialization failed')
+        );
+
+        await expect(
+            listIncompleteServers()
+        ).rejects.toThrow('Connector initialization failed');
+
+        expect(mockConnector.select).not.toHaveBeenCalled();
+    });
+
+    // ---------------------------------------------------------
+    // Test 14: Datastore select failure
+    // ---------------------------------------------------------
+
+    test('should reject when datastore select fails', async () => {
+
+        mockConnector.select.mockRejectedValue(
+            new Error('Datastore select failed')
+        );
+
+        await expect(
+            listIncompleteServers()
+        ).rejects.toThrow('Datastore select failed');
+
+        expect(mockConnector.select).toHaveBeenCalledTimes(1);
+    });
+
+    // ---------------------------------------------------------
+    // Test 15: Datastore returns null
+    // ---------------------------------------------------------
+
+    test('should reject when datastore returns null', async () => {
+
+        mockConnector.select.mockResolvedValue(null);
+
+        await expect(
+            listIncompleteServers()
+        ).rejects.toThrow(TypeError);
+    });
+
+    // ---------------------------------------------------------
+    // Test 16: Connector initialized once
+    // ---------------------------------------------------------
+
+    test('should initialize DatastoreConnector only once', async () => {
+
+        mockConnector.select.mockResolvedValue([]);
+
+        await listIncompleteServers();
+
+        expect(DatastoreConnector.getInstance)
+            .toHaveBeenCalledTimes(1);
+
+        expect(mockConnector.select)
+            .toHaveBeenCalledTimes(1);
+    });
+
+    // ---------------------------------------------------------
+    // Test 17: Multiple missing fields
+    // ---------------------------------------------------------
+
+    test('should return Server label when multiple fields are empty', async () => {
+
+        const serverList = [
+            {
+                label: 'Server1',
+                'user-name': '',
+                password: '',
+                'ssh-key': ''
+            }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual(['Server1']);
+    });
+
+    // ---------------------------------------------------------
+    // Test 18: Mixed null and empty fields
+    // ---------------------------------------------------------
+
+    test('should return Server label when fields contain null and empty values', async () => {
+
+        const serverList = [
+            {
+                label: 'Server1',
+                'user-name': null,
+                password: '',
+                'ssh-key': 'ssh123'
+            },
+            {
+                label: 'Server2',
+                'user-name': 'admin',
+                password: null,
+                'ssh-key': ''
+            }
+        ];
+
+        mockConnector.select.mockResolvedValue(serverList);
+
+        const result = await listIncompleteServers();
+
+        expect(result).toEqual(['Server1', 'Server2']);
+    });
+
 });

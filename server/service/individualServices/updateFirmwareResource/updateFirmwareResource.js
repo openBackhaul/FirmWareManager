@@ -1,9 +1,9 @@
 'use strict';
 
 const {
-  DatastoreConnector,
-  DatastoreName,
-  StorageObjectType
+    DatastoreConnector,
+    DatastoreName,
+    StorageObjectType
 } = require('@openbackhaul/datastore-connector');
 const logger = require('@openbackhaul/logging-service').getLogger();
 const createHttpError = require("http-errors");
@@ -35,6 +35,13 @@ function updateFirmwareResource(body, user, originator, xCorrelator, traceIndica
                 "file-name": fileName
             } = body || {};
 
+            // Validate key fields
+            if (!firmwareResourceName.trim() ||
+                !firmwareResourceVersion.trim()
+            ) {
+                logger.error('Required fields must not be empty');
+                throw createHttpError(400, 'Required field must not be empty');
+            }
             const connector = await DatastoreConnector.getInstance();
             const runningDS = DatastoreName.Running;
             const candidateDS = DatastoreName.Candidate;
@@ -42,11 +49,13 @@ function updateFirmwareResource(body, user, originator, xCorrelator, traceIndica
             const fwrKey = `${firmwareResourceName},${firmwareResourceVersion}`;
 
             // Check FirmwareResource exist
-            const firmwareResourceList = await connector.select(runningDS, objType, 
-                {and:[{ name: { eq: firmwareResourceName }},
-                { version: { eq: firmwareResourceVersion }}]}
+            const firmwareResourceList = await connector.select(runningDS, objType,
+                {
+                    and: [{ name: { eq: firmwareResourceName } },
+                    { version: { eq: firmwareResourceVersion } }]
+                }
             )
-            if(firmwareResourceList.length === 0) {
+            if (firmwareResourceList.length === 0) {
                 logger.error(`FirmwareResource does not exist with key: ${fwrKey}`);
                 throw new createHttpError(404, `FirmwareResource does not exist with key: ${fwrKey}`);
             }
@@ -55,8 +64,8 @@ function updateFirmwareResource(body, user, originator, xCorrelator, traceIndica
             if (serverLabel !== undefined) {
                 const serverObjType = StorageObjectType.Server;
                 const serverList = await connector.select(runningDS, serverObjType,
-                                                        {label: {eq: serverLabel}})
-                if(serverList.length === 0) {
+                    { label: { eq: serverLabel } })
+                if (serverList.length === 0) {
                     logger.error(`Server does not exist with label: ${serverLabel}`);
                     throw new createHttpError(404, 'Server does not exist');
                 }
@@ -66,25 +75,29 @@ function updateFirmwareResource(body, user, originator, xCorrelator, traceIndica
             let firmwareResourceObj = structuredClone(firmwareResourceList[0]);
             const serverLabelTemp = serverLabel ?? firmwareResourceObj["server"];
             const sourceUriTemp = sourceUri ?? firmwareResourceObj["source-uri"];
-            const fileNameTemp   = fileName ?? firmwareResourceObj["file-name"];
-            
+            const fileNameTemp = fileName ?? firmwareResourceObj["file-name"];
+
             // Check combination exist in any FirmwareResource
-            const combinationExist = await connector.select(runningDS, objType, 
-                {and:[{server: {eq: serverLabelTemp}},
-                {"source-uri": {eq: sourceUriTemp}},
-                {"file-name": {eq: fileNameTemp}}]}
+            const combinationExist = await connector.select(runningDS, objType,
+                {
+                    and: [{ server: { eq: serverLabelTemp } },
+                    { "source-uri": { eq: sourceUriTemp } },
+                    { "file-name": { eq: fileNameTemp } }]
+                }
             )
-            if(combinationExist.length > 0) {
+            if (combinationExist.length > 0) {
                 //logger.error(`server-label: ${serverLabelTemp}, source-uri: ${sourceUriTemp},
                 //    file-name: ${fileNameTemp} combination already documented`);
-                logger.error(`combination already documented in FirmwareResource: ${JSON.stringify(combinationExist)}`);
-                throw new createHttpError(422, 
+                logger.error(
+                    `combination already documented in FirmwareResource: ${JSON.stringify(combinationExist)}`);
+                throw new createHttpError(
+                    422,
                     'server-label, source-uri, file-name combination already documented');
             }
 
             let rLock;
             let cLock;
-            
+
             try {
                 rLock = await connector.acquireLock(runningDS);
                 cLock = await connector.acquireLock(candidateDS);
@@ -100,13 +113,13 @@ function updateFirmwareResource(body, user, originator, xCorrelator, traceIndica
                     firmwareResourceObj["file-name"] = fileName;
                 }
 
-                const result = await connector.update(candidateDS, objType, fwrKey, 
-                                                      firmwareResourceObj, cLock);
-                if(!result) {
+                const result = await connector.update(candidateDS, objType, fwrKey,
+                    firmwareResourceObj, cLock);
+                if (!result) {
                     logger.error(`FirmwareResource Update failed with key: ${fwrKey}`);
                     throw createHttpError(500, `Update failed with key: ${fwrKey}`);
                 }
-                
+
                 // TODO: Add validation here in next release
 
                 await connector.copyDatastore(candidateDS, runningDS, cLock, rLock);
