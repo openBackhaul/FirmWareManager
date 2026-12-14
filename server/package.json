@@ -8,6 +8,10 @@
     "start": "node index.js",
     "test": "jest --passWithNoTests",
     "test:ci": "jest --config=jest.config.js --coverage --ci",
+    "test:datastore": "node --test lib/datastore-connector/test/*.test.js",
+    "test:logging": "node --test lib/logging-service/test/*.test.js",
+    "test:libs": "npm run test:datastore && npm run test:logging",
+    "test:all": "npm run test:libs && npm run test:ci",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
