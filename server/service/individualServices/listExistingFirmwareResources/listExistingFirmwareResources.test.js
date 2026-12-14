@@ -1,98 +1,100 @@
 'use strict';
 
 const { listExistingFirmwareResources } = require('./listExistingFirmwareResources');
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
 
-jest.mock('../../../utils/DomainControllerStore');
+const {
+    DatastoreConnector,
+    DatastoreName,
+    StorageObjectType
+} = require('@openbackhaul/datastore-connector');
+
+jest.mock('@openbackhaul/datastore-connector', () => ({
+    DatastoreConnector: {
+        getInstance: jest.fn()
+    },
+    DatastoreName: {
+        Running: 'running'
+    },
+    StorageObjectType: {
+        FirmwareResource: 'firmware-resource'
+    }
+}));
 
 describe('listExistingFirmwareResources', () => {
+    let mockConnector;
 
     beforeEach(() => {
         jest.clearAllMocks();
+
+        mockConnector = {
+            select: jest.fn()
+        };
+
+        DatastoreConnector.getInstance.mockResolvedValue(mockConnector);
     });
 
-    test('should return list of existing firmware resources', async () => {
-        const mockFirmwareResources = [
+    test('should return list of firmware resources', async () => {
+        const firmwareResources = [
             {
-                name: 'HuaweiFirmware',
-                version: '1.2.3',
-                server: 'server1',
-                'source-uri': 'https://example.com/fw1',
-                'file-name': 'fw1.bin'
+                'firmware-resource-name': 'FW1',
+                'firmware-resource-version': '1.0.0'
             },
             {
-                name: 'NokiaFirmware',
-                version: '2.0.0',
-                server: 'server2',
-                'source-uri': 'https://example.com/fw2',
-                'file-name': 'fw2.bin'
+                'firmware-resource-name': 'FW2',
+                'firmware-resource-version': '2.0.0'
             }
         ];
 
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                'firmware-resource': mockFirmwareResources
-            }
-        });
-
-        const result = await listExistingFirmwareResources(
-            'testUser',
-            'testOriginator',
-            'corr-id',
-            'trace-id',
-            'journey-id'
-        );
-
-        expect(DomainControllerStore.getDatastore)
-            .toHaveBeenCalledWith('running');
-
-        expect(result).toEqual(mockFirmwareResources);
-    });
-
-    test('should return empty array when no firmware resources exist', async () => {
-        DomainControllerStore.getDatastore.mockReturnValue({
-            data: {
-                'firmware-resource': []
-            }
-        });
+        mockConnector.select.mockResolvedValue(firmwareResources);
 
         const result = await listExistingFirmwareResources();
 
-        expect(DomainControllerStore.getDatastore)
-            .toHaveBeenCalledWith('running');
+        expect(mockConnector.select).toHaveBeenCalledWith(
+            DatastoreName.Running,
+            StorageObjectType.FirmwareResource,
+            {}
+        );
+
+        expect(result).toEqual(firmwareResources);
+    });
+
+    test('should return empty list when no firmware resources exist', async () => {
+        mockConnector.select.mockResolvedValue([]);
+
+        const result = await listExistingFirmwareResources();
+
+        expect(mockConnector.select).toHaveBeenCalledWith(
+            DatastoreName.Running,
+            StorageObjectType.FirmwareResource,
+            {}
+        );
 
         expect(result).toEqual([]);
     });
 
-    test('should reject when getDatastore throws an error', async () => {
-        const mockError = new Error('Datastore not found');
-        mockError.statusCode = 500;
-
-        DomainControllerStore.getDatastore.mockImplementation(() => {
-            throw mockError;
-        });
+    test('should reject when getInstance throws error', async () => {
+        DatastoreConnector.getInstance.mockRejectedValue(
+            new Error('Failed to get connector')
+        );
 
         await expect(
             listExistingFirmwareResources()
-        ).rejects.toEqual({
-            code: 500,
-            message: 'Datastore not found'
-        });
+        ).rejects.toThrow('Failed to get connector');
     });
 
-    test('should reject with undefined code if statusCode is missing', async () => {
-        const mockError = new Error('Unexpected error');
-
-        DomainControllerStore.getDatastore.mockImplementation(() => {
-            throw mockError;
-        });
+    test('should reject when select throws error', async () => {
+        mockConnector.select.mockRejectedValue(
+            new Error('Database error')
+        );
 
         await expect(
             listExistingFirmwareResources()
-        ).rejects.toEqual({
-            code: undefined,
-            message: 'Unexpected error'
-        });
-    });
+        ).rejects.toThrow('Database error');
 
+        expect(mockConnector.select).toHaveBeenCalledWith(
+            DatastoreName.Running,
+            StorageObjectType.FirmwareResource,
+            {}
+        );
+    });
 });

@@ -1,7 +1,11 @@
 
 'use strict';
 
-const DomainControllerStore = require('../../../utils/DomainControllerStore');
+const {
+    DatastoreConnector,
+    DatastoreName,
+    StorageObjectType
+} = require('@openbackhaul/datastore-connector');
 
 /**
  * listIncompleteServers: POST /list-incomplete-servers
@@ -19,15 +23,25 @@ const DomainControllerStore = require('../../../utils/DomainControllerStore');
 function listIncompleteServers(user, originator, xCorrelator, traceIndicator, customerJourney) {
     return new Promise(async function (resolve, reject) {
         try {
-            const runningDS = DomainControllerStore.getDatastore('running').data;
-            runningDS.server = runningDS.server || [];
-            const returnObject = runningDS.server
-                .filter((server) => ![server['user-name'], server.password, server['ssh-key']
-                ].every((value) => value != null && value.length > 0))
-                .map((server) => server.label);
-            resolve(returnObject);
+            const connector = await DatastoreConnector.getInstance();
+            const runningDS = DatastoreName.Running;
+            const objType = StorageObjectType.Server;
+
+            const serverList = await connector.select(runningDS, objType, {});
+
+            // Return Server labels if any required field is null or empty
+            const incompleteServerList = serverList
+                .filter(server =>
+                    [
+                        server['user-name'],
+                        server.password,
+                        server['ssh-key']
+                    ].some(value => value == null || value.length === 0)
+                ).map(server => server.label);
+
+            resolve(incompleteServerList);
         } catch (error) {
-            reject({ code: error.statusCode, message: error.message });
+            reject(error);
         }
 
     });
