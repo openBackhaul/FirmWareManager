@@ -1,165 +1,76 @@
-name: CI Pipeline
-
-on:
-  push:
-    branches:
-      - develop
-      - main
-      - latta-techm/pipeline
-
-  pull_request:
-    branches:
-      - develop
-      - main
-      - techm/v1.0.0_impl
+name: CI - Pipeline
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
-  checks: write
-  issues: write
-
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
-  lint:
-    name: Lint Code
+  jest:
     runs-on: ubuntu-latest
-    continue-on-error: true
-
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: server
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: "npm"
-          cache-dependency-path: server/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run ESLint
-        run: npm run lint
-
-  # ==========================================
-  # UNIT TESTS AND CODE COVERAGE
-  # ==========================================
-  unit-tests:
-    name: Unit Tests and Coverage
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    defaults:
-      run:
-        working-directory: ./server
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: server/package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: Run unit tests with coverage
-        run: npx jest --coverage --reporters=default --reporters=jest-junit
+      - name: Run Jest
+        id: tests
+        run: ./node_modules/.bin/jest --ci --runInBand --json --outputFile="$RUNNER_TEMP/results.json"
+
+      - name: Generate HTML and GitHub summary
+        if: always() && !cancelled() && steps.tests.outcome != 'skipped'
         env:
-          CI: "true"
-          JEST_JUNIT_OUTPUT_DIR: "./"
-          JEST_JUNIT_OUTPUT_NAME: "junit.xml"
-
-      - name: Publish Jest test report
-        if: always()
-        uses: dorny/test-reporter@v1
-        with:
-          name: Jest Tests
-          path: server/junit.xml
-          reporter: jest-junit
-          fail-on-error: "true"
-
-      - name: Upload coverage artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage
-          path: server/coverage
-          if-no-files-found: ignore
-
-      - name: Upload JUnit artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: junit
-          path: server/junit.xml
-          if-no-files-found: ignore
-
-      - name: Comment coverage on PR
-        if: github.event_name == 'pull_request' && always()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const coverageFile = 'server/coverage/coverage-summary.json';
-            if (fs.existsSync(coverageFile)) {
-              const coverage = JSON.parse(fs.readFileSync(coverageFile, 'utf8'));
-              const total = coverage.total;
-              const comment = `## Code Coverage
-
-            | Metric | Coverage |
-            |--------|----------|
-            | Lines | ${total.lines.pct}% |
-            | Statements | ${total.statements.pct}% |
-            | Functions | ${total.functions.pct}% |
-            | Branches | ${total.branches.pct}% |`;
-
-              await github.rest.issues.createComment({
-                issue_number: context.issue.number,
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                body: comment
-              });
+          OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const dir = process.env.RUNNER_TEMP;
+          const file = dir + '/results.json';
+          const data = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+          const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+          const title = process.env.OUTCOME === 'success' && data?.success ? 'Tests passed' : 'Test run failed';
+          const totals = data ? [
+            data.numPassedTests + ' passed', data.numFailedTests + ' failed',
+            data.numPendingTests + ' skipped', data.numTodoTests + ' todo',
+            data.numFailedTestSuites + ' failed suites'
+          ].join(' · ') : 'Jest produced no results. Check the Run Jest log.';
+          let summary = '## ' + title + '\n\n' + totals + '\n\n';
+          let html = '<!doctype html><meta charset="utf-8"><title>Unit tests</title><style>body{font:16px/1.6 system-ui;margin:4% auto;width:92%;max-width:1100px;color:#18324a}details{border-bottom:1px solid #ccd;padding:12px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff2ef;padding:12px}.failed{color:#ab2525}.passed{color:#087550}</style>';
+          html += '<h1>' + title + '</h1><p>' + totals + '</p>';
+          summary += '|Suite|Passed|Failed|Skipped|Todo|Time|\n|---|---:|---:|---:|---:|---:|\n';
+          for (const suite of data?.testResults ?? []) {
+            const name = escape(require('node:path').relative(process.cwd(), suite.name));
+            const tests = suite.assertionResults;
+            const count = (...states) => tests.filter(t => states.includes(t.status)).length;
+            const stats = [count('passed'), count('failed'), count('pending','disabled','skipped'), count('todo'), (suite.endTime-suite.startTime)+' ms'];
+            const bad = suite.status === 'failed';
+            const label = (bad ? '❌ ' : suite.status === 'passed' ? '✅ ' : '⏭ ') + name;
+            summary += '|' + label.replaceAll('|','&#124;').replaceAll('\n',' ') + '|' + stats.join('|') + '|\n';
+            html += '<details'+(bad?' open':'')+'><summary><strong>'+label+'</strong> · '+stats[0]+' passed · '+stats[1]+' failed · '+stats[2]+' skipped · '+stats[3]+' todo · '+stats[4]+'</summary>';
+            for (const t of tests) {
+              html += '<div><b class="'+escape(t.status)+'">'+escape(t.status)+'</b> '+escape(t.fullName)+(t.duration == null?'':' · '+t.duration+' ms')+'</div>';
             }
+            if (suite.message) html += '<pre>'+escape(suite.message)+'</pre>';
+            html += '</details>';
+          }
+          fs.writeFileSync(dir+'/index.html', html);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          if (!data?.success) process.exitCode = 1;
+          JS
 
-    # ==========================================
-  # PUBLISH CODE COVERAGE
-  # ==========================================
-  publish-coverage:
-    name: Publish Code Coverage
-    needs: unit-tests
-
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Deploy coverage report
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Upload HTML report
+        if: always() && !cancelled() && steps.tests.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: ${{ runner.temp }}/index.html
+          if-no-files-found: error
+          retention-days: 14
