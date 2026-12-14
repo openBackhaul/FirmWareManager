@@ -14,13 +14,11 @@ const {
 } = require('@openbackhaul/datastore-connector');
 const { run: p1LoadParameters } = require('mw-sdn-p1-load-parameters');
 const logger = require('@openbackhaul/logging-service').getLogger();
-const { ERRORS } = require('./ErrorsEnum');
+const ERRORS = require('./ErrorsEnum');
 
 const FUNCTION_NAME = 'p1CreateDcFromStartupDS';
 const LOAD_PARAMETERS_NAME = 'p1LoadParameters';
 const ES_NAME_PARAMETER = 'esName';
-const CONTROL_CONSTRUCT = 'core-model-1-4:control-construct';
-const STRING_PROFILE_PAC = 'string-profile-1-0:string-profile-pac';
 const DOMAIN_CONTROLLER_DOCUMENT_ID = 'domain-controller';
 const STARTUP_STORAGE = 'startup';
 
@@ -92,8 +90,7 @@ async function loadEsName() {
   if (typeof result === 'string') {
     throw new FunctionError(result, { erroredFunction: LOAD_PARAMETERS_NAME });
   }
-  // TODO: parameter-list holds string profile uuids instead of name/value pairs as in the spec (see issue 48)
-  const esName = findParameterValue(result?.parameters, result?.['config-file'], ES_NAME_PARAMETER);
+  const esName = findParameterValue(result?.parameters, ES_NAME_PARAMETER);
   if (esName === undefined) {
     throw new FunctionError(ERRORS.GENERAL_PROCESSING_ERROR, {
       cause: new Error(`parameter ${ES_NAME_PARAMETER} not found in the function profile of ${FUNCTION_NAME}`),
@@ -102,22 +99,9 @@ async function loadEsName() {
   return esName;
 }
 
-function findParameterValue(functionProfile, configFile, parameterName) {
-  const resolvedParameters = Array.isArray(functionProfile?.parameter) ? functionProfile.parameter : [];
-  const resolvedParameter = resolvedParameters.find(parameter => parameter?.['parameter-name'] === parameterName);
-  if (typeof resolvedParameter?.value === 'string' && resolvedParameter.value !== '') {
-    return resolvedParameter.value;
-  }
-
-  const parameterList = functionProfile?.['parameter-list'];
-  const uuids = new Set(Array.isArray(parameterList) ? parameterList.map(entry => entry?.parameter) : []);
-  const profiles = (configFile?.[CONTROL_CONSTRUCT] ?? configFile)?.['profile-collection']?.profile;
-  if (!Array.isArray(profiles)) {
-    return undefined;
-  }
-  const stringProfile = profiles.find(profile => uuids.has(profile?.uuid)
-    && profile?.[STRING_PROFILE_PAC]?.['string-profile-capability']?.['string-name'] === parameterName);
-  const value = stringProfile?.[STRING_PROFILE_PAC]['string-profile-configuration']?.['string-value'];
+function findParameterValue(parameters, parameterName) {
+  const list = Array.isArray(parameters?.parameter) ? parameters.parameter : [];
+  const value = list.find(parameter => parameter?.['parameter-name'] === parameterName)?.value;
   return typeof value === 'string' && value !== '' ? value : undefined;
 }
 
