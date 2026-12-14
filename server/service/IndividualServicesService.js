@@ -401,17 +401,7 @@ exports.listExistingServers = require('./individualServices/listExistingServers/
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listFirmwareExtractionFunctions = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    var examples = {};
-    examples['application/json'] = ["", ""];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
-}
+exports.listFirmwareExtractionFunctions = require('./individualServices/listFirmwareExtractionFunctions/listFirmwareExtractionFunctions').listFirmwareExtractionFunctions;
 
 
 /**
@@ -424,17 +414,7 @@ exports.listFirmwareExtractionFunctions = function (user, originator, xCorrelato
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listHardwareExtractionFunctions = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    var examples = {};
-    examples['application/json'] = ["", ""];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
-}
+exports.listHardwareExtractionFunctions = require('./individualServices/listHardwareExtractionFunctions/listHardwareExtractionFunctions').listHardwareExtractionFunctions;
 
 
 /**
