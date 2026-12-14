@@ -13,13 +13,16 @@ on:
       - main
       - techm/v1.0.0_impl
 
-  workflow_dispatch:
-
 permissions:
   contents: read
+  checks: write
+  issues: write
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-
   lint:
     name: Lint Code
     runs-on: ubuntu-latest
@@ -72,23 +75,66 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Execute unit tests
-        run: npm test -- --coverage --ci
+      - name: Run unit tests with coverage
+        run: npx jest --coverage --reporters=default --reporters=jest-junit
+        env:
+          CI: "true"
+          JEST_JUNIT_OUTPUT_DIR: "./"
+          JEST_JUNIT_OUTPUT_NAME: "junit.xml"
 
-      - name: Verify coverage generation
-        working-directory: ./server
-        run: |
-          echo "Generated coverage files:"
-          ls -la coverage/
-          test -f coverage/index.html
-
-      - name: Upload coverage to GitHub Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-        uses: actions/upload-pages-artifact@v4
+      - name: Publish Jest test report
+        if: always()
+        uses: dorny/test-reporter@v1
         with:
-          path: ./server/coverage
+          name: Jest Tests
+          path: server/junit.xml
+          reporter: jest-junit
+          fail-on-error: "true"
 
-  # ==========================================
+      - name: Upload coverage artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: server/coverage
+          if-no-files-found: ignore
+
+      - name: Upload JUnit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit
+          path: server/junit.xml
+          if-no-files-found: ignore
+
+      - name: Comment coverage on PR
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const coverageFile = 'server/coverage/coverage-summary.json';
+            if (fs.existsSync(coverageFile)) {
+              const coverage = JSON.parse(fs.readFileSync(coverageFile, 'utf8'));
+              const total = coverage.total;
+              const comment = `## Code Coverage
+
+            | Metric | Coverage |
+            |--------|----------|
+            | Lines | ${total.lines.pct}% |
+            | Statements | ${total.statements.pct}% |
+            | Functions | ${total.functions.pct}% |
+            | Branches | ${total.branches.pct}% |`;
+
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+            }
+
+    # ==========================================
   # PUBLISH CODE COVERAGE
   # ==========================================
   publish-coverage:
