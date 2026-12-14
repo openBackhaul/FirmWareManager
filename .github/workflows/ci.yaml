@@ -75,8 +75,12 @@ jobs:
       - name: Execute unit tests
         run: npm test -- --coverage --ci
 
-      - name: Verify coverage report
-        run: test -f coverage/index.html
+      - name: Verify coverage generation
+        working-directory: ./server
+        run: |
+          echo "Generated coverage files:"
+          ls -la coverage/
+          test -f coverage/index.html
 
       - name: Upload coverage to GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'

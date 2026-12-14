@@ -1,7 +1,7 @@
 module.exports = {
   testEnvironment: "node",
 
-  coverageDirectory: "coverage",
+  coverageDirectory: "<rootDir>/coverage",
 
   coverageReporters: [
     "text",
@@ -9,15 +9,5 @@ module.exports = {
     "html",
     "lcov",
     "json-summary"
-  ],
-
-  collectCoverageFrom: [
-    "**/*.js",
-    "!**/node_modules/**",
-    "!**/coverage/**",
-    "!**/__tests__/**",
-    "!**/*.test.js",
-    "!**/*.spec.js",
-    "!jest.config.js"
   ]
 };
