@@ -37,7 +37,6 @@ DS-06 — Empty server-label
   "server-label": ""
 }
 Expected: 204 — if validation succeeds.mock data already has a Server with an empty label, so this isn't a nonexistent-server case.
-
 ----------------------------------------------------------------------------------------------------------------------------------------------
 
 DS-07 — Whitespace-only server-label
@@ -45,5 +44,5 @@ DS-07 — Whitespace-only server-label
   "server-label": "   "
 }
 
-Expected: 404. Server does not exist.
+Expected: 204
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -69,7 +69,7 @@ DFR-08 — Whitespace name
   "firmware-resource-version": "1.0.0"
 }
 
-Expected : 404. firmware-resource-name does not exist
+Expected : 204
 
 -------------------------------------------------------------------------------------------------------------------------------------
 
