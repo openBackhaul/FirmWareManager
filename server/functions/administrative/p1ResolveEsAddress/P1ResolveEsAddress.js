@@ -67,33 +67,44 @@ function readEsAddress(configFile, esClientUuid) {
     throw new Error(ERRORS.API_KEY_COULD_NOT_BE_RESOLVED);
   }
 
-  return {
-    uuid: esClientUuid,
+  const esAddress = {
     url: `${protocol}://${host}:${port}`,
-    'index-alias': required(esConfig['index-alias'], ERRORS.INDEX_ALIAS_COULD_NOT_BE_RESOLVED),
     'api-key': apiKey,
-    'operational-state': required(esStatus['operational-state'], ERRORS.OPERATIONAL_STATE_COULD_NOT_BE_RESOLVED),
-    'life-cycle-state': required(esStatus['life-cycle-state'], ERRORS.LIFE_CYCLE_STATE_COULD_NOT_BE_RESOLVED),
+    'index-alias': required(esConfig['index-alias'], ERRORS.INDEX_ALIAS_COULD_NOT_BE_RESOLVED),
   };
+
+  // service-records-policy is required by the interface, but the es-client LTPs of the
+  // configFile do not hold it yet. It is returned when it is configured, and it is left out
+  // when the attribute is missing; a value that is present but empty is an error.
+  const serviceRecordsPolicy = esConfig['service-records-policy'];
+  if (serviceRecordsPolicy !== undefined) {
+    esAddress['service-records-policy'] = required(serviceRecordsPolicy, ERRORS.SERVICE_RECORDS_POLICY_COULD_NOT_BE_RESOLVED);
+  }
+
+  esAddress['operational-state'] = required(esStatus['operational-state'], ERRORS.OPERATIONAL_STATE_COULD_NOT_BE_RESOLVED);
+  esAddress['life-cycle-state'] = required(esStatus['life-cycle-state'], ERRORS.LIFE_CYCLE_STATE_COULD_NOT_BE_RESOLVED);
+  return esAddress;
 }
 
 /**
+ * Interface as in spec/Functions/p2StreamPmData/p1ResolveEsAddress/1.0.0/interface.yaml (DPMDP).
+ *
  * Request:
  * {
  *   parameters: <function-tree>,
- *   configFile: <control-construct>,
- *   esName: "mwdiEsClient"
+ *   'config-file': <control-construct>,
+ *   'es-name': "mwdiEsClient"
  * }
  *
  * Response:
  * {
- *   esAddress: {
- *     uuid,
+ *   'es-address': {
  *     url,
- *     "index-alias",
- *     "api-key",
- *     "operational-state",
- *     "life-cycle-state"
+ *     'api-key',
+ *     'index-alias',
+ *     'service-records-policy',   // only if configured, see readEsAddress
+ *     'operational-state',
+ *     'life-cycle-state'
  *   }
  * }
  */
@@ -102,7 +113,11 @@ async function run(request) {
     throw new Error(ERRORS.UNKNOWN_ERROR_OCCURRED);
   }
 
-  const { parameters, configFile, esName } = request;
+  const {
+    parameters,
+    'config-file': configFile,
+    'es-name': esName,
+  } = request;
 
   if (
     parameters === undefined || parameters === null ||
@@ -122,8 +137,7 @@ async function run(request) {
   }
 
   try {
-    const esAddress = readEsAddress(configFile, parameterEntry.value);
-    return { esAddress };
+    return { 'es-address': readEsAddress(configFile, parameterEntry.value) };
   } catch (error) {
     if (Object.values(ERRORS).includes(error?.message)) {
       throw error;

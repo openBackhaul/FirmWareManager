@@ -49,7 +49,6 @@ const configFile = { 'core-model-1-4:control-construct': { 'logical-termination-
 
 function esAddressOf(esName) {
   return {
-    uuid: `uuid-${esName}`,
     url: 'http://127.0.0.1:9200',
     'api-key': 'secret',
     'index-alias': esName,
@@ -67,7 +66,7 @@ describe('P1LoadEsAddresses', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     p1LoadParameters.run.mockResolvedValue({ parameters: buildParameters(), 'config-file': configFile });
-    resolve.mockImplementation(async ({ esName }) => ({ esAddress: esAddressOf(esName) }));
+    resolve.mockImplementation(async ({ 'es-name': esName }) => ({ 'es-address': esAddressOf(esName) }));
     connector.update.mockResolvedValue(false);
     connector.insert.mockResolvedValue(true);
   });
@@ -95,13 +94,13 @@ describe('P1LoadEsAddresses', () => {
     test('should call the resolve function once per esName with sub-function parameters and configFile', async () => {
       await moduleUnderTest.run();
       expect(resolve).toHaveBeenCalledTimes(2);
-      expect(resolve).toHaveBeenNthCalledWith(1, { parameters: resolveSubFunction, configFile, esName: 'domainControllerEsClient' });
-      expect(resolve).toHaveBeenNthCalledWith(2, { parameters: resolveSubFunction, configFile, esName: 'mwdiEsClient' });
+      expect(resolve).toHaveBeenNthCalledWith(1, { parameters: resolveSubFunction, 'config-file': configFile, 'es-name': 'domainControllerEsClient' });
+      expect(resolve).toHaveBeenNthCalledWith(2, { parameters: resolveSubFunction, 'config-file': configFile, 'es-name': 'mwdiEsClient' });
     });
 
     test('should ignore parameters whose purpose is not esName', async () => {
       await moduleUnderTest.run();
-      const esNames = resolve.mock.calls.map((call) => call[0].esName);
+      const esNames = resolve.mock.calls.map((call) => call[0]['es-name']);
       expect(esNames).not.toContain('p1ResolveEsAddress');
     });
 
@@ -132,8 +131,8 @@ describe('P1LoadEsAddresses', () => {
     });
 
     test('should take service-records-policy if it exists', async () => {
-      resolve.mockImplementation(async ({ esName }) => ({
-        esAddress: { ...esAddressOf(esName), 'service-records-policy': 'policy-1' },
+      resolve.mockImplementation(async ({ 'es-name': esName }) => ({
+        'es-address': { ...esAddressOf(esName), 'service-records-policy': 'policy-1' },
       }));
       await moduleUnderTest.run();
       expect(esAddressWrites('insert')[0][3]['service-records-policy']).toBe('policy-1');
@@ -202,7 +201,7 @@ describe('P1LoadEsAddresses', () => {
 
     test('should stop at the first failing esName', async () => {
       resolve
-        .mockResolvedValueOnce({ esAddress: esAddressOf('domainControllerEsClient') })
+        .mockResolvedValueOnce({ 'es-address': esAddressOf('domainControllerEsClient') })
         .mockRejectedValueOnce(new Error(ERRORS.URL_COULD_NOT_BE_RESOLVED));
       await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.URL_COULD_NOT_BE_RESOLVED);
       expect(esAddressWrites('insert')).toHaveLength(1);

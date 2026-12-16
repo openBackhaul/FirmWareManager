@@ -126,8 +126,12 @@ async function loadParameters() {
 
 async function resolveEsAddress(subFunctionParameters, configFile, esName) {
   try {
-    const result = await p1ResolveEsAddress.run({ parameters: subFunctionParameters, configFile, esName });
-    const esAddress = result?.esAddress ?? result?.['es-address'];
+    const result = await p1ResolveEsAddress.run({
+      parameters: subFunctionParameters,
+      'config-file': configFile,
+      'es-name': esName,
+    });
+    const esAddress = result?.['es-address'];
     if (!esAddress || typeof esAddress !== 'object') {
       throw new Error(ERRORS.UNKNOWN_ERROR_OCCURRED);
     }
