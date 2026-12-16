@@ -87,8 +87,6 @@ function readEsAddress(configFile, esClientUuid) {
 }
 
 /**
- * Interface as in spec/Functions/p2StreamPmData/p1ResolveEsAddress/1.0.0/interface.yaml (DPMDP).
- *
  * Request:
  * {
  *   parameters: <function-tree>,

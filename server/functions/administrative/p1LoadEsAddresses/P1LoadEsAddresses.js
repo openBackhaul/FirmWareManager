@@ -4,8 +4,6 @@
  * p1LoadEsAddresses 1.0.0
  * Loads ElasticSearch addresses from the configFile and makes them available at the DomainController.
  *
- * Spec: spec/Functions/Administrative/p1LoadEsAddresses/1.0.0
- *
  * Input: none. The configFile is the one returned by p1LoadParameters.
  * Output: 'ok'
  * Error: rejects with an Error whose message is one of ERRORS (ErrorsEnum.js);
@@ -54,7 +52,6 @@ function parameterList(parameters) {
 }
 
 /**
- * [resolveEsAddressFunctionName] from [/parameters/parameter=resolveEsAddressFunctionName/value]
  * Only p1ResolveEsAddress is supported: any other value is a configuration error.
  */
 function readResolveEsAddressFunctionName(parameters) {
@@ -66,18 +63,13 @@ function readResolveEsAddressFunctionName(parameters) {
   return entry.value;
 }
 
-/**
- * [esName] from [/parameters/parameter=*\/value] IF [/parameters/parameter=*\/purpose]==esName
- */
+
 function readEsNames(parameters) {
   return parameterList(parameters)
     .filter((item) => item?.purpose === 'esName' && typeof item.value === 'string' && item.value !== '')
     .map((item) => item.value);
 }
 
-/**
- * [/parameters/sub-function={resolveEsAddressFunctionName}]
- */
 function readSubFunctionParameters(parameters, functionName) {
   const subFunctionList = Array.isArray(parameters?.['sub-function']) ? parameters['sub-function'] : [];
   const subFunction = subFunctionList.find((item) => item?.['function-name'] === functionName);
