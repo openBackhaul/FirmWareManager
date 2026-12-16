@@ -1,6 +1,6 @@
 'use strict';
 
-const { DatastoreName } = require('../constants.js');
+const { DatastoreName, DomainControllerObjectType } = require('../constants.js');
 const {
   DatastoreValidationError,
   InvalidObjectError,
@@ -8,7 +8,7 @@ const {
   PersistenceError,
   UnsupportedCopyError
 } = require('../errors.js');
-const { validateDatastore, getObjectTypes, getObjectModel, deriveObjectId, isCopySupported } = require('./dataModel.js');
+const { validateDatastore, getObjectTypes, getObjectModel, deriveObjectId, getObjectId, isCopySupported } = require('./dataModel.js');
 const { IndexedCollection } = require('./indexManager.js');
 const { cloneJson, isPlainObject } = require('./json.js');
 const { LockManager } = require('./lockManager.js');
@@ -146,6 +146,18 @@ class DatastoreManager {
       collection.delete(objectId);
       return true;
     });
+  }
+
+  async pushErrorLog(erroredFunction, errorMessage, lockId) {
+    for (const [field, value] of [['errored-function', erroredFunction], ['error-message', errorMessage]]) {
+      if (typeof value !== 'string' || value === '') {
+        throw new InvalidObjectError(`The ${field} of a historical error must be a non-empty string`);
+      }
+    }
+    const { DomainController } = DatastoreName;
+    const { HistoricalError } = DomainControllerObjectType;
+    const entry = { 'errored-function': erroredFunction, 'error-message': errorMessage, timestamp: new Date().toISOString() };
+    return this.insert(DomainController, HistoricalError, getObjectId(DomainController, HistoricalError, entry), entry, lockId);
   }
 
   async copyDatastore(sourceDatastore, targetDatastore, sourceLockId, targetLockId) {

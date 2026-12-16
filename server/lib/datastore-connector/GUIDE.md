@@ -844,17 +844,13 @@ A lock is not a transaction, and writes are not rolled back.
 ## 6. Writing the DomainController and the OperationalDS
 
 No spec diagram locks these datastores. Write to them directly, without a lock ID.
-For example, recording an error in the historical error list:
+For example, recording an error in the historical error list. `pushErrorLog` appends the entry with the current time as `timestamp`:
 
 ```javascript
-const error = {
-  'errored-function': 'p1MeasureDomain',
-  'error-message': 'general processing error',
-  timestamp: new Date().toISOString()
-};
-await connector.insert(DatastoreName.DomainController, DomainControllerObjectType.HistoricalError,
-  getObjectId(DatastoreName.DomainController, DomainControllerObjectType.HistoricalError, error), error);
+await connector.pushErrorLog('p1MeasureDomain', 'general processing error');
 ```
+
+It does not shorten the list; that is the job of p1TrimHistoricalErrorList.
 
 **Do not lock them unless the team agrees to.** A lock does not make the other writers wait.
 Instead, every write without the lock ID fails at once with `DatastoreLockedError`: error records, pulser updates, measurement results.
@@ -958,6 +954,7 @@ The loader in [section 2](#in-the-bootstrap) shows how to turn it into the four 
 - Leave a condition out when its value is `undefined`; an `undefined` operand is rejected.
 - `update` gets the complete object.
 - Get object IDs from `getObjectId` instead of joining key fields by hand.
+- Record errors with `pushErrorLog`.
 - Objects contain plain JSON: no `undefined`, no `Date`.
 - Changes of the `RunningDS` go through the `CandidateDS`: lock RunningDS, then CandidateDS, and release each lock in a `finally`.
 - Pass each lock ID to the writes on its datastore. `copyDatastore` takes the source's lock ID first.
