@@ -9,6 +9,10 @@
             "type": "node",
             "request": "launch",
             "name": "Launch Program",
+            "outputCapture": "std",
+            "runtimeArgs": [
+                "--trace-warnings"
+            ],
             "skipFiles": [
                 "<node_internals>/**"
             ],
