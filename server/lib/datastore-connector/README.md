@@ -79,6 +79,10 @@ IDs are unique per datastore and object type.
 The data model defines no key for historical errors, so the complete entry is its ID.
 Two identical entries are therefore the same object, and the second `insert` returns `false`.
 
+`getObjectId(datastore, objectType, object)` returns the ID the connector gives an object, or `undefined` if the object is not a JSON object or a key field is missing or invalid.
+It is synchronous, needs no connector instance, and throws `InvalidDatastoreError` or `InvalidObjectTypeError` like the methods.
+Use it instead of joining the key fields yourself, so that callers follow when the key fields change.
+
 Nested lists such as the parameters of a function are part of their object and are changed by updating it.
 
 ## Methods

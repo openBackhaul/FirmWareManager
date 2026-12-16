@@ -39,7 +39,8 @@ const {
   DatastoreConnector,
   DatastoreName,              // .DomainController .Running .Candidate .Operational
   DomainControllerObjectType, // .EsAddress .HistoricalError .Function .ValidationSequence .Pulser .ToDoCode .ToDo
-  StorageObjectType           // .Server .FirmwareResource .DeviceGroup .Device .DeviceModel
+  StorageObjectType,          // .Server .FirmwareResource .DeviceGroup .Device .DeviceModel
+  getObjectId                 // (datastore, objectType, object) → object ID, see section 4
 } = require('@openbackhaul/datastore-connector');
 ```
 
@@ -713,6 +714,12 @@ The object ID is the value of the key field, as a string. With several key field
 | `historical-error-list` | `` `${error['errored-function']},${error['error-message']},${error.timestamp}` `` |
 
 The README lists the [key fields of every object type](README.md#object-types-and-ids).
+Don't build the ID by hand: `getObjectId` derives it the same way the connector does, and gives `undefined` if a key field is missing.
+
+```javascript
+const objectId = getObjectId(DatastoreName.Candidate, StorageObjectType.FirmwareResource, firmwareResource); // 'HuaweiFirmware,1.2.3'
+```
+
 The key fields inside the object must match the ID. As a result, an object cannot be renamed by `update`: delete it and insert it with the new name.
 
 ### Results
@@ -846,7 +853,7 @@ const error = {
   timestamp: new Date().toISOString()
 };
 await connector.insert(DatastoreName.DomainController, DomainControllerObjectType.HistoricalError,
-  `${error['errored-function']},${error['error-message']},${error.timestamp}`, error);
+  getObjectId(DatastoreName.DomainController, DomainControllerObjectType.HistoricalError, error), error);
 ```
 
 **Do not lock them unless the team agrees to.** A lock does not make the other writers wait.
@@ -950,6 +957,7 @@ The loader in [section 2](#in-the-bootstrap) shows how to turn it into the four 
 - Prefer `in` to an `or` of `eq` conditions, and one `select` with `in` to one `select` per object.
 - Leave a condition out when its value is `undefined`; an `undefined` operand is rejected.
 - `update` gets the complete object.
+- Get object IDs from `getObjectId` instead of joining key fields by hand.
 - Objects contain plain JSON: no `undefined`, no `Date`.
 - Changes of the `RunningDS` go through the `CandidateDS`: lock RunningDS, then CandidateDS, and release each lock in a `finally`.
 - Pass each lock ID to the writes on its datastore. `copyDatastore` takes the source's lock ID first.
