@@ -7,7 +7,7 @@
  * Input: none. The configFile is the one returned by p1LoadParameters.
  * Output: 'ok'
  * Error: rejects with an Error whose message is one of ERRORS (ErrorsEnum.js);
- *   the error is also written to the historical error list of the DomainController TODO.
+ *   the error is also written to the historical error list of the DomainController.
  * Processing: p1LoadParameters, {resolveEsAddressFunctionName} for every esName
  */
 
@@ -38,7 +38,7 @@ const ES_ADDRESS_FIELDS = [
 
 /**
  * Error carrying the name of the Function it comes from,
- * to be written as errored-function to the historical error list TODO.
+ * to be written as errored-function to the historical error list.
  */
 class FunctionError extends Error {
   constructor(erroredFunction, message) {
@@ -170,8 +170,9 @@ async function writeEsAddress(connector, entry) {
  * @throws {Error} with one of the messages in ErrorsEnum.js
  */
 async function run() {
+  let connector;
   try {
-    const connector = await getConnector();
+    connector = await getConnector();
     const { parameters, configFile } = await loadParameters();
 
     const resolveFunctionName = readResolveEsAddressFunctionName(parameters);
@@ -186,7 +187,8 @@ async function run() {
     const erroredFunction = error instanceof FunctionError ? error.erroredFunction : P1_LOAD_ES_ADDRESSES;
     const errorMessage = error instanceof FunctionError ? error.message : ERRORS.GENERAL_PROCESSING_ERROR;
     logger.error(`${P1_LOAD_ES_ADDRESSES}: ${erroredFunction} failed: ${errorMessage}`);
-    // TODO: writeHistoricalError
+    // Without connector (DomainController not available) nothing can be written
+    await connector?.pushErrorLog(erroredFunction, errorMessage);
     throw new Error(errorMessage);
   }
 }

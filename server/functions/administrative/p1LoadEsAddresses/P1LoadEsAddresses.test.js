@@ -7,7 +7,7 @@ jest.mock('@openbackhaul/logging-service', () => {
 });
 
 jest.mock('@openbackhaul/datastore-connector', () => {
-  const connector = { insert: jest.fn(), update: jest.fn() };
+  const connector = { insert: jest.fn(), update: jest.fn(), pushErrorLog: jest.fn() };
   return {
     DatastoreConnector: { getInstance: jest.fn(async () => connector) },
     DatastoreName: { DomainController: 'DomainController' },
@@ -69,6 +69,7 @@ describe('P1LoadEsAddresses', () => {
     resolve.mockImplementation(async ({ 'es-name': esName }) => ({ 'es-address': esAddressOf(esName) }));
     connector.update.mockResolvedValue(false);
     connector.insert.mockResolvedValue(true);
+    connector.pushErrorLog.mockResolvedValue(true);
   });
 
   describe('Module Structure', () => {
@@ -250,6 +251,46 @@ describe('P1LoadEsAddresses', () => {
     test('should fail when an es-address cannot be written', async () => {
       connector.update.mockRejectedValue(new Error('InvalidObjectError'));
       await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
+    });
+  });
+
+  describe('Historical error list', () => {
+    test('should not write to the historical error list on success', async () => {
+      await moduleUnderTest.run();
+      expect(connector.pushErrorLog).not.toHaveBeenCalled();
+    });
+
+    test('should write erroredFunction p1LoadParameters and its errorMessage', async () => {
+      p1LoadParameters.run.mockResolvedValue(ERRORS.CONFIG_FILE_NOT_FOUND);
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.CONFIG_FILE_NOT_FOUND);
+      expect(connector.pushErrorLog).toHaveBeenCalledTimes(1);
+      expect(connector.pushErrorLog).toHaveBeenCalledWith('p1LoadParameters', ERRORS.CONFIG_FILE_NOT_FOUND);
+    });
+
+    test('should write erroredFunction p1ResolveEsAddress and its errorMessage', async () => {
+      resolve.mockRejectedValue(new Error(ERRORS.URL_COULD_NOT_BE_RESOLVED));
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.URL_COULD_NOT_BE_RESOLVED);
+      expect(connector.pushErrorLog).toHaveBeenCalledTimes(1);
+      expect(connector.pushErrorLog).toHaveBeenCalledWith('p1ResolveEsAddress', ERRORS.URL_COULD_NOT_BE_RESOLVED);
+    });
+
+    test('should write erroredFunction p1LoadEsAddresses for a general processing error', async () => {
+      connector.update.mockRejectedValue(new Error('InvalidObjectError'));
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
+      expect(connector.pushErrorLog).toHaveBeenCalledWith('p1LoadEsAddresses', ERRORS.GENERAL_PROCESSING_ERROR);
+    });
+
+    test('should propagate the error of pushErrorLog unchanged', async () => {
+      const pushError = new Error('DatastoreLockedError');
+      connector.pushErrorLog.mockRejectedValue(pushError);
+      p1LoadParameters.run.mockResolvedValue(ERRORS.FUNCTION_NAME_NOT_FOUND);
+      await expect(moduleUnderTest.run()).rejects.toBe(pushError);
+    });
+
+    test('should not write when the DomainController is not available', async () => {
+      datastore.DatastoreConnector.getInstance.mockRejectedValueOnce(new Error('not initialized'));
+      await expect(moduleUnderTest.run()).rejects.toThrow(ERRORS.GENERAL_PROCESSING_ERROR);
+      expect(connector.pushErrorLog).not.toHaveBeenCalled();
     });
   });
 });
