@@ -71,7 +71,7 @@ async function updateDeviceModel(body, user, originator, xCorrelator, traceIndic
                                                                         hardwareExtractionFunction);
                 if (result) {
                     logger.info(
-                        `hardwareExtractionFunction update successful with deviceModelName: ${deviceModelName}`);
+                        `hardwareExtractionFunction updated successfully with deviceModelName: ${deviceModelName}`);
                 }
             }
 
@@ -81,7 +81,7 @@ async function updateDeviceModel(body, user, originator, xCorrelator, traceIndic
                                                                         firmwareExtractionFunction);
                 if (result) {
                     logger.info(
-                        `firmwareExtractionFunction update successful with deviceModelName: ${deviceModelName}`);
+                        `firmwareExtractionFunction updated successfully with deviceModelName: ${deviceModelName}`);
                 }
             }
             resolve();

@@ -39,7 +39,6 @@ async function deleteDeviceModel(body, user, originator, xCorrelator, traceIndic
             }
             const connector = await DatastoreConnector.getInstance();
             const runningDS = DatastoreName.Running;
-            const candidateDS = DatastoreName.Candidate;
             const dmObjType = StorageObjectType.DeviceModel;
 
             // Check DeviceModel exist
@@ -57,76 +56,28 @@ async function deleteDeviceModel(body, user, originator, xCorrelator, traceIndic
                                             {"device-model": {eq: deviceModelName}}
             );
             if (deviceDmList.length > 0) {
+                const deviceName = deviceDmList[0]["mount-name"];
                 logger.error(
-                    `Device: ${deviceDmList[0]["mount-name"]} exist with DeviceModelName: ${deviceModelName}`);
+                    `Device: ${deviceName} exist with DeviceModelName: ${deviceModelName}`);
                 throw createHttpError(463, 
-                    `Device: ${deviceDmList[0]["mount-name"]} exist with given DeviceModelName`);
+                    `Device: ${deviceName} exists with given DeviceModel Name`);
             }
 
-            // -----Start processing delete DeviceModel-----
-            let rLock;
-            let cLock;
-
-            try {
-                rLock = await connector.acquireLock(runningDS);
-                cLock = await connector.acquireLock(candidateDS);
-                await connector.copyDatastore(runningDS, candidateDS, rLock, cLock);
-
-                // Fetch DeviceGroups if DeviceGroup["device-model"] === deviceModelName
-                const dgObjType = StorageObjectType.DeviceGroup;
-                const deviceGroupDmList = await connector.select(candidateDS, dgObjType,
-                                                {"device-model": {eq: deviceModelName}}
-                );
-  
-                for (let i = 0; i < deviceGroupDmList.length; i++) {
-                    // Delete DeviceGroup one after another                 
-                    const dgDeleteResult = await connector.delete(candidateDS, dgObjType,
-                                                            deviceGroupDmList[i].label, cLock
-                    );
-                    if (!dgDeleteResult) {
-                        logger.error(`DefaultDeviceGroup delete failed with label: ${deviceGroupDmList[i].label}`);
-                        throw createHttpError(500, 'DefaultDeviceGroup delete failed');
-                    }
-                }
-
-                // at the end delete DeviceModel with given deviceModelName
-                const dmDeleteResult = await connector.delete(candidateDS, dmObjType,
-                                                                deviceModelName, cLock
-                );
-                if (!dmDeleteResult) {
-                    logger.error(`DeviceModel delete failed with name: ${deviceModelName}`);
-                    throw createHttpError(500, 'DeviceModel delete failed');
-                }
-
-                // TODO: Trigger validation here in next release
-
-                await connector.copyDatastore(candidateDS, runningDS, cLock, rLock);
-                logger.info(`DeviceModel delete successful with name: ${deviceModelName}`);
-            } catch (error) {
-                logger.error(`Error while deleting DeviceModel with name: ${deviceModelName}`, error);
-                throw error;
-            }
-            finally {
-                if (cLock) {
-                    await connector.releaseLock(cLock);
-                }
-                if (rLock) {
-                    await connector.releaseLock(rLock);
-                }
-            }
+            // ----- Start deleting DeviceModel and referencing DeviceGroups-----
+            await deleteDeviceModelAndAssociatedDeviceGroups(connector, runningDS, deviceModelName);
 
             // Delete hardwareExtractionFunction if deviceModelName found
             const hwResult = await deleteHardwareExtractionFunction(connector, deviceModelName);
             if (hwResult) {
                 logger.info(
-                    `hardwareExtractionFunction instance delete successful with name: ${deviceModelName}`);
+                    `hardwareExtractionFunction instance deleted successfully with deviceModelName: ${deviceModelName}`);
             }
  
             // Delete firmwareExtractionFunction if deviceModelName found
             const fwResult = await deleteFirmwareExtractionFunction(connector, deviceModelName);
             if (fwResult) {
                 logger.info(
-                    `firmwareExtractionFunction instance delete successful with name: ${deviceModelName}`);
+                    `firmwareExtractionFunction instance deleted successfully with deviceModelName: ${deviceModelName}`);
             }
 
             resolve();
@@ -134,6 +85,107 @@ async function deleteDeviceModel(body, user, originator, xCorrelator, traceIndic
             reject(error);
         }
     })
+}
+
+async function deleteDeviceModelAndAssociatedDeviceGroups(connector, runningDS, deviceModelName) {
+
+    let rLock;
+    let cLock;
+
+    try {
+        const candidateDS = DatastoreName.Candidate;
+        const dmObjType = StorageObjectType.DeviceModel;
+        const dgObjType = StorageObjectType.DeviceGroup;
+
+        // Acquire RunningDS lock
+        rLock = await connector.acquireLock(runningDS);
+
+        // Acquire CandidateDS lock
+        cLock = await connector.acquireLock(candidateDS);
+
+        // Copy RunningDS to CandidateDS
+        const copyToCandidateResult = await connector.copyDatastore(
+            runningDS, candidateDS, rLock, cLock
+        );
+        if (copyToCandidateResult === false) {
+            throw createHttpError(500, 'Failed to copy RunningDS to CandidateDS');
+        }
+
+        // Fetch DeviceGroups referencing the given DeviceModel
+        const deviceGroupDmList = await connector.select(
+            candidateDS, dgObjType, {"device-model": {eq: deviceModelName} }
+        );
+
+        // Delete associated DeviceGroups one after another
+        for (let i = 0; i < deviceGroupDmList.length; i++) {
+
+            const deviceGroupLabel = deviceGroupDmList[i].label;
+
+            const dgDeleteResult = await connector.delete(
+                candidateDS, dgObjType, deviceGroupLabel, cLock
+            );
+            if (!dgDeleteResult) {
+                logger.error(
+                    `DeviceGroup delete failed with label: ${deviceGroupLabel}`
+                );
+                throw createHttpError(500, 'DeviceGroup delete failed');
+            }
+        }
+
+        // Delete DeviceModel
+        const dmDeleteResult = await connector.delete(
+            candidateDS, dmObjType, deviceModelName, cLock
+        );
+        if (!dmDeleteResult) {
+            logger.error(
+                `DeviceModel delete failed with name: ${deviceModelName}`
+            );
+            throw createHttpError(500, 'DeviceModel delete failed');
+        }
+
+        // TODO: Trigger validation here in next release
+
+        // Copy CandidateDS to RunningDS
+        const copyToRunningResult = await connector.copyDatastore(
+            candidateDS, runningDS, cLock, rLock
+        );
+        if (copyToRunningResult === false) {
+            throw createHttpError(
+                500,
+                'Failed to copy CandidateDS to RunningDS'
+            );
+        }
+
+        logger.info(
+            `DeviceModel deleted successfully with name: ${deviceModelName}`
+        );
+
+    } catch (error) {
+        logger.error(
+            `Error while deleting DeviceModel with name: ${deviceModelName}`, error
+        );
+
+        throw error;
+
+    } finally {
+        // Release CandidateDS lock
+        if (cLock) {
+            try {
+                await connector.releaseLock(cLock);
+            } catch (error) {
+                logger.error('Failed to release CandidateDS lock', error);
+            }
+        }
+
+        // Release RunningDS lock
+        if (rLock) {
+            try {
+                await connector.releaseLock(rLock);
+            } catch (error) {
+                logger.error('Failed to release RunningDS lock', error);
+            }
+        }
+    }
 }
 
 async function deleteHardwareExtractionFunction(connector, deviceModelName) {

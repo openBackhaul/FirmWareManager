@@ -54,7 +54,6 @@ async function createDeviceModel(body, user, originator, xCorrelator, traceIndic
 
             const connector = await DatastoreConnector.getInstance();
             const runningDS = DatastoreName.Running;
-            const candidateDS = DatastoreName.Candidate;
             const dmObjType = StorageObjectType.DeviceModel;
 
             // Check DeviceModel exist
@@ -66,78 +65,8 @@ async function createDeviceModel(body, user, originator, xCorrelator, traceIndic
                 throw createHttpError(409, 'DeviceModel already exists');
             }
 
-            // ----- Start Create DeviceModel -----
-            let rLock;
-            let cLock;
-
-            try {
-                rLock = await connector.acquireLock(runningDS);
-                cLock = await connector.acquireLock(candidateDS);
-                await connector.copyDatastore(runningDS, candidateDS, rLock, cLock);
-
-                // Check if any DeviceGroup exist with deviceModelName
-                const dgObjType = StorageObjectType.DeviceGroup;
-                const existingDeviceGroups = await connector.select(candidateDS, dgObjType,
-                    { label: { eq: deviceModelName } }
-                );
-                if (existingDeviceGroups.length > 0) {
-                    logger.error(`DeviceGroup already exists with label: ${deviceModelName}`);
-                    throw createHttpError(409, 'DefaultDeviceGroup already exists');
-                }
-
-                // Create DeviceModel 
-                const deviceModelObj = {
-                    "name": deviceModelName,
-                    "default-device-group": deviceModelName
-                };
-                const dmInsertResult = await connector.insert(candidateDS, dmObjType,
-                    deviceModelName, deviceModelObj, cLock
-                );
-                if (!dmInsertResult) {
-                    logger.error(`deviceModel insert failed with name: ${deviceModelName}`);
-                    throw createHttpError(500, 'DeviceModel Insert failed');
-                }
-
-                // Create DefaultDeviceGroup 
-                const defaultDeviceGroup = {
-                    "label": deviceModelName,
-                    "device-model": deviceModelName,
-                    "device": []
-                };
-
-                // Fetch all Devices
-                const deviceObjType = StorageObjectType.Device;
-                // Update DeviceGroup.device if device.deviceModel === deviceModel
-                const deviceDmList = await connector.select(candidateDS, deviceObjType, 
-                                        {"device-model": {eq: deviceModelName} }
-                );
-                defaultDeviceGroup.device = deviceDmList.map(device => device.name);
-                
-                // Insert DefaultDeviceGroup in Candidate datastore
-                const dgInsertResult = await connector.insert(candidateDS, dgObjType,
-                                        defaultDeviceGroup.label, defaultDeviceGroup, cLock
-                );
-                if (!dgInsertResult) {
-                    logger.error(`DefaultDeviceGroup insert failed with label: ${deviceModelName}`);
-                    throw createHttpError(500, 'DefaultDeviceGroup Insert failed');
-                }
-
-                // TODO: Add validation here in next release
-
-                await connector.copyDatastore(candidateDS, runningDS, cLock, rLock);
-                logger.info(`DeviceModel create successful with deviceModelName: ${deviceModelName}`);
-            } catch (error) {
-                logger.error(`Error while creating DeviceModel with name: ${deviceModelName}`, error);
-                throw error;
-            }
-            finally {
-                if (cLock) {
-                    await connector.releaseLock(cLock);
-                }
-                if (rLock) {
-                    await connector.releaseLock(rLock);
-                }
-            }
+            // ----- Start Creating DeviceModel and DefaultDeviceGroup -----
+            await createDeviceModelAndDefaultDeviceGroup(connector, runningDS, deviceModelName);
 
             // Update hardwareExtractionFunction 
             if (hardwareExtractionFunction !== undefined) {
@@ -145,7 +74,7 @@ async function createDeviceModel(body, user, originator, xCorrelator, traceIndic
                                                                         hardwareExtractionFunction);
                 if (result) {
                     logger.info(
-                        `hardwareExtractionFunction update successful with deviceModelName: ${deviceModelName}`);
+                        `hardwareExtractionFunction updated successfully with deviceModelName: ${deviceModelName}`);
                 }
             }
 
@@ -155,7 +84,7 @@ async function createDeviceModel(body, user, originator, xCorrelator, traceIndic
                                                                         firmwareExtractionFunction);
                 if (result) {
                     logger.info(
-                        `firmwareExtractionFunction update successful with deviceModelName: ${deviceModelName}`);
+                        `firmwareExtractionFunction updated successfully with deviceModelName: ${deviceModelName}`);
                 }
             }
             resolve();
@@ -163,6 +92,128 @@ async function createDeviceModel(body, user, originator, xCorrelator, traceIndic
             reject(error);
         }
     })
+}
+
+async function createDeviceModelAndDefaultDeviceGroup(connector, runningDS, deviceModelName) {
+
+    let rLock;
+    let cLock;
+
+    try {
+        const candidateDS = DatastoreName.Candidate;
+        const dmObjType = StorageObjectType.DeviceModel;
+        const dgObjType = StorageObjectType.DeviceGroup;
+        const deviceObjType = StorageObjectType.Device;
+
+        // Acquire RunningDS lock
+        rLock = await connector.acquireLock(runningDS);
+
+        // Acquire CandidateDS lock
+        cLock = await connector.acquireLock(candidateDS);
+
+        // Copy RunningDS to CandidateDS
+        const copyToCandidateResult = await connector.copyDatastore(
+            runningDS, candidateDS, rLock, cLock
+        );
+        if (copyToCandidateResult === false) {
+            throw createHttpError(500, 'Failed to copy RunningDS to CandidateDS');
+        }
+
+        // Check whether DeviceModel already exists
+        const existingDeviceModels = await connector.select(
+            candidateDS, dmObjType, { name: { eq: deviceModelName } }
+        );
+        if (existingDeviceModels.length > 0) {
+            logger.error(`DeviceModel already exists with name: ${deviceModelName}`);
+            throw createHttpError(409, 'DeviceModel already exists');
+        }
+
+        // Check whether DefaultDeviceGroup already exists
+        const existingDeviceGroups = await connector.select(
+            candidateDS, dgObjType, { label: { eq: deviceModelName } }
+        );
+        if (existingDeviceGroups.length > 0) {
+            logger.error(`DeviceGroup already exists with label: ${deviceModelName}`);
+            throw createHttpError(409, 'DefaultDeviceGroup already exists');
+        }
+
+        // Create DeviceModel object
+        const deviceModelObj = {
+            "name": deviceModelName,
+            "default-device-group": deviceModelName
+        };
+
+        // Insert DeviceModel into CandidateDS
+        const dmInsertResult = await connector.insert(
+            candidateDS, dmObjType, deviceModelName, deviceModelObj, cLock
+        );
+        if (!dmInsertResult) {
+            logger.error(`DeviceModel insert failed: ${deviceModelName}`);
+            throw createHttpError(500, 'DeviceModel Insert failed');
+        }
+
+        // Create DefaultDeviceGroup object
+        const defaultDeviceGroup = {
+            "label": deviceModelName,
+            "device-model": deviceModelName,
+            "device": []
+        };
+
+        // Fetch Devices belonging to DeviceModel
+        const deviceDmList = await connector.select(
+            candidateDS, deviceObjType, { "device-model": { eq: deviceModelName } }
+        );
+        if (deviceDmList.length > 0) {
+            // Add Device names to DefaultDeviceGroup
+            defaultDeviceGroup.device = deviceDmList.map(device => device.name);
+        }
+
+        // Insert DefaultDeviceGroup into CandidateDS
+        const dgInsertResult = await connector.insert(
+            candidateDS, dgObjType, defaultDeviceGroup.label, defaultDeviceGroup, cLock
+        );
+        if (!dgInsertResult) {
+            logger.error(`DefaultDeviceGroup insert failed: ${deviceModelName}`);
+            throw createHttpError(500, 'DefaultDeviceGroup Insert failed');
+        }
+
+        // TODO: Add validation in next release
+
+        // Copy CandidateDS to RunningDS
+        const copyToRunningResult = await connector.copyDatastore(
+            candidateDS, runningDS, cLock, rLock
+        );
+        if (copyToRunningResult === false) {
+            throw createHttpError(500, 'Failed to copy CandidateDS to RunningDS');
+        }
+
+        logger.info(`DeviceModel created successfully with name: ${deviceModelName}`);
+
+    } catch (error) {
+        logger.error(
+            `Error creating DeviceModel: ${deviceModelName}`, error
+        );
+        throw error;
+
+    } finally {
+        // Release CandidateDS lock
+        if (cLock) {
+            try {
+                await connector.releaseLock(cLock);
+            } catch (error) {
+                logger.error('Failed to release CandidateDS lock', error);
+            }
+        }
+
+        // Release RunningDS lock
+        if (rLock) {
+            try {
+                await connector.releaseLock(rLock);
+            } catch (error) {
+                logger.error('Failed to release RunningDS lock', error);
+            }
+        }
+    }
 }
 
 async function updateHardwareExtractionFunction(connector, deviceModelName, hardwareExtractionFunction) {
