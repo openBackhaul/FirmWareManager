@@ -106,6 +106,19 @@ class DatastoreConnector {
   }
 
   /**
+   * Appends an entry to the historical-error-list of the DomainController, timestamped with the current time.
+   *
+   * @param {string} erroredFunction function that indicated the error
+   * @param {string} errorMessage error message as indicated by that function
+   * @param {string} [lockId] required while the DomainController is locked
+   * @returns {Promise<boolean>} false if an identical entry (same function, message and millisecond) already exists
+   * @throws {InvalidObjectError} if erroredFunction or errorMessage is not a non-empty string
+   */
+  async pushErrorLog(erroredFunction, errorMessage, lockId) {
+    return this.#manager.pushErrorLog(erroredFunction, errorMessage, lockId);
+  }
+
+  /**
    * Replaces all objects of the target datastore by copies of the objects of the source.
    *
    * @param {string} sourceDatastore DatastoreName value

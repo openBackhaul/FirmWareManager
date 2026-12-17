@@ -274,12 +274,23 @@ describe("P1ResolveEsAddress", () => {
       ).rejects.toThrow(ERRORS.ES_CLIENT_UUID_COULD_NOT_BE_RESOLVED);
     });
 
-    test("should throw UNKNOWN_ERROR_OCCURRED when an unexpected error occurs", async () => {
+    test("should throw ES_CLIENT_LTP_NOT_FOUND when logical-termination-point is not an array", async () => {
       await expect(
         moduleUnderTest.run({
           ...validRequest,
           configFile: { "logical-termination-point": "invalid" }
         })
+      ).rejects.toThrow(ERRORS.ES_CLIENT_LTP_NOT_FOUND);
+    });
+
+    test("should throw UNKNOWN_ERROR_OCCURRED when an unexpected error occurs", async () => {
+      const configFile = {
+        get "logical-termination-point"() {
+          throw new TypeError("unexpected");
+        }
+      };
+      await expect(
+        moduleUnderTest.run({ ...validRequest, configFile })
       ).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
 

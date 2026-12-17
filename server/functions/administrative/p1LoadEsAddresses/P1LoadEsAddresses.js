@@ -6,9 +6,7 @@
  *
  * Spec: spec/Functions/Administrative/p1LoadEsAddresses/1.0.0
  *
- * Input: { configFile } content of the configFile, already read by the caller.
- *   Deviation from the spec (input: none): a Function never reads the configFile from disk,
- *   see spec/ALTERNATIVE_A_FUNCTION_PACKAGES.md §3 rule 2.
+ * Input: none. The configFile is the one returned by p1LoadParameters.
  * Output: 'ok'
  * Error: rejects with an Error whose message is one of ERRORS (ErrorsEnum.js);
  *   the error is also written to the historical error list of the DomainController TODO.
@@ -25,7 +23,6 @@ const logger = require('@openbackhaul/logging-service').getLogger();
 const ERRORS = require('./ErrorsEnum');
 const p1LoadParameters = require('mw-sdn-p1-load-parameters');
 const p1ResolveEsAddress = require('mw-sdn-p1-resolve-es-address');
-const { toParameterTree } = require('../p1LoadParameters/parameterTree');
 
 const P1_LOAD_ES_ADDRESSES = 'p1LoadEsAddresses';
 const P1_LOAD_PARAMETERS = 'p1LoadParameters';
@@ -50,11 +47,6 @@ class FunctionError extends Error {
     super(message);
     this.erroredFunction = erroredFunction;
   }
-}
-
-function toKnownMessage(error, fallback) {
-  const message = error?.message;
-  return ERRORS.knownErrors.has(message) ? message : fallback;
 }
 
 function parameterList(parameters) {
@@ -96,16 +88,9 @@ function readSubFunctionParameters(parameters, functionName) {
 }
 
 /**
- * Messages of mw-sdn-p1-load-parameters that differ from the error enum of this spec.
- * Messages already in the enum pass unchanged, all others become 'unknown error occurred'.
+ * Errors of p1LoadParameters in the error enum of this spec.
+ * They pass unchanged, all others become 'unknown error occurred'.
  */
-const LOAD_PARAMETERS_ERRORS = {
-  'config file not accessible': ERRORS.CONFIG_FILE_NOT_FOUND,
-  'config file contains invalid JSON': ERRORS.CONFIG_FILE_NOT_VALID_JSON,
-  'config file schema validation failed': ERRORS.CONFIG_FILE_INVALID_SCHEMA,
-  'function profile not found': ERRORS.FUNCTION_NAME_NOT_FOUND,
-};
-
 const LOAD_PARAMETERS_KNOWN_ERRORS = new Set([
   ERRORS.CONFIG_FILE_NOT_FOUND,
   ERRORS.CONFIG_FILE_NOT_VALID_JSON,
@@ -115,8 +100,7 @@ const LOAD_PARAMETERS_KNOWN_ERRORS = new Set([
 ]);
 
 function toLoadParametersMessage(error) {
-  const rawMessage = typeof error === 'string' ? error : error?.message;
-  const message = LOAD_PARAMETERS_ERRORS[rawMessage] ?? rawMessage;
+  const message = typeof error === 'string' ? error : error?.message;
   return LOAD_PARAMETERS_KNOWN_ERRORS.has(message) ? message : ERRORS.UNKNOWN_ERROR_OCCURRED;
 }
 
@@ -132,18 +116,12 @@ async function loadParameters() {
     throw new FunctionError(P1_LOAD_PARAMETERS, toLoadParametersMessage(result));
   }
 
+  const parameters = result?.parameters;
   const configFile = result?.['config-file'];
-  if (!result?.parameters || typeof result.parameters !== 'object' || !configFile || typeof configFile !== 'object') {
+  if (!parameters || typeof parameters !== 'object' || !configFile || typeof configFile !== 'object') {
     throw new FunctionError(P1_LOAD_PARAMETERS, ERRORS.UNKNOWN_ERROR_OCCURRED);
   }
-
-  try {
-    return { parameters: toParameterTree(result.parameters, configFile), configFile };
-  } catch (error) {
-    // The configFile references a profile that does not exist
-    logger.error(`${P1_LOAD_ES_ADDRESSES}: parameters could not be resolved: ${error.message}`);
-    throw new FunctionError(P1_LOAD_PARAMETERS, ERRORS.CONFIG_FILE_INVALID_SCHEMA);
-  }
+  return { parameters, configFile };
 }
 
 async function resolveEsAddress(subFunctionParameters, configFile, esName) {
@@ -155,7 +133,11 @@ async function resolveEsAddress(subFunctionParameters, configFile, esName) {
     }
     return esAddress;
   } catch (error) {
-    throw new FunctionError(P1_RESOLVE_ES_ADDRESS, toKnownMessage(error, ERRORS.UNKNOWN_ERROR_OCCURRED));
+    // Messages of ErrorsEnum pass unchanged: anything else is unexpected.
+    if (Object.values(ERRORS).includes(error?.message)) {
+      throw new FunctionError(P1_RESOLVE_ES_ADDRESS, error.message);
+    }
+    throw new FunctionError(P1_RESOLVE_ES_ADDRESS, ERRORS.UNKNOWN_ERROR_OCCURRED);
   }
 }
 
@@ -188,17 +170,11 @@ async function writeEsAddress(connector, entry) {
 }
 
 /**
- * @param {object} input
- * @param {object} input.configFile content of the configFile
  * @returns {Promise<'ok'>}
  * @throws {Error} with one of the messages in ErrorsEnum.js
  */
-async function run(input) {
+async function run() {
   try {
-    const inputConfigFile = input?.configFile;
-    if (!inputConfigFile || typeof inputConfigFile !== 'object' || Array.isArray(inputConfigFile)) {
-      throw new FunctionError(P1_LOAD_ES_ADDRESSES, ERRORS.CONFIG_FILE_NOT_FOUND);
-    }
     const connector = await getConnector();
     const { parameters, configFile } = await loadParameters();
 

@@ -20,10 +20,10 @@ const errorNames = [
   'PersistenceError'
 ];
 
-test('the package exports the connector, the enumerations and the error classes only', () => {
+test('the package exports the connector, the enumerations, getObjectId and the error classes only', () => {
   assert.deepEqual(
     Object.keys(connector).sort(),
-    ['DatastoreConnector', 'DatastoreName', 'DomainControllerObjectType', 'StorageObjectType', ...errorNames].sort());
+    ['DatastoreConnector', 'DatastoreName', 'DomainControllerObjectType', 'StorageObjectType', 'getObjectId', ...errorNames].sort());
 });
 
 test('import and require() give the same module instance', async () => {

@@ -2,9 +2,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ERRORS } = require('./ErrorsEnum');
+const ERRORS = require('./ErrorsEnum')
 const { toParameterTree } = require('./parameterTree');
-  
+
 const logger = require('@openbackhaul/logging-service').getLogger();
 
 
