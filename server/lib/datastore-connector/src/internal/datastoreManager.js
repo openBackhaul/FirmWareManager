@@ -149,15 +149,21 @@ class DatastoreManager {
   }
 
   async pushErrorLog(erroredFunction, errorMessage, lockId) {
-    for (const [field, value] of [['errored-function', erroredFunction], ['error-message', errorMessage]]) {
-      if (typeof value !== 'string' || value === '') {
-        throw new InvalidObjectError(`The ${field} of a historical error must be a non-empty string`);
+    try {
+      for (const [field, value] of [['errored-function', erroredFunction], ['error-message', errorMessage]]) {
+        if (typeof value !== 'string' || value === '') {
+          throw new InvalidObjectError(`The ${field} of a historical error must be a non-empty string`);
+        }
       }
+      const { DomainController } = DatastoreName;
+      const { HistoricalError } = DomainControllerObjectType;
+      const entry = { 'errored-function': erroredFunction, 'error-message': errorMessage, timestamp: new Date().toISOString() };
+      return await this.insert(DomainController, HistoricalError, getObjectId(DomainController, HistoricalError, entry), entry, lockId);
+    } catch (error) {
+      // The error that could not be recorded would be lost otherwise
+      console.error('pushErrorLog failed for', { erroredFunction, errorMessage }, error);
+      throw error;
     }
-    const { DomainController } = DatastoreName;
-    const { HistoricalError } = DomainControllerObjectType;
-    const entry = { 'errored-function': erroredFunction, 'error-message': errorMessage, timestamp: new Date().toISOString() };
-    return this.insert(DomainController, HistoricalError, getObjectId(DomainController, HistoricalError, entry), entry, lockId);
   }
 
   async copyDatastore(sourceDatastore, targetDatastore, sourceLockId, targetLockId) {

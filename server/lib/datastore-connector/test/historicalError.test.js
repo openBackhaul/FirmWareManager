@@ -61,18 +61,22 @@ test('pushErrorLog gives false for an identical entry in the same millisecond', 
   assert.equal(await connector.pushErrorLog('p1Twice', 'other error'), true);
 });
 
-test('pushErrorLog rejects a missing or invalid function or message', async () => {
+test('pushErrorLog rejects a missing or invalid function or message', async t => {
+  const consoleError = t.mock.method(console, 'error', () => {});
   const count = (await historicalErrors()).length;
-  for (const [erroredFunction, errorMessage] of [
+  const invalidCalls = [
     [undefined, 'message'], ['', 'message'], [42, 'message'],
     ['p1Function', undefined], ['p1Function', ''], ['p1Function', { message: 'x' }]
-  ]) {
+  ];
+  for (const [erroredFunction, errorMessage] of invalidCalls) {
     await assert.rejects(connector.pushErrorLog(erroredFunction, errorMessage), InvalidObjectError);
   }
   assert.equal((await historicalErrors()).length, count);
+  assert.equal(consoleError.mock.callCount(), invalidCalls.length);
 });
 
-test('pushErrorLog needs the lock ID while the DomainController is locked', async () => {
+test('pushErrorLog needs the lock ID while the DomainController is locked', async t => {
+  const consoleError = t.mock.method(console, 'error', () => {});
   const lockId = await connector.acquireLock(DatastoreName.DomainController);
   try {
     await assert.rejects(connector.pushErrorLog('p1Locked', 'without lock ID'), DatastoreLockedError);
@@ -80,4 +84,10 @@ test('pushErrorLog needs the lock ID while the DomainController is locked', asyn
   } finally {
     await connector.releaseLock(lockId);
   }
+  // Only the failed call is printed, with the error that is thrown
+  assert.equal(consoleError.mock.callCount(), 1);
+  const [text, record, error] = consoleError.mock.calls[0].arguments;
+  assert.equal(text, 'pushErrorLog failed for');
+  assert.deepEqual(record, { erroredFunction: 'p1Locked', errorMessage: 'without lock ID' });
+  assert.ok(error instanceof DatastoreLockedError);
 });

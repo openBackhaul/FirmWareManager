@@ -104,7 +104,7 @@ All methods are asynchronous.
 - `update` replaces the complete object. Fields that are not in the new object are gone.
 - The key fields of an inserted or updated object must be present and agree with `objectId`, so an object cannot be renamed.
 - Objects must be plain JSON. A property that is `undefined`, a `Date`, `NaN` and the like are rejected with `InvalidObjectError` instead of being dropped or converted.
-- `pushErrorLog` appends `{ 'errored-function', 'error-message', timestamp }` to the `historical-error-list` of the `DomainController`, with the current time as timestamp (`toISOString()`). An identical entry can only exist if the same function reports the same message twice in one millisecond. The list is not shortened; that is the job of p1TrimHistoricalErrorList.
+- `pushErrorLog` appends `{ 'errored-function', 'error-message', timestamp }` to the `historical-error-list` of the `DomainController`, with the current time as timestamp (`toISOString()`). If it fails, it prints the function, the message and the error with `console.error` before it throws the error. An identical entry can only exist if the same function reports the same message twice in one millisecond. The list is not shortened; that is the job of p1TrimHistoricalErrorList.
 - `copyDatastore` replaces all objects of the target by copies of the objects of the source. It is supported between `RunningDS`, `CandidateDS` and `OperationalDS` in every direction. A copy to the same datastore, or from or to the `DomainController`, is rejected with `UnsupportedCopyError`.
 
 Everything else than "the ID exists / does not exist" is reported by an error. All errors extend `DatastoreConnectorError`:
