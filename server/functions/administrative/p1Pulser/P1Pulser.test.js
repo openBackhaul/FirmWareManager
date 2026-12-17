@@ -143,7 +143,50 @@ test('by default resolves the target functions to their mw-sdn workspaces', asyn
     .map(pulser => `p1Pulser: ${pulser['target-function']} could not be reached (not available)`).sort());
 });
 
-test.todo('records the errors in the historical-error-list');
+const HISTORICAL_ERROR_TYPE = 'historical-error-list';
+const pushedErrors = async () => (await connector.select(DatastoreName.DomainController, HISTORICAL_ERROR_TYPE, {}))
+  .filter(entry => entry['errored-function'] === 'p1Pulser');
+
+test('writes nothing to the historical-error-list when all target functions succeed', async () => {
+  const { resolve } = targetsResolver();
+  await runBriefly(resolve);
+
+  expect(await pushedErrors()).toEqual([]);
+});
+
+test('writes a failing target function to the historical-error-list', async () => {
+  const { targets, resolve } = targetsResolver();
+  targets.p1MeasureDomain = jest.fn().mockRejectedValue(new Error('boom'));
+  await runBriefly(resolve);
+
+  const entries = await pushedErrors();
+  expect(entries).toEqual([{
+    'errored-function': 'p1Pulser',
+    'error-message': 'p1MeasureDomain could not be reached',
+    timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/),
+  }]);
+});
+
+test('writes a target function that is not available to the historical-error-list', async () => {
+  const { resolve } = targetsResolver();
+  resolve.mockImplementation(name => (name === 'p1PurgeDeviceGroups' ? undefined : jest.fn()));
+  await runBriefly(resolve);
+
+  expect((await pushedErrors()).map(entry => entry['error-message']))
+    .toEqual(['p1PurgeDeviceGroups could not be reached']);
+});
+
+test('stops with "Pulser stopped" and the error of pushErrorLog as cause if it cannot be written', async () => {
+  const pushError = new Error('datastore broken');
+  jest.spyOn(connector, 'pushErrorLog').mockRejectedValue(pushError);
+  const { targets, resolve } = targetsResolver();
+  targets.p1MeasureDomain = jest.fn().mockRejectedValue(new Error('boom'));
+
+  const stopped = await run({ resolveTargetFunction: resolve, tickIntervalMs: 5, now: () => NOW })
+    .catch(error => error);
+  expect(stopped.message).toBe(STOPPED);
+  expect(stopped.cause).toBe(pushError);
+});
 
 test('skips invalid pulsers', async () => {
   await setPulser('p1DeleteDevices', { 'period-length': 'often' });

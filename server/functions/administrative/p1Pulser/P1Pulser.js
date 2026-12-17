@@ -11,8 +11,8 @@
  *   through options.signal, and rejects with 'Pulser stopped' if the DomainController
  *   cannot be read or written.
  * Processing: {target-function} of every activated pulser whose next-time has been reached.
- *   A failing target function is logged and does not stop the pulser.
- *   TODO: record the errors in the historical-error-list (see recordError).
+ *   A failing target function is logged, written to the historical error list of the
+ *   DomainController and does not stop the pulser.
  */
 
 const {
@@ -73,28 +73,22 @@ async function writeNextTime(connector, pulser, nextTime) {
   return updated;
 }
 
-/**
- * TODO: append { 'errored-function': 'p1Pulser', 'error-message', timestamp } to the
- *   historical-error-list, once the datastore-connector can append entries without an ID.
- *   Until then the errors are only logged by the callers.
- */
-// eslint-disable-next-line no-unused-vars
-async function recordError(connector, errorMessage) {}
-
 async function callTargetFunction(connector, targetFunctionName, resolve) {
   const errorMessage = `${targetFunctionName} could not be reached`;
   const targetFunction = resolve(targetFunctionName);
   if (typeof targetFunction !== 'function') {
     logger.error(`${FUNCTION_NAME}: ${errorMessage} (not available)`);
-    await recordError(connector, errorMessage);
+    await connector.pushErrorLog(FUNCTION_NAME, errorMessage);
     return;
   }
   try {
     await targetFunction();
+    return;
   } catch (error) {
     logger.error({ err: error }, `${FUNCTION_NAME}: ${errorMessage}`);
-    await recordError(connector, errorMessage);
   }
+  // outside the try: an error of pushErrorLog is a software error and stops the pulser
+  await connector.pushErrorLog(FUNCTION_NAME, errorMessage);
 }
 
 /**
@@ -168,9 +162,6 @@ async function run(options = {}) {
     }
   } catch (error) {
     logger.error({ err: error }, `${FUNCTION_NAME}: ${ERRORS.PULSER_STOPPED}`);
-    if (connector) {
-      await recordError(connector, ERRORS.PULSER_STOPPED);
-    }
     throw new Error(ERRORS.PULSER_STOPPED, { cause: error });
   }
 }
