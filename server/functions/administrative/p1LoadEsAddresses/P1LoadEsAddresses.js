@@ -187,7 +187,7 @@ async function run() {
     const erroredFunction = error instanceof FunctionError ? error.erroredFunction : P1_LOAD_ES_ADDRESSES;
     const errorMessage = error instanceof FunctionError ? error.message : ERRORS.GENERAL_PROCESSING_ERROR;
     logger.error(`${P1_LOAD_ES_ADDRESSES}: ${erroredFunction} failed: ${errorMessage}`);
-    // Without connector (DomainController not available) nothing can be written
+
     await connector?.pushErrorLog(erroredFunction, errorMessage);
     throw new Error(errorMessage);
   }
