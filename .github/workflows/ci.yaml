@@ -19,6 +19,7 @@ permissions:
   contents: read
   checks: write
   issues: write
+  pull-requests: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
