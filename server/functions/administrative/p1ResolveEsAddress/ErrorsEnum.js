@@ -10,6 +10,7 @@ module.exports = Object.freeze({
     URL_COULD_NOT_BE_RESOLVED: 'url could not be resolved',
     API_KEY_COULD_NOT_BE_RESOLVED: 'api-key could not be resolved',
     INDEX_ALIAS_COULD_NOT_BE_RESOLVED: 'index-alias could not be resolved',
+    SERVICE_RECORDS_POLICY_COULD_NOT_BE_RESOLVED: 'service-records-policy could not be resolved',
     OPERATIONAL_STATE_COULD_NOT_BE_RESOLVED: 'operational-state could not be resolved',
     LIFE_CYCLE_STATE_COULD_NOT_BE_RESOLVED: 'life-cycle-state could not be resolved',
     UNKNOWN_ERROR_OCCURRED: 'unknown error occurred',

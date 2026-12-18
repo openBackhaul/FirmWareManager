@@ -4,12 +4,10 @@
  * p1LoadEsAddresses 1.0.0
  * Loads ElasticSearch addresses from the configFile and makes them available at the DomainController.
  *
- * Spec: spec/Functions/Administrative/p1LoadEsAddresses/1.0.0
- *
  * Input: none. The configFile is the one returned by p1LoadParameters.
  * Output: 'ok'
  * Error: rejects with an Error whose message is one of ERRORS (ErrorsEnum.js);
- *   the error is also written to the historical error list of the DomainController TODO.
+ *   the error is also written to the historical error list of the DomainController.
  * Processing: p1LoadParameters, {resolveEsAddressFunctionName} for every esName
  */
 
@@ -40,7 +38,7 @@ const ES_ADDRESS_FIELDS = [
 
 /**
  * Error carrying the name of the Function it comes from,
- * to be written as errored-function to the historical error list TODO.
+ * to be written as errored-function to the historical error list.
  */
 class FunctionError extends Error {
   constructor(erroredFunction, message) {
@@ -54,7 +52,6 @@ function parameterList(parameters) {
 }
 
 /**
- * [resolveEsAddressFunctionName] from [/parameters/parameter=resolveEsAddressFunctionName/value]
  * Only p1ResolveEsAddress is supported: any other value is a configuration error.
  */
 function readResolveEsAddressFunctionName(parameters) {
@@ -66,18 +63,13 @@ function readResolveEsAddressFunctionName(parameters) {
   return entry.value;
 }
 
-/**
- * [esName] from [/parameters/parameter=*\/value] IF [/parameters/parameter=*\/purpose]==esName
- */
+
 function readEsNames(parameters) {
   return parameterList(parameters)
     .filter((item) => item?.purpose === 'esName' && typeof item.value === 'string' && item.value !== '')
     .map((item) => item.value);
 }
 
-/**
- * [/parameters/sub-function={resolveEsAddressFunctionName}]
- */
 function readSubFunctionParameters(parameters, functionName) {
   const subFunctionList = Array.isArray(parameters?.['sub-function']) ? parameters['sub-function'] : [];
   const subFunction = subFunctionList.find((item) => item?.['function-name'] === functionName);
@@ -126,8 +118,12 @@ async function loadParameters() {
 
 async function resolveEsAddress(subFunctionParameters, configFile, esName) {
   try {
-    const result = await p1ResolveEsAddress.run({ parameters: subFunctionParameters, configFile, esName });
-    const esAddress = result?.esAddress ?? result?.['es-address'];
+    const result = await p1ResolveEsAddress.run({
+      parameters: subFunctionParameters,
+      'config-file': configFile,
+      'es-name': esName,
+    });
+    const esAddress = result?.['es-address'];
     if (!esAddress || typeof esAddress !== 'object') {
       throw new Error(ERRORS.UNKNOWN_ERROR_OCCURRED);
     }
@@ -174,8 +170,9 @@ async function writeEsAddress(connector, entry) {
  * @throws {Error} with one of the messages in ErrorsEnum.js
  */
 async function run() {
+  let connector;
   try {
-    const connector = await getConnector();
+    connector = await getConnector();
     const { parameters, configFile } = await loadParameters();
 
     const resolveFunctionName = readResolveEsAddressFunctionName(parameters);
@@ -190,7 +187,8 @@ async function run() {
     const erroredFunction = error instanceof FunctionError ? error.erroredFunction : P1_LOAD_ES_ADDRESSES;
     const errorMessage = error instanceof FunctionError ? error.message : ERRORS.GENERAL_PROCESSING_ERROR;
     logger.error(`${P1_LOAD_ES_ADDRESSES}: ${erroredFunction} failed: ${errorMessage}`);
-    // TODO: writeHistoricalError
+
+    await connector?.pushErrorLog(erroredFunction, errorMessage);
     throw new Error(errorMessage);
   }
 }
