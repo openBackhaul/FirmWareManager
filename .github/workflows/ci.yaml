@@ -14,9 +14,10 @@ on:
       - siae/v1.0.0_impl
       - techm/v1.0.0_impl
 
-
 permissions:
   contents: read
+  checks: write
+  issues: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
