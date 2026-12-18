@@ -11,8 +11,8 @@ on:
       - develop
       - main
       - v1.0.0_impl
-      - siae/v1.0.0_impl
-      - techm/v1.0.0_impl
+      # - siae/v1.0.0_impl
+      # - techm/v1.0.0_impl
 
 permissions:
   contents: read
