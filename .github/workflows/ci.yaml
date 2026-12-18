@@ -2,8 +2,6 @@ name: CI - Pipeline
 
 on:
   push:
-    branches:
-      - **
     branches-ignore:
       - v1.0.0_impl
       - siae/v1.0.0_impl
