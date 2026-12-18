@@ -1,0 +1,35 @@
+// LEFA-01: ALC_42% (three approvals)
+{
+  "device-model-name": "ALC_42%"
+}
+// Expected:
+[
+  {"firmware-resource-name":"HuaweiFirmware","firmware-resource-version":"1.2.3"},
+  {"firmware-resource-name":"HuaweiFirmware","firmware-resource-version":"1.2.4"},
+  {"firmware-resource-name":"ApprovalCleanupFirmware","firmware-resource-version":"2.0.0"}
+]
+
+// LEFA-02: DM-Update-Test (one approval)
+{
+  "device-model-name": "DM-Update-Test"
+}
+// Expected:
+[
+  {"firmware-resource-name":"HuaweiFirmware","firmware-resource-version":"1.2.3"}
+]
+
+// LEFA-03: DeviceModel with approval: []
+{
+  "device-model-name": "DM-Without-Approval"
+}
+// Expected: [].
+
+// LEFA-04: Missing required property
+{}
+// Expected: invalid request; exact status VERIFY.
+
+// LEFA-05: Non-existent DeviceModel
+{
+  "device-model-name": "DOES_NOT_EXIST"
+}
+// Expected: error; verify whether mapped to 404.

@@ -1,0 +1,23 @@
+// LDMWA-01: Existing supplied four DeviceModels all have non-empty approval arrays.
+// Expected: [].
+// No request body.
+
+// LDMWA-02: Add an unapproved DeviceModel to RunningDS:
+{
+  "name": "DM-Without-Approval",
+  "approval": [],
+  "default-device-group": "DM-Without-Approval"
+}
+// Expected: ["DM-Without-Approval"].
+// No request body.
+
+// LDMWA-03: Mix approved and unapproved DeviceModels.
+// Expected: only the names with approval: [].
+// No request body.
+
+// LDMWA-04: Empty DeviceModel collection.
+// Expected: [].
+// No request body.
+
+// LDMWA-05: DeviceModel with approval property missing.
+// Expected: VERIFY — missing-property behaviour is not explicitly defined.

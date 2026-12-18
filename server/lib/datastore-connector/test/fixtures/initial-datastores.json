@@ -847,6 +847,16 @@
         "name": "DM-Without-Approval",
         "approval": [],
         "default-device-group": "DM-Without-Approval"
+      },
+      {
+        "name": "DM-Without-Approval2",
+        "approval": [],
+        "default-device-group": "DM-Without-Approval2"
+      },
+      {
+        "name": "DM-Without-Approval3",
+        "approval": [],
+        "default-device-group": "DM-Without-Approval3"
       }
     ],
     "device-group": [

@@ -1,0 +1,46 @@
+// WFA-01: Withdraw existing approval
+{
+  "device-model-name": "ALC_42%",
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.3"
+}
+// Expected: remove only "HuaweiFirmware,1.2.3"; success status 204.
+
+// WFA-02: Withdraw version 1.2.4 while 1.2.3 exists
+{
+  "device-model-name": "ALC_42%",
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.4"
+}
+// Expected: remove 1.2.4 only; retain 1.2.3.
+
+// WFA-03: Approval is not present
+{
+  "device-model-name": "ALC_42%",
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "9.9.9"
+}
+// Expected: VERIFY whether no-op, 404 or 409.
+
+// WFA-04: DeviceModel does not exist
+{
+  "device-model-name": "DOES_NOT_EXIST",
+  "firmware-resource-name": "HuaweiFirmware",
+  "firmware-resource-version": "1.2.3"
+}
+// Expected: error; verify 404 mapping.
+
+// WFA-05: Required version omitted
+{
+  "device-model-name": "ALC_42%",
+  "firmware-resource-name": "HuaweiFirmware"
+}
+// Expected: invalid request; verify 400 vs validation 462.
+
+// WFA-06: Empty required field
+{
+  "device-model-name": "ALC_42%",
+  "firmware-resource-name": "",
+  "firmware-resource-version": "1.2.3"
+}
+// Expected: VERIFY validation behaviour.
