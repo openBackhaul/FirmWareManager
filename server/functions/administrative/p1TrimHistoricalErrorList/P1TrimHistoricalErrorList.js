@@ -80,9 +80,12 @@ async function run() {
       logger.info(`${FUNCTION_NAME}: no removal needed - list within limit`);
       return 'ok';
     }
-
+    // Sort historical errors by timestamp (oldest first)
+    const sortedErrors = [...historicalErrors].sort(
+      (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
+    );
     //removing oldest entries
-    const entriesToRemove = historicalErrors.slice(0, numberOfEntriesToRemove);
+    const entriesToRemove = sortedErrors.slice(0, numberOfEntriesToRemove);
     for (const entry of entriesToRemove) {
       const objectId = `${entry['errored-function']},${entry['error-message']},${entry.timestamp}`;
       await connector.delete(
