@@ -40,9 +40,11 @@ function listHardwareExtractionFunctions(user, originator, xCorrelator, traceInd
                             Array.isArray(func?.parameter) ? func.parameter : []
                         )
                         .filter(param =>
-                            param?.description === 'hardwareExtractionFunction'
+                            param?.description === 'hardwareExtractionFunction' &&
+                            typeof param?.value === 'string' &&
+                            param.value.trim() !== ''
                         )
-                        .map(param => param.value)
+                        .map(param => param.value.trim())
                 )
             ];
 
