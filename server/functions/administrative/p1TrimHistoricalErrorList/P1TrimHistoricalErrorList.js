@@ -1,12 +1,10 @@
-'use strict';
-
 /**
  * p1TrimHistoricalErrorList
  * Manages the length of historicalErrorList by removing oldest entries
- * 
- * @returns {Promise<string>} 'ok' on success
+ *
+ * @returns {Promise<void>}
  */
-
+'use strict';
 
 const {
   DatastoreConnector,
@@ -46,53 +44,61 @@ function getValidatedMaximumLengthParameter(functionProfile) {
 /**
  * Removes oldest entries from historicalErrorList
  * until the list no longer exceeds the configured maximumLength.
- * 
- * @returns {Promise<string>} 'ok' on success
+ *
+ * @returns {Promise<void>}
  */
-module.exports = {
-  run: async function trimHistoricalErrorList() {
-    try {
-      const connector = await DatastoreConnector.getInstance();
-      // Load the function profile to get the maximumLength parameter
-      const [functionProfile] = await connector.select(
-        DatastoreName.DomainController,
-        DomainControllerObjectType.Function,
-        { name: { eq: FUNCTION_NAME } }
-      );
-      if (!functionProfile) {
-        throw new Error(`Function profile not found: ${FUNCTION_NAME}`);
-      }
-      //checking maximumLength
-      const maximumLength = getValidatedMaximumLengthParameter(functionProfile);
-      logger.info(`${FUNCTION_NAME}/maximumLength loaded: ${maximumLength}`);
-      //reading historicalErrorList
-      const historicalErrors = await connector.select(
+async function run() {
+  try {
+    const connector = await DatastoreConnector.getInstance();
+
+    // Load the function profile to get the maximumLength parameter
+    const [functionProfile] = await connector.select(
+      DatastoreName.DomainController,
+      DomainControllerObjectType.Function,
+      { name: { eq: FUNCTION_NAME } }
+    );
+
+    if (!functionProfile) {
+      throw new Error(`Function profile not found: ${FUNCTION_NAME}`);
+    }
+
+    //checking maximumLength
+    const maximumLength = getValidatedMaximumLengthParameter(functionProfile);
+    logger.info(`${FUNCTION_NAME}/maximumLength loaded: ${maximumLength}`);
+
+    //reading historicalErrorList
+    const historicalErrors = await connector.select(
+      DatastoreName.DomainController,
+      DomainControllerObjectType.HistoricalError,
+      {}
+    );
+
+    const currentLength = historicalErrors.length;
+    const numberOfEntriesToRemove = Math.max(0, currentLength - maximumLength);
+
+    if (numberOfEntriesToRemove === 0) {
+      logger.info(`${FUNCTION_NAME}: no removal needed - list within limit`);
+      return 'ok';
+    }
+
+    //removing oldest entries
+    const entriesToRemove = historicalErrors.slice(0, numberOfEntriesToRemove);
+    for (const entry of entriesToRemove) {
+      const objectId = `${entry['errored-function']},${entry['error-message']},${entry.timestamp}`;
+      await connector.delete(
         DatastoreName.DomainController,
         DomainControllerObjectType.HistoricalError,
-        {}
+        objectId
       );
-      const currentLength = historicalErrors.length;
-      const numberOfEntriesToRemove = Math.max(0, currentLength - maximumLength);
-      if (numberOfEntriesToRemove === 0) {
-        logger.info(`${FUNCTION_NAME}: no removal needed - list within limit`);
-        return 'ok';
-      }
-      //removing oldest entries
-      const entriesToRemove = historicalErrors.slice(0, numberOfEntriesToRemove);
-      for (const entry of entriesToRemove) {
-        const objectId = `${entry['errored-function']},${entry['error-message']},${entry.timestamp}`;
-        await connector.delete(
-          DatastoreName.DomainController,
-          DomainControllerObjectType.HistoricalError,
-          objectId
-        );
-      }
-      logger.info(`${FUNCTION_NAME}: removed ${entriesToRemove.length} old errors from the list`);
-      return 'ok';
-
-    } catch (error) {
-      logger.error({ err: error }, `${FUNCTION_NAME}: unexpected error`);
-      throw error;
     }
-  },
-};
+
+    logger.info(`${FUNCTION_NAME}: removed ${entriesToRemove.length} old errors from the list`);
+    return 'ok';
+
+  } catch (error) {
+    logger.error({ err: error }, `${FUNCTION_NAME}: unexpected error`);
+    throw error;
+  }
+}
+
+module.exports = { run };
