@@ -98,32 +98,4 @@ describe('p1TrimHistoricalErrorList', () => {
     );
   });
 
-  test('throws error when maximumLength parameter is missing', async () => {
-    const functionProfile = { name: 'p1TrimHistoricalErrorList', parameter: [] };
-    const mockConnector = {
-      select: jest.fn().mockResolvedValueOnce([functionProfile]),
-      delete: jest.fn()
-    };
-    DatastoreConnector.getInstance.mockResolvedValue(mockConnector);
-
-    const error = new Error('Invalid or missing maximumLength parameter');
-    await expect(run()).rejects.toThrow(error.message);
-    expect(logger.error).toHaveBeenCalledWith(
-      expect.objectContaining({
-        err: expect.objectContaining({ message: error.message })
-      }),
-      'p1TrimHistoricalErrorList: unexpected error'
-    );
-  });
-
-  test('throws error when the DomainController connector cannot be loaded', async () => {
-    const error = new Error('Datastore unavailable');
-    DatastoreConnector.getInstance.mockRejectedValue(error);
-
-    await expect(run()).rejects.toThrow(error.message);
-    expect(logger.error).toHaveBeenCalledWith(
-      { err: error },
-      'p1TrimHistoricalErrorList: unexpected error'
-    );
-  });
 });

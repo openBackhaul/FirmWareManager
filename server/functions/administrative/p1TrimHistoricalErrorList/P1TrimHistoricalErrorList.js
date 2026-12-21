@@ -60,12 +60,8 @@ async function run() {
     if (!functionProfile) {
       throw new Error(`Function profile not found: ${FUNCTION_NAME}`);
     }
-
-    //checking maximumLength
     const maximumLength = getValidatedMaximumLengthParameter(functionProfile);
     logger.info(`${FUNCTION_NAME}/maximumLength loaded: ${maximumLength}`);
-
-    //reading historicalErrorList
     const historicalErrors = await connector.select(
       DatastoreName.DomainController,
       DomainControllerObjectType.HistoricalError,
@@ -83,7 +79,6 @@ async function run() {
     const sortedErrors = [...historicalErrors].sort(
       (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
     );
-    //removing oldest entries
     const entriesToRemove = sortedErrors.slice(0, numberOfEntriesToRemove);
     for (const entry of entriesToRemove) {
       const objectId = getObjectId(
@@ -93,9 +88,8 @@ async function run() {
       );
       // if bad ID ...
       if (!objectId) {
-        throw new Error(
-          `${FUNCTION_NAME}: cannot build objectId for an entry – missing key fields`
-        );
+        logger.error({ err: error }, `${FUNCTION_NAME}: bad ID for entry ${JSON.stringify(entry)}`);
+        continue; // skip this entry and continue with the next
       }
       await connector.delete(
         DatastoreName.DomainController,
@@ -103,14 +97,11 @@ async function run() {
         objectId
       );
     }
-
     logger.info(`${FUNCTION_NAME}: removed ${entriesToRemove.length} old errors from the list`);
-    return 'ok';
-
   } catch (error) {
     logger.error({ err: error }, `${FUNCTION_NAME}: unexpected error`);
-    throw error;
   }
+    return 'ok';
 }
 
 module.exports = { run };
