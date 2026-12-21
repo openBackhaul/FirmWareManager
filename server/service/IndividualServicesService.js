@@ -97,11 +97,7 @@ exports.createDeviceGroup = function (body, user, originator, xCorrelator, trace
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-exports.createDeviceModel = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    resolve();
-  });
-}
+exports.createDeviceModel = require('./individualServices/createDeviceModel/createDeviceModel').createDeviceModel;
 
 
 /**
@@ -160,11 +156,7 @@ exports.deleteDeviceGroup = function (body, user, originator, xCorrelator, trace
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-exports.deleteDeviceModel = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    resolve();
-  });
-}
+exports.deleteDeviceModel = require('./individualServices/deleteDeviceModel/deleteDeviceModel').deleteDeviceModel;
 
 
 /**
@@ -538,11 +530,7 @@ exports.updateDeviceGroup = function (body, user, originator, xCorrelator, trace
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-exports.updateDeviceModel = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    resolve();
-  });
-}
+exports.updateDeviceModel = require('./individualServices/updateDeviceModel/updateDeviceModel').updateDeviceModel;
 
 
 /**
