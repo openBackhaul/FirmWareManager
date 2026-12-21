@@ -1,0 +1,17 @@
+{
+  "name": "mw-sdn-p1-trim-historical-error-list",
+  "version": "1.0.0",
+  "description": "Trims the historical error list for firmware management",
+  "main": "P1TrimHistoricalErrorList.js",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "jest"
+  },
+  "peerDependencies": {
+    "@openbackhaul/logging-service": "^0.1.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
