@@ -2,14 +2,14 @@
  * p1TrimHistoricalErrorList
  * Manages the length of historicalErrorList by removing oldest entries
  *
- * @returns {Promise<void>}
+ * @returns {Promise<string>} 'ok' on success
  */
 'use strict';
 
 const {
   DatastoreConnector,
   DatastoreName,
-  DomainControllerObjectType,
+  DomainControllerObjectType, getObjectId
 } = require('@openbackhaul/datastore-connector');
 
 const FUNCTION_NAME = 'p1TrimHistoricalErrorList';
@@ -44,8 +44,7 @@ function getValidatedMaximumLengthParameter(functionProfile) {
 /**
  * Removes oldest entries from historicalErrorList
  * until the list no longer exceeds the configured maximumLength.
- *
- * @returns {Promise<void>}
+ *@returns {Promise<string>} 'ok' on success
  */
 async function run() {
   try {
@@ -87,7 +86,17 @@ async function run() {
     //removing oldest entries
     const entriesToRemove = sortedErrors.slice(0, numberOfEntriesToRemove);
     for (const entry of entriesToRemove) {
-      const objectId = `${entry['errored-function']},${entry['error-message']},${entry.timestamp}`;
+      const objectId = getObjectId(
+        DatastoreName.DomainController,
+        DomainControllerObjectType.HistoricalError,
+        entry
+      );
+      // if bad ID ...
+      if (!objectId) {
+        throw new Error(
+          `${FUNCTION_NAME}: cannot build objectId for an entry – missing key fields`
+        );
+      }
       await connector.delete(
         DatastoreName.DomainController,
         DomainControllerObjectType.HistoricalError,
