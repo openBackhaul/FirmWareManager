@@ -4,8 +4,6 @@
  * p1ManageFirmware 1.0.0
  * Startup of the autonomous firmware management.
  *
- * Spec: spec/Functions/Administrative/p1ManageFirmware/1.0.0
- *
  * Input: none.
  * Output: none while running. The promise ends in the endless p1Pulser and rejects with
  *   'Firmware management stopped' if a step fails.
@@ -24,23 +22,6 @@ const ERRORS = require('./ErrorsEnum');
 const FUNCTION_NAME = 'p1ManageFirmware';
 
 /**
- * Runs one step; on failure writes errorMessage to the historical error list and rethrows.
- */
-async function runStep(connector, step, errorMessage) {
-  try {
-    return await step();
-  } catch (error) {
-    try {
-      await connector.pushErrorLog(FUNCTION_NAME, errorMessage);
-    } catch (pushError) {
-      // the original error is still thrown below
-      logger.error({ err: pushError }, `${FUNCTION_NAME}: historical error could not be written`);
-    }
-    throw error;
-  }
-}
-
-/**
  * @returns {Promise<void>} does not resolve while p1Pulser is running
  * @throws {Error} 'Firmware management stopped'
  */
@@ -51,9 +32,19 @@ async function run() {
       async () => require('../../../lib/datastore-connector/test/fixtures/initial-datastores.json')
     );
 
-    await runStep(connector, p1LoadEsAddresses, ERRORS.ES_ADDRESSES_NOT_LOADED);
+    try {
+      await p1LoadEsAddresses();
+    } catch (error) {
+      await connector.pushErrorLog(FUNCTION_NAME, ERRORS.ES_ADDRESSES_NOT_LOADED);
+      throw error;
+    }
 
-    await runStep(connector, p1CreateDcFromStartupDS, ERRORS.DOMAIN_CONTROLLER_NOT_LOADED);
+    try {
+      await p1CreateDcFromStartupDS();
+    } catch (error) {
+      await connector.pushErrorLog(FUNCTION_NAME, ERRORS.DOMAIN_CONTROLLER_NOT_LOADED);
+      throw error;
+    }
 
     // Endless: only a rejection ('Pulser stopped') gets past it
     await p1Pulser();
