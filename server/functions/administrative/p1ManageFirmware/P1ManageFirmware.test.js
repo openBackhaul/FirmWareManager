@@ -19,6 +19,7 @@ let StorageObjectType;
 let p1LoadEsAddresses;
 let p1CreateDcFromStartupDS;
 let p1Pulser;
+let logger;
 
 beforeEach(() => {
   // fresh connector per test
@@ -27,6 +28,7 @@ beforeEach(() => {
   ({ run: p1LoadEsAddresses } = require('mw-sdn-p1-load-es-addresses'));
   ({ run: p1CreateDcFromStartupDS } = require('mw-sdn-p1-create-dc-from-startup-ds'));
   ({ run: p1Pulser } = require('mw-sdn-p1-pulser'));
+  logger = require('@openbackhaul/logging-service').getLogger();
   ({ run } = require('./P1ManageFirmware'));
 
   p1LoadEsAddresses.mockResolvedValue('ok');
@@ -113,6 +115,7 @@ describe('p1ManageFirmware', () => {
 
     expect(error.message).toBe(STOPPED);
     expect(error.cause).toBe(cause);
+    expect(logger.error).toHaveBeenCalledWith({ err: cause }, `p1ManageFirmware: ${STOPPED}`);
   });
 
   test('starts p1Pulser without input after the DomainController has been created', async () => {
@@ -139,6 +142,7 @@ describe('p1ManageFirmware', () => {
 
     expect(error.message).toBe(STOPPED);
     expect(error.cause).toBe(cause);
+    expect(logger.error).toHaveBeenCalledWith({ err: cause }, `p1ManageFirmware: ${STOPPED}`);
     expect(await selectHistoricalErrors()).toEqual(initialHistoricalErrors());
   });
 

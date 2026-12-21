@@ -16,6 +16,7 @@ const { DatastoreConnector } = require('@openbackhaul/datastore-connector');
 const { run: p1LoadEsAddresses } = require('mw-sdn-p1-load-es-addresses');
 const { run: p1CreateDcFromStartupDS } = require('mw-sdn-p1-create-dc-from-startup-ds');
 const { run: p1Pulser } = require('mw-sdn-p1-pulser');
+const logger = require('@openbackhaul/logging-service').getLogger();
 const ERRORS = require('./ErrorsEnum');
 
 const FUNCTION_NAME = 'p1ManageFirmware';
@@ -47,6 +48,7 @@ async function run() {
 
     await p1Pulser();
   } catch (error) {
+    logger.error({ err: error }, `${FUNCTION_NAME}: ${ERRORS.FIRMWARE_MANAGEMENT_STOPPED}`);
     throw new Error(ERRORS.FIRMWARE_MANAGEMENT_STOPPED, { cause: error });
   }
 }
