@@ -53,7 +53,7 @@ module.exports = {
   run: async function trimHistoricalErrorList() {
     try {
       const connector = await DatastoreConnector.getInstance();
-
+      // Load the function profile to get the maximumLength parameter
       const [functionProfile] = await connector.select(
         DatastoreName.DomainController,
         DomainControllerObjectType.Function,
@@ -62,9 +62,10 @@ module.exports = {
       if (!functionProfile) {
         throw new Error(`Function profile not found: ${FUNCTION_NAME}`);
       }
+      //checking maximumLength
       const maximumLength = getValidatedMaximumLengthParameter(functionProfile);
       logger.info(`${FUNCTION_NAME}/maximumLength loaded: ${maximumLength}`);
-
+      //reading historicalErrorList
       const historicalErrors = await connector.select(
         DatastoreName.DomainController,
         DomainControllerObjectType.HistoricalError,
@@ -76,6 +77,7 @@ module.exports = {
         logger.info(`${FUNCTION_NAME}: no removal needed - list within limit`);
         return 'ok';
       }
+      //removing oldest entries
       const entriesToRemove = historicalErrors.slice(0, numberOfEntriesToRemove);
       for (const entry of entriesToRemove) {
         const objectId = `${entry['errored-function']},${entry['error-message']},${entry.timestamp}`;

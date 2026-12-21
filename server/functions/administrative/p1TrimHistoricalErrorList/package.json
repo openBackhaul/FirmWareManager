@@ -11,6 +11,9 @@
   "peerDependencies": {
     "@openbackhaul/logging-service": "^0.1.0"
   },
+  "dependencies": {
+    "@openbackhaul/datastore-connector": "^0.1.0"
+  },
   "devDependencies": {
     "jest": "^29.7.0"
   }
