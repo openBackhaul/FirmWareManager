@@ -34,7 +34,7 @@ paths:
                 items:
                   type: string
                   description: >
-                    'from label=[/domain-controller/network-control-domain=running/device-group=*/label] 
+                    'from label=[/domain-controller/network-control-domain=running/device-group=*/label]
                       targetFirmwareList = [/domain-controller/network-control-domain=running/device-group={label}/target-firmware-list]
                       targetControllerFirmwareList = [/domain-controller/network-control-domain=running/device-group={label}/target-controller-firmware-list]
                       targetOduFirmwareList = [/domain-controller/network-control-domain=running/device-group={label}/target-odu-firmware-list]

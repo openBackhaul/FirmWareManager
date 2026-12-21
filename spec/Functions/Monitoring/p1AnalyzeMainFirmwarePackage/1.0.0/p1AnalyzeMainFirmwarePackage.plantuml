@@ -1,0 +1,138 @@
+@startuml p1AnalyzeMainFirmwarePackage
+skinparam responseMessageBelowArrow true
+
+title
+  p1AnalyzeMainFirmwarePackage
+end title
+
+participant "requestor\n" as requestor
+participant "p1AnalyzeMainFirmwarePackage\n" as indServ
+
+database "RunningDS" as RunDS
+database "OperationalDS" as OpDS
+
+requestor -> indServ: mountName
+activate indServ
+  note over indServ
+    Attempts to read
+    [targetFirmwareList]
+    from RunningDS
+  end note
+  indServ -> RunDS: mountName
+  activate RunDS
+  indServ <-- RunDS: [targetFirmwareList]
+  deactivate RunDS
+  note over indServ
+    IF ( [targetFirmwareList] == null
+        OR [targetFirmwareList] == [] ):
+  end note
+  note left indServ
+    THEN {
+  end note
+  requestor <-- indServ: []
+  note left indServ
+    }
+  end note
+
+  note over indServ
+    Reads [currentFirmwareList]
+    from OperationalDS
+  end note
+  indServ -> OpDS: mountName
+  activate OpDS
+  indServ <-- OpDS: [currentFirmwareList]
+  deactivate OpDS
+
+  note over indServ
+    Attempts to determine
+    fwToBeActivated from
+    [targetFirmwareList]
+  end note
+  note over indServ
+    IF fwToBeActivated != null:
+  end note
+  note over indServ
+    THEN {
+  end note
+    note right indServ
+      Checks, whether fwToBeActivated
+      already in [currentFirmwareList]
+    end note
+    note right indServ
+      IF fwToBeActivated
+        NOT in [currentFirmwareList]:
+    end note
+    note right indServ
+      THEN {
+    end note
+      note right indServ
+        Document need for
+        downloading fwToBeActivated
+      end note
+      requestor <-- indServ: [deviation\n§261201:1549]
+    note right indServ
+      }
+    end note
+
+    note right indServ
+      Checks, whether fwToBeActivated
+      already marked as activated
+      in [currentFirmwareList]
+    end note
+    note right indServ
+      IF fwToBeActivated NOT
+        marked as activated
+          in [currentFirmwareList]:
+    end note
+    note right indServ
+      THEN {
+    end note
+      note right indServ
+        Document need for
+        activating fwToBeActivated
+      end note
+      requestor <-- indServ: [deviation\n§261201:1604]
+    note right indServ
+      }
+    end note
+  note over indServ
+    }
+  end note
+
+  note over indServ
+    Attempts to determine
+    fwToBeStandby from
+    [targetFirmwareList]
+  end note
+  note over indServ
+    IF fwToBeStandby != null:
+  end note
+  note over indServ
+    THEN {
+  end note
+    note right indServ
+      Checks, whether fwToBeStandby
+      already in [currentFirmwareList]
+    end note
+    note right indServ
+      IF fwToBeStandby
+        NOT in [currentFirmwareList]:
+    end note
+    note right indServ
+      THEN {
+    end note
+      note right indServ
+        Document need for
+        downloading fwToBeStandby
+      end note
+      requestor <-- indServ: [deviation\n§261201:1549]
+    note right indServ
+      }
+    end note
+  note over indServ
+    }
+  end note
+requestor <-- indServ: []
+deactivate indServ
+
+@enduml

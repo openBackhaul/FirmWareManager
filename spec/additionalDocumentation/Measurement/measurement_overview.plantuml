@@ -49,12 +49,12 @@ activate indServ
 
     indServ -> measDev: updatedMountName,\nCC
     activate measDev
-        note over completeDev #White
-          Parameters cannot define set of input parameters.
-          All functions get called with updatedMountName and CC.
-        end note
+      note over completeDev #White
+        Parameters cannot define set of input parameters.
+        All functions get called with updatedMountName and CC.
+      end note
       note over measDev
-        Reads function names for 
+        Reads function names of
           - createDeviceFunction
           - completeDeviceObjectFunction
           - measureHardwareFunction

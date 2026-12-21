@@ -1,0 +1,47 @@
+handleDeviations:
+  type: object
+  required:
+    - mountName
+    - deviceDeviation
+  properties:
+    mountName:
+      type: string
+      description: >
+        'from [/input/mount-name]'
+    deviceDeviation:
+      type: array
+      description: >
+        'from [/input/device-deviation]'
+
+    functionName:
+      type: string
+      enum:
+        - 'p1HandleDeviations'
+    consolidateDeviationsFunctionName:
+      type: string
+      description: >
+        'from [/domain-controller/function={functionName}/parameter=consolidateDeviationsFunctionName/value]'
+    documentDeviationsFunctionName:
+      type: string
+      description: >
+        'from [/domain-controller/function={functionName}/parameter=documentDeviationsFunctionName/value]'
+    notifyDeviationChangesFunctionName:
+      type: string
+      description: >
+        'from [/domain-controller/function={functionName}/parameter=notifyDeviationChangesFunctionName/value]'
+    consolidatedDeviation:
+      type: array
+      description: >
+        'from [/{consolidateDeviationsFunctionName}/output/consolidated-deviation]'
+    newDeviation:
+      type: array
+      description: >
+        'from [/{consolidateDeviationsFunctionName}/output/new-deviation]'
+    changedDeviation:
+      type: array
+      description: >
+        'from [/{consolidateDeviationsFunctionName}/output/changed-deviation]'
+    clearedDeviation:
+      type: array
+      description: >
+        'from [/{consolidateDeviationsFunctionName}/output/cleared-deviation]'

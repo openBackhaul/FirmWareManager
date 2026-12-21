@@ -1,0 +1,63 @@
+documentDeviations:
+  type: object
+  required:
+    - mountName
+    - newDeviation
+    - changedDeviation
+    - clearedDeviation
+  properties:
+    mountName:
+      type: string
+      description: >
+        'from [/input/mount-name]'
+    newDeviation:
+      type: array
+      description: >
+        'from [/input/new-deviation]'
+    changedDeviation:
+      type: array
+      description: >
+        'from [/input/changed-deviation]'
+    clearedDeviation:
+      type: array
+      description: >
+        'from [/input/cleared-deviation]'
+
+domain-controller:
+  type: object
+  description: '! simplified representation !'
+  properties:
+    deviating-object:
+      type: array
+      x-key: deviating-object
+      items:
+        type: object
+        description: >
+          'instantiate IF ( newDeviation.length>0
+                            AND [/domain-controller/deviating-object={mountName}/deviating-object]==null )
+          delete instance IF NOT [/domain-controller/deviating-object={mountName}/deviation].length>0 )'
+        properties:
+          deviating-object:
+            type: string
+            description: >
+              'while instantiation only from [mountName]'
+          deviation:
+            type: array
+            x-key: to-do-code
+            description: >
+              'from [deviation.push(...[newDeviation])]'
+            items:
+              type: object
+              description: >
+                delete instance IF ( to-do-code in [clearedDeviation=*/to-do-code] )'
+              properties:
+                to-do-code:
+                  type: string
+                input:
+                  type: object
+                  description: >
+                    'overwrite with values from [changedDeviation=*/input]'
+                input-hash-value:
+                  type: string
+                  description: >
+                    'overwrite with values from [changedDeviation=*/input-hash-value]'

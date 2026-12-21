@@ -18,7 +18,7 @@ database "OperationalDS" as OpDS
 requestor -> indServ: updatedMountName,\nCC
 activate indServ
   note over indServ
-    Reads function names for 
+    Reads function names for
       - createDeviceFunction
       - completeDeviceObjectFunction
       - measureHardwareFunction

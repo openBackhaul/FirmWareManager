@@ -189,8 +189,8 @@ domain-controller:
           - implementation-function
         properties:
           to-do-code:
-            type: integer
-            description: 'Unique and invariant code for identifying a divergence between OperationalDS and RunningDS. Values between 600 and 999 can be freely used and without harmonization for triggering ImplementationFunctions'
+            type: string
+            description: 'Unique and invariant code for identifying a divergence between OperationalDS and RunningDS'
           description:
             type: string
             description: 'Description of the ToDoCode. Internal codes: Meaningful description of the divergence; needed for understanding the mechanics of the application. External codes: Also used as ErrorMessage for addressing humans'
@@ -205,14 +205,15 @@ domain-controller:
         type: object
         required:
           - deviating-object
-          - deviation-list
+          - deviation
         properties:
           deviating-object:
             type: string
             description: 'Unique and invariant reference towards an entry in the list of Devices (OperationalDS). Identifies a Device in the OperationalDS that has at least one deviation from the RunningDS'
-          deviation-list:
+          deviation:
             type: array
-            description: 'Ordered array of deviations between OperationalDS and RunningDS identified for this object'
+            x-key: to-do-code
+            description: 'List of Deviations between OperationalDS and RunningDS at this DeviatingObject'
             items:
               type: object
               required:
@@ -226,6 +227,9 @@ domain-controller:
                 input:
                   type: object
                   description: 'Set of input parameters passed from Monitoring to Implementation'
+                input-hash-value:
+                  type: string
+                  description: 'SHA-256-Hash value of the input object'
                 log:
                   type: array
                   description: 'Ordered array of kinds of event that happened during resolving the deviation'
@@ -307,6 +311,8 @@ domain-controller:
                 - server
                 - source-uri
                 - file-name
+                - preceding-release
+                - minimum-release
               properties:
                 name:
                   type: string
@@ -323,6 +329,12 @@ domain-controller:
                 file-name:
                   type: string
                   description: 'Name of the file, which is to be downloaded'
+                preceding-release:
+                  type: string
+                  description: 'The precedingRelease creates a linear chain of consecutive releases of the same firmware component'
+                minimum-release:
+                  type: string
+                  description: 'The minimumRelease defines the most remote release that is allowed to be updated to this release in the chain of releases'
           device-model:
             type: array
             x-key: name

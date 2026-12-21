@@ -1,0 +1,160 @@
+@startuml p1ConsolidateDeviations
+skinparam responseMessageBelowArrow true
+
+title
+  p1ConsolidateDeviations
+end title
+
+participant "requestor\n(e.g. p1HandleDeviations)" as requestor
+participant "p1ConsolidateDeviations\n" as conDev
+participant "<i>calculateHashValueFunction</i>\n(e.g. p1CalculateHashValue)" as calcHash
+
+database "DomainController" as DC
+
+requestor -> conDev: mountName,\n[deviceDeviation]
+activate conDev
+  note over conDev
+    [currentDeviation]=[deviceDeviation]
+  end note
+
+  note over conDev
+    Sorting, aggregating, removing duplicates,
+    prioritizing or resolving dependencies
+    are currently not supported, therefore
+    [consolidatedDeviation]=[deviceDeviation]
+  end note
+
+  note over conDev
+    Initializes:
+    [documentedDeviation]=[]
+    [newDeviation]=[]
+    [lingeringDeviation]=[]
+    [changedDeviation]=[]
+    [clearedDeviation]=[]
+  end note
+
+  note over conDev
+    Reads [Deviation]
+    from DC
+  end note
+  conDev -> DC: mountName
+  activate DC
+  conDev <-- DC:[Deviation]
+  deactivate DC
+  note over conDev
+    [documentedDeviation].push(Deviation)
+  end note
+
+  note over conDev
+    Checks whether immediate
+    termination is possible
+  end note
+  note over conDev
+    IF ( [currentDeviation].length==0
+        AND [documentedDeviation].length==0 ):
+  end note
+  note left conDev
+    THEN {
+  end note
+  requestor <-- conDev: [consolidatedDeviation],\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
+  note left conDev
+    }
+  end note
+
+  note over conDev
+    Filters for new and
+    lingering deviations
+    in [currentDeviation]
+  end note
+  loop for each [currentDeviation]
+    note over conDev
+      Calculates inputHashValue
+    end note
+    conDev -> calcHash: currentDeviation/input
+    activate calcHash
+    conDev <-- calcHash: inputHashValue
+    deactivate calcHash
+    note over conDev
+      currentDeviation/input-hash-value
+        = inputHashValue
+    end note
+    note over conDev
+      IF currentDeviation/to-do-code
+        NOT in [documentedDeviation=*/to-do-code]:
+    end note
+    note right conDev
+      THEN {
+    end note
+    note right conDev
+      [newDeviation].push(currentDeviation)
+    end note
+    note right conDev
+      }
+    end note
+    note right conDev
+      ELSE {
+    end note
+    note right conDev
+      [lingeringDeviation].push(currentDeviation)
+    end note
+    note right conDev
+      }
+    end note
+  end loop
+
+  note over conDev
+    Filters for changed
+    deviations in
+    [lingeringDeviation]
+  end note
+  loop for each [lingeringDeviation]
+    note over conDev
+      newHashValue = 
+        lingeringDeviation/input-hash-value
+    end note
+    note over conDev
+      toDoCode =
+        lingeringDeviation/to-do-code
+    end note
+    note over conDev
+      oldHashValue = 
+        documentedDeviation={toDoCode}/input-hash-value
+    end note
+    note over conDev
+      IF newHashValue != oldHashValue:
+    end note
+    note right conDev
+      THEN {
+    end note
+    note right conDev
+      [changedDeviation].push(lingeringDeviation)
+    end note
+    note right conDev
+      }
+    end note
+  end loop
+
+  note over conDev
+    Filters for cleared
+    deviations in
+    [documentedDeviation]
+  end note
+  loop for each [documentedDeviation]
+    note over conDev
+      IF documentedDeviation/to-do-code
+        NOT in [currentDeviation=*/to-do-code]:
+    end note
+    note right conDev
+      THEN {
+    end note
+    note right conDev
+      [clearedDeviation].push(documentedDeviation)
+    end note
+    note right conDev
+      }
+    end note
+  end loop
+requestor <-- conDev: [consolidatedDeviation],\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
+deactivate conDev
+
+@enduml

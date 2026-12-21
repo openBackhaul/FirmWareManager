@@ -1,7 +1,7 @@
 # Information Structure
 
 The development of the information structure of the FWM is driven by Papyrus class diagram (master).  
-The OpenAPI like representation is generated from the Papyrus class diagram.  
+The OpenAPI like representation is generated from an export of the Papyrus class diagram.  
 The individual interface.yaml and variables.yaml files have to consolidate into the OpenAPI like representation.  
 
 ## Papyrus Class Diagram
@@ -50,3 +50,9 @@ Update the data tree in informationStructure.yaml from the information documente
 Regard the structure defined by the existing examples in informationStructure.yaml.
 Transfer the exact wording from the FirmWareManager.uml to the description statements in the informationStructure.yaml, except for the ". Pattern:" that shall be transferred into separate pattern statements.
 ```
+
+## PlantUml
+
+The PlantUml representation of the FirmWareManager information structure has been created for experimental purposes.  
+
+> It is not part of the official specification.  

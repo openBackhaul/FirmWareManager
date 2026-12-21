@@ -1,0 +1,59 @@
+consolidateDeviations:
+  type: object
+  required:
+    - mountName
+    - deviceDeviation
+  properties:
+    mountName:
+      type: string
+      description: >
+        'from [/input/mount-name]'
+    deviceDeviation:
+      type: array
+      description: >
+        'from [/input/device-deviation]'
+
+    currentDeviation:
+      type: array
+      x-key: to-do-code
+      description: >
+        '! simplified representation !
+        initialized from deviceDeviation'
+      items:
+        type: object
+        properties:
+          input:
+            type: object
+          input-hash-value:
+            type: string
+            description: >
+              'from [/_calculateHashValueFunctionName_/output/]'
+    consolidatedDeviation:
+      type: array
+      description: >
+        'from deviceDeviation'
+    documentedDeviation:
+      type: array
+      description: >
+        'initialized from []
+        from [documentedDeviation.push(...[/domain-controller/deviating-object={mountName}/deviation])]'
+    newDeviation:
+      type: array
+      description: >
+        'initialized from []
+        from [newDeviation.push(...[currentDeviation=i]) IF [currentDeviation=i/to-do-code] NOT in [documentedDeviation=*/to-do-code]]'
+    lingeringDeviation:
+      type: array
+      description: >
+        'initialized from []
+        from [lingeringDeviation.push(...[currentDeviation=i]) IF [currentDeviation=i/to-do-code] in [documentedDeviation=*/to-do-code]]'
+    changedDeviation:
+      type: array
+      description: >
+        'initialized from []
+        from [changedDeviation.push(...[lingeringDeviation=i]) IF [lingeringDeviation=i/input-hash-value] != [documentedDeviation=i/input-hash-value]]'
+    clearedDeviation:
+      type: array
+      description: >
+        'initialized from []
+        from [clearedDeviation.push(...[documentedDeviation=i]) IF [documentedDeviation=i/to-do-code] NOT in [currentDeviation=*/to-do-code]]'

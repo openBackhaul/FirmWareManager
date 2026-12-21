@@ -1,0 +1,118 @@
+@startuml p1MonitorDevice
+skinparam responseMessageBelowArrow true
+
+title
+  p1MonitorDevice
+end title
+
+participant "requestor\n" as requestor
+participant "p1MonitorDevice\n" as monDev
+participant "<i>specificMonitoringFunction</i>\n(e.g. p1MonitorSingleFirmware,\np1MonitorSeparatedAppToo,\np1MonitorSeparatedNpuRauToo,\np1MonitorSeparatedBootWebOduToo)" as specMon
+participant "<i>handleDeviationsFunction</i>\n(e.g. p1HandleDeviations)" as handleDev
+
+database "OperationalDS" as OpDS
+database "RunningDS" as RunDS
+database "DomainController" as DC
+
+requestor -> monDev: mountName
+activate monDev
+
+  note over monDev
+    Reads deviceModelName
+    from OperationalDS:Device
+  end note
+  monDev -> OpDS: mountName
+  activate OpDS
+  monDev <-- OpDS: deviceModelName
+  deactivate OpDS
+
+  note over monDev
+    Reads firmwareStructure
+    from DeviceModel
+  end note
+  monDev -> RunDS: deviceModelName
+  activate RunDS
+  monDev <-- RunDS: firmwareStructure
+  deactivate RunDS
+  note over monDev
+    Checks, whether DeviceModel
+    and firmwareStructure are defined
+  end note
+  note over monDev
+    IF firmwareStructure==null:
+  end note
+  note left monDev
+    THEN {
+  end note
+  requestor <-- monDev: ok
+  note left monDev
+    }
+  end note
+
+  note over monDev
+    Reads function name of
+    firmwareStructure specific
+    monitoring function from
+    Parameters
+  end note
+  monDev -> DC: firmwareStructure
+  activate DC
+  monDev <-- DC: specificMonitoringFunctionName
+  deactivate DC
+  note over monDev
+    Checks, whether a
+    specificMonitoringFunctionName
+    is given in Parameters
+  end note
+  note over monDev
+    IF ( specificMonitoringFunctionName==null
+        OR specificMonitoringFunctionName=="" ):
+  end note
+  note left monDev
+    THEN {
+  end note
+  requestor <-- monDev: ok
+  note left monDev
+    }
+  end note
+
+  note over monDev
+    Reads function name of
+    handleDeviationsFunction
+    from Parameters
+  end note
+  monDev -> DC
+  activate DC
+  monDev <-- DC: handleDeviationsFunctionName
+  deactivate DC
+
+  note over monDev
+    [deviceDeviation] = []
+  end note
+
+  monDev -> specMon: mountName
+  activate specMon
+    note over specMon
+      Executes firmwareStructure
+      specific analysisFunctions
+    end note
+  monDev <-- specMon: [fwStrSpecDeviation]
+  deactivate specMon
+
+  note over monDev
+    [deviceDeviation].push(...[fwStrSpecDeviation])
+  end note
+
+  monDev -> handleDev: mountName, [deviceDeviation]
+  activate handleDev
+    note over handleDev
+      Documents and
+      notifies deviations
+    end note
+  monDev <-- handleDev: ok
+  deactivate handleDev
+
+requestor <-- monDev: ok
+deactivate monDev
+
+@enduml

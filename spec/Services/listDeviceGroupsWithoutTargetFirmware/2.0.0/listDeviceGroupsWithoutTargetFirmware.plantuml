@@ -28,7 +28,7 @@ activate indServ
         ([targetApplicationFirmwareList].length > 0) OR
         ([targetBootFirmwareList].length > 0) OR
         ([targetWebServerList].length > 0)
-      )  
+      )
     end note
     note left indServ
       THEN {

@@ -98,13 +98,19 @@
           </eAnnotations>
           <ownedEnd xmi:type="uml:Property" xmi:id="_4I23wLzmEfG8wPZmTF6O_Q" name="todolist" type="_jipowLzmEfG8wPZmTF6O_Q" association="_4IhgkLzmEfG8wPZmTF6O_Q"/>
         </packagedElement>
-        <packagedElement xmi:type="uml:Association" xmi:id="_67TCMNz7EfGod4LyeL6OgQ" name="&lt;&lt;key>> toDoCode" memberEnd="_67U3YNz7EfGod4LyeL6OgQ _67YhwNz7EfGod4LyeL6OgQ">
-          <eAnnotations xmi:type="ecore:EAnnotation" xmi:id="_67UQUNz7EfGod4LyeL6OgQ" source="org.eclipse.papyrus">
-            <details xmi:type="ecore:EStringToStringMapEntry" xmi:id="_67UQUdz7EfGod4LyeL6OgQ" key="nature" value="UML_Nature"/>
+        <packagedElement xmi:type="uml:Association" xmi:id="_E0__MPSKEfGUkrsReWGqNA" name="deviation" memberEnd="_E0__M_SKEfGUkrsReWGqNA _E1BNUfSKEfGUkrsReWGqNA">
+          <eAnnotations xmi:type="ecore:EAnnotation" xmi:id="_E0__MfSKEfGUkrsReWGqNA" source="org.eclipse.papyrus">
+            <details xmi:type="ecore:EStringToStringMapEntry" xmi:id="_E0__MvSKEfGUkrsReWGqNA" key="nature" value="UML_Nature"/>
           </eAnnotations>
-          <ownedEnd xmi:type="uml:Property" xmi:id="_67YhwNz7EfGod4LyeL6OgQ" name="deviationtype" type="_NWWTINz6EfGod4LyeL6OgQ" association="_67TCMNz7EfGod4LyeL6OgQ">
-            <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_C2QGkNz8EfGod4LyeL6OgQ"/>
-            <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_C2R7wNz8EfGod4LyeL6OgQ" value="*"/>
+          <ownedEnd xmi:type="uml:Property" xmi:id="_E1BNUfSKEfGUkrsReWGqNA" name="deviatingobject" type="_jipowLzmEfG8wPZmTF6O_Q" association="_E0__MPSKEfGUkrsReWGqNA"/>
+        </packagedElement>
+        <packagedElement xmi:type="uml:Association" xmi:id="_a4RUAPSIEfGUkrsReWGqNA" name="&lt;&lt;key>> toDoCode" memberEnd="_a4SiIvSIEfGUkrsReWGqNA _a4ZP0PSIEfGUkrsReWGqNA">
+          <eAnnotations xmi:type="ecore:EAnnotation" xmi:id="_a4SiIPSIEfGUkrsReWGqNA" source="org.eclipse.papyrus">
+            <details xmi:type="ecore:EStringToStringMapEntry" xmi:id="_a4SiIfSIEfGUkrsReWGqNA" key="nature" value="UML_Nature"/>
+          </eAnnotations>
+          <ownedEnd xmi:type="uml:Property" xmi:id="_a4ZP0PSIEfGUkrsReWGqNA" name="deviation" type="_SZfJ0PSIEfGUkrsReWGqNA" association="_a4RUAPSIEfGUkrsReWGqNA">
+            <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_i_t8QPSIEfGUkrsReWGqNA"/>
+            <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_jAUZMPSIEfGUkrsReWGqNA" value="*"/>
           </ownedEnd>
         </packagedElement>
         <packagedElement xmi:type="uml:Association" xmi:id="_Q7M4EJcsEfGarpAJ9uU5dg" name="networkControlDomain" memberEnd="_Q7NfIpcsEfGarpAJ9uU5dg _Q7OtQJcsEfGarpAJ9uU5dg">
@@ -116,6 +122,25 @@
       </packagedElement>
       <packagedElement xmi:type="uml:Package" xmi:id="_h7JWYJSMEfGarpAJ9uU5dg" name="Diagrams">
         <ownedComment xmi:type="uml:Comment" xmi:id="_cSVscLcKEfGugp3kck48_g"/>
+        <packagedElement xmi:type="uml:Class" xmi:id="_SZfJ0PSIEfGUkrsReWGqNA" name="Deviation">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_a4SiIvSIEfGUkrsReWGqNA" name="_toDoCode" type="_YusL4JSiEfGarpAJ9uU5dg" aggregation="shared" association="_a4RUAPSIEfGUkrsReWGqNA">
+            <ownedComment xmi:type="uml:Comment" xmi:id="_xfKBUPSIEfGUkrsReWGqNA" annotatedElement="_a4SiIvSIEfGUkrsReWGqNA">
+              <body>Unique and invariant reference towards the ToDoCode definition for resolving the deviation</body>
+            </ownedComment>
+          </ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_JPRAgPSJEfGUkrsReWGqNA" name="input" type="_SxFrQNz_EfGod4LyeL6OgQ" isUnique="false">
+            <ownedComment xmi:type="uml:Comment" xmi:id="_JPRAgfSJEfGUkrsReWGqNA" annotatedElement="_JPRAgPSJEfGUkrsReWGqNA">
+              <body>Set of input parameters passed from Monitoring to Implementation</body>
+            </ownedComment>
+          </ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_JPaxgPSJEfGUkrsReWGqNA" name="log" type="_cdZ4MN0CEfGod4LyeL6OgQ" isOrdered="true" isUnique="false">
+            <ownedComment xmi:type="uml:Comment" xmi:id="_JPaxgfSJEfGUkrsReWGqNA" annotatedElement="_JPaxgPSJEfGUkrsReWGqNA">
+              <body>Ordered array of kinds of event that happened during resolving the deviation</body>
+            </ownedComment>
+            <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_JPaxgvSJEfGUkrsReWGqNA"/>
+            <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_JPaxg_SJEfGUkrsReWGqNA" value="*"/>
+          </ownedAttribute>
+        </packagedElement>
       </packagedElement>
       <packagedElement xmi:type="uml:Package" xmi:id="_OdJFkJSMEfGarpAJ9uU5dg" name="ObjectClasses">
         <packagedElement xmi:type="uml:Class" xmi:id="_LfgvAHe9EfGlWY1xE4O3hg" name="DomainController">
@@ -335,9 +360,9 @@
         <packagedElement xmi:type="uml:Class" xmi:id="_YusL4JSiEfGarpAJ9uU5dg" name="ToDoCode">
           <ownedAttribute xmi:type="uml:Property" xmi:id="_CvyPIJSjEfGarpAJ9uU5dg" name="toDoCode" isReadOnly="true">
             <ownedComment xmi:type="uml:Comment" xmi:id="_CvyPIZSjEfGarpAJ9uU5dg" annotatedElement="_CvyPIJSjEfGarpAJ9uU5dg">
-              <body>Unique and invariant code for identifying a divergence between OperationalDS and RunningDS. Values between 600 and 999 can be freely used and without harmonization for triggering ImplementationFunctions</body>
+              <body>Unique and invariant code for identifying a divergence between OperationalDS and RunningDS</body>
             </ownedComment>
-            <type xmi:type="uml:PrimitiveType" href="pathmap://UML_LIBRARIES/UMLPrimitiveTypes.library.uml#Integer"/>
+            <type xmi:type="uml:PrimitiveType" href="pathmap://UML_LIBRARIES/UMLPrimitiveTypes.library.uml#String"/>
           </ownedAttribute>
           <ownedAttribute xmi:type="uml:Property" xmi:id="_v4AQ0JSiEfGarpAJ9uU5dg" name="description" isUnique="false">
             <ownedComment xmi:type="uml:Comment" xmi:id="_v4AQ0ZSiEfGarpAJ9uU5dg" annotatedElement="_v4AQ0JSiEfGarpAJ9uU5dg">
@@ -359,12 +384,12 @@
               <body>Unique and invariant reference towards an entry in the list of Devices (OperationalDS). Identifies a Device in the OperationalDS that has at least one deviation from the RunningDS</body>
             </ownedComment>
           </ownedAttribute>
-          <ownedAttribute xmi:type="uml:Property" xmi:id="_9scwoNz6EfGod4LyeL6OgQ" name="deviationList" type="_NWWTINz6EfGod4LyeL6OgQ" isOrdered="true" isUnique="false">
-            <ownedComment xmi:type="uml:Comment" xmi:id="_9scwodz6EfGod4LyeL6OgQ" annotatedElement="_9scwoNz6EfGod4LyeL6OgQ">
-              <body>Ordered array of deviations between OperationalDS and RunningDS identified for this object</body>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_E0__M_SKEfGUkrsReWGqNA" name="_deviation" type="_SZfJ0PSIEfGUkrsReWGqNA" aggregation="composite" association="_E0__MPSKEfGUkrsReWGqNA">
+            <ownedComment xmi:type="uml:Comment" xmi:id="_bGIe8PSKEfGUkrsReWGqNA" annotatedElement="_E0__M_SKEfGUkrsReWGqNA">
+              <body>List of Deviations between OperationalDS and RunningDS at this DeviatingObject</body>
             </ownedComment>
-            <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_vXb9cNz7EfGod4LyeL6OgQ"/>
-            <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_vXjSMNz7EfGod4LyeL6OgQ" value="*"/>
+            <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_Hh64cPSKEfGUkrsReWGqNA"/>
+            <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_Hh_J4PSKEfGUkrsReWGqNA" value="*"/>
           </ownedAttribute>
         </packagedElement>
       </packagedElement>
@@ -402,25 +427,6 @@
           <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="_v4vBcpx1EfGVBaRc8l0nOQ" name="engineering"/>
           <ownedLiteral xmi:type="uml:EnumerationLiteral" xmi:id="_v4vBc5x1EfGVBaRc8l0nOQ" name="user"/>
         </packagedElement>
-        <packagedElement xmi:type="uml:DataType" xmi:id="_NWWTINz6EfGod4LyeL6OgQ" name="DeviationType">
-          <ownedAttribute xmi:type="uml:Property" xmi:id="_67U3YNz7EfGod4LyeL6OgQ" name="_toDoCode" type="_YusL4JSiEfGarpAJ9uU5dg" aggregation="shared" association="_67TCMNz7EfGod4LyeL6OgQ">
-            <ownedComment xmi:type="uml:Comment" xmi:id="_FxKtoNz-EfGod4LyeL6OgQ" annotatedElement="_67U3YNz7EfGod4LyeL6OgQ">
-              <body>Unique and invariant reference towards the ToDoCode definition for resolving the deviation</body>
-            </ownedComment>
-          </ownedAttribute>
-          <ownedAttribute xmi:type="uml:Property" xmi:id="_OjS1INz_EfGod4LyeL6OgQ" name="input" type="_SxFrQNz_EfGod4LyeL6OgQ" isUnique="false">
-            <ownedComment xmi:type="uml:Comment" xmi:id="_OjS1Idz_EfGod4LyeL6OgQ" annotatedElement="_OjS1INz_EfGod4LyeL6OgQ">
-              <body>Set of input parameters passed from Monitoring to Implementation</body>
-            </ownedComment>
-          </ownedAttribute>
-          <ownedAttribute xmi:type="uml:Property" xmi:id="_owRtIN0EEfGod4LyeL6OgQ" name="log" type="_cdZ4MN0CEfGod4LyeL6OgQ" isOrdered="true" isUnique="false">
-            <ownedComment xmi:type="uml:Comment" xmi:id="_owRtId0EEfGod4LyeL6OgQ" annotatedElement="_owRtIN0EEfGod4LyeL6OgQ">
-              <body>Ordered array of kinds of event that happened during resolving the deviation</body>
-            </ownedComment>
-            <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_uBQekN0EEfGod4LyeL6OgQ"/>
-            <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_uBQekd0EEfGod4LyeL6OgQ" value="*"/>
-          </ownedAttribute>
-        </packagedElement>
         <packagedElement xmi:type="uml:DataType" xmi:id="_SxFrQNz_EfGod4LyeL6OgQ" name="InputType"/>
         <packagedElement xmi:type="uml:DataType" xmi:id="_cdZ4MN0CEfGod4LyeL6OgQ" name="EntryType">
           <ownedAttribute xmi:type="uml:Property" xmi:id="_giLfwN0DEfGod4LyeL6OgQ" name="eventKind" isUnique="false">
@@ -447,9 +453,8 @@
         <packagedElement xmi:type="uml:Usage" xmi:id="_N8ec8JSWEfGarpAJ9uU5dg" client="_oJXPUJSQEfGarpAJ9uU5dg" supplier="_h7JWYJSMEfGarpAJ9uU5dg"/>
         <packagedElement xmi:type="uml:Usage" xmi:id="_y9NCkJx2EfGVBaRc8l0nOQ" client="_l9fD0Jx2EfGVBaRc8l0nOQ" supplier="_h7JWYJSMEfGarpAJ9uU5dg"/>
         <packagedElement xmi:type="uml:Usage" xmi:id="_nYOjcLWkEfGugp3kck48_g" client="_LfgvAHe9EfGlWY1xE4O3hg" supplier="_h7JWYJSMEfGarpAJ9uU5dg"/>
-        <packagedElement xmi:type="uml:Usage" xmi:id="_f7APMNz8EfGod4LyeL6OgQ" client="_jipowLzmEfG8wPZmTF6O_Q" supplier="_NWWTINz6EfGod4LyeL6OgQ"/>
-        <packagedElement xmi:type="uml:Usage" xmi:id="_C0gLYN0CEfGod4LyeL6OgQ" client="_NWWTINz6EfGod4LyeL6OgQ" supplier="_SxFrQNz_EfGod4LyeL6OgQ"/>
-        <packagedElement xmi:type="uml:Abstraction" xmi:id="_I7RN8N0FEfGod4LyeL6OgQ" client="_NWWTINz6EfGod4LyeL6OgQ" supplier="_cdZ4MN0CEfGod4LyeL6OgQ"/>
+        <packagedElement xmi:type="uml:Usage" xmi:id="_C0gLYN0CEfGod4LyeL6OgQ" client="_SZfJ0PSIEfGUkrsReWGqNA" supplier="_h7JWYJSMEfGarpAJ9uU5dg"/>
+        <packagedElement xmi:type="uml:Usage" xmi:id="_mT7-sPSLEfGUkrsReWGqNA" client="_SZfJ0PSIEfGUkrsReWGqNA" supplier="_cdZ4MN0CEfGod4LyeL6OgQ"/>
       </packagedElement>
     </packagedElement>
     <packagedElement xmi:type="uml:Package" xmi:id="_gsXH4JclEfGarpAJ9uU5dg" name="NetworkControlDomain">
@@ -489,6 +494,18 @@
             <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_2-O34JhsEfGarpAJ9uU5dg"/>
             <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_2-c6UJhsEfGarpAJ9uU5dg" value="*"/>
           </ownedEnd>
+        </packagedElement>
+        <packagedElement xmi:type="uml:Association" xmi:id="_WAKowPPcEfGrB7LEnMrysw" name="&lt;&lt;experimental>> precedingRelease" memberEnd="_WANFAPPcEfGrB7LEnMrysw _WATysPPcEfGrB7LEnMrysw">
+          <eAnnotations xmi:type="ecore:EAnnotation" xmi:id="_WAL24PPcEfGrB7LEnMrysw" source="org.eclipse.papyrus">
+            <details xmi:type="ecore:EStringToStringMapEntry" xmi:id="_WAMd8PPcEfGrB7LEnMrysw" key="nature" value="UML_Nature"/>
+          </eAnnotations>
+          <ownedEnd xmi:type="uml:Property" xmi:id="_WATysPPcEfGrB7LEnMrysw" name="firmwareresource" type="_qyDVsJf6EfGarpAJ9uU5dg" association="_WAKowPPcEfGrB7LEnMrysw"/>
+        </packagedElement>
+        <packagedElement xmi:type="uml:Association" xmi:id="_7wtBIPOtEfGrB7LEnMrysw" name="&lt;&lt;experimental>> minimumRelease" memberEnd="_7w-G4POtEfGrB7LEnMrysw _7xdPEPOtEfGrB7LEnMrysw">
+          <eAnnotations xmi:type="ecore:EAnnotation" xmi:id="_7w7DkPOtEfGrB7LEnMrysw" source="org.eclipse.papyrus">
+            <details xmi:type="ecore:EStringToStringMapEntry" xmi:id="_7w8RsPOtEfGrB7LEnMrysw" key="nature" value="UML_Nature"/>
+          </eAnnotations>
+          <ownedEnd xmi:type="uml:Property" xmi:id="_7xdPEPOtEfGrB7LEnMrysw" name="firmwareresource" type="_qyDVsJf6EfGarpAJ9uU5dg" association="_7wtBIPOtEfGrB7LEnMrysw"/>
         </packagedElement>
         <packagedElement xmi:type="uml:Association" xmi:id="_0T5bwJhwEfGarpAJ9uU5dg" name="defaultDeviceGroup" memberEnd="_0T_iYZhwEfGarpAJ9uU5dg _0T_iZJhwEfGarpAJ9uU5dg">
           <eAnnotations xmi:type="ecore:EAnnotation" xmi:id="_0T5bwZhwEfGarpAJ9uU5dg" source="org.eclipse.papyrus">
@@ -562,7 +579,11 @@
         </packagedElement>
         <packagedElement xmi:type="uml:Abstraction" xmi:id="_wfPDcL10EfG8wPZmTF6O_Q" client="_xudFEL1zEfG8wPZmTF6O_Q" supplier="_KzOCoJcrEfGarpAJ9uU5dg"/>
       </packagedElement>
-      <packagedElement xmi:type="uml:Package" xmi:id="_Vu67MJcrEfGarpAJ9uU5dg" name="Diagrams"/>
+      <packagedElement xmi:type="uml:Package" xmi:id="_Vu67MJcrEfGarpAJ9uU5dg" name="Diagrams">
+        <ownedComment xmi:type="uml:Comment" xmi:id="_C_T9IO4tEfGrB7LEnMrysw">
+          <body>Potentiell wird hier auch noch die UUID des FirmwareComponent Objektes benötigt um den activateFirmwareComponent RPC auslösen zu können</body>
+        </ownedComment>
+      </packagedElement>
       <packagedElement xmi:type="uml:Package" xmi:id="_2fn_4JclEfGarpAJ9uU5dg" name="ObjectClasses">
         <packagedElement xmi:type="uml:Class" xmi:id="_Etx48JcsEfGarpAJ9uU5dg" name="NetworkControlDomain">
           <ownedAttribute xmi:type="uml:Property" xmi:id="_UtcTQJcvEfGarpAJ9uU5dg" name="storage" type="_9iFm8JcuEfGarpAJ9uU5dg" isReadOnly="true">
@@ -670,6 +691,18 @@
             </ownedComment>
             <type xmi:type="uml:PrimitiveType" href="pathmap://UML_LIBRARIES/UMLPrimitiveTypes.library.uml#String"/>
           </ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_WANFAPPcEfGrB7LEnMrysw" name="_precedingRelease" type="_qyDVsJf6EfGarpAJ9uU5dg" isUnique="false" aggregation="shared" association="_WAKowPPcEfGrB7LEnMrysw">
+            <ownedComment xmi:type="uml:Comment" xmi:id="_u85WoPPdEfGrB7LEnMrysw" annotatedElement="_WANFAPPcEfGrB7LEnMrysw">
+              <body>The precedingRelease creates a linear chain of consecutive releases of the same firmware component</body>
+            </ownedComment>
+          </ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_7w-G4POtEfGrB7LEnMrysw" name="_minimumRelease" type="_qyDVsJf6EfGarpAJ9uU5dg" isUnique="false" aggregation="shared" association="_7wtBIPOtEfGrB7LEnMrysw">
+            <ownedComment xmi:type="uml:Comment" xmi:id="_YC65kPOuEfGrB7LEnMrysw" annotatedElement="_7w-G4POtEfGrB7LEnMrysw">
+              <body>The minimumRelease defines the most remote release that is allowed to be updated to this release in the chain of releases</body>
+            </ownedComment>
+            <lowerValue xmi:type="uml:LiteralInteger" xmi:id="__0UAgPOtEfGrB7LEnMrysw" value="1"/>
+            <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="__0UAgfOtEfGrB7LEnMrysw" value="1"/>
+          </ownedAttribute>
         </packagedElement>
         <packagedElement xmi:type="uml:Class" xmi:id="_pPcpkJfxEfGarpAJ9uU5dg" name="DeviceModel">
           <ownedAttribute xmi:type="uml:Property" xmi:id="_LXyA0JfyEfGarpAJ9uU5dg" name="name" isUnique="false">
@@ -683,7 +716,7 @@
               <body>Invariant definition of the combination of activatable firmware components</body>
             </ownedComment>
           </ownedAttribute>
-          <ownedAttribute xmi:type="uml:Property" xmi:id="_0T_iYZhwEfGarpAJ9uU5dg" name="_defaultDeviceGroup" type="_wO6R4Jf4EfGarpAJ9uU5dg" isUnique="false" isReadOnly="true" association="_0T5bwJhwEfGarpAJ9uU5dg">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_0T_iYZhwEfGarpAJ9uU5dg" name="_defaultDeviceGroup" type="_wO6R4Jf4EfGarpAJ9uU5dg" isUnique="false" isReadOnly="true" aggregation="shared" association="_0T5bwJhwEfGarpAJ9uU5dg">
             <ownedComment xmi:type="uml:Comment" xmi:id="_TpC5sJhxEfGarpAJ9uU5dg" annotatedElement="_0T_iYZhwEfGarpAJ9uU5dg">
               <body>Reference to the grouping of all devices of this type that have not been willingly assigned to a specific group</body>
             </ownedComment>
@@ -922,7 +955,7 @@
           </ownedAttribute>
           <ownedAttribute xmi:type="uml:Property" xmi:id="_zP1hVpyPEfGVBaRc8l0nOQ" name="status" type="_if2sgJcqEfGarpAJ9uU5dg" isUnique="false">
             <ownedComment xmi:type="uml:Comment" xmi:id="_zP1hV5yPEfGVBaRc8l0nOQ" annotatedElement="_zP1hVpyPEfGVBaRc8l0nOQ">
-              <body>Status of the firmware. It is the administrative state in RunningDS and the operational state in OperationalDS</body>
+              <body>Activation state that shall be set for this firmware at all devices of this group in RunningDS</body>
             </ownedComment>
           </ownedAttribute>
         </packagedElement>
@@ -1341,25 +1374,13 @@
   <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_xH4CkMPcEfG8wPZmTF6O_Q" base_Property="_xH1mUMPcEfG8wPZmTF6O_Q" attributeValueChangeNotification="NO"/>
   <OpenModel_Profile:OpenModelAttribute xmi:id="_xH2NYMPcEfG8wPZmTF6O_Q" base_StructuralFeature="_xH1mUMPcEfG8wPZmTF6O_Q"/>
   <OpenModel_Profile:O xmi:id="_zDXpcMPdEfG8wPZmTF6O_Q" base_Element="_xH1mUMPcEfG8wPZmTF6O_Q"/>
-  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_9scwotz6EfGod4LyeL6OgQ" base_Property="_9scwoNz6EfGod4LyeL6OgQ" attributeValueChangeNotification="NO"/>
-  <OpenModel_Profile:OpenModelAttribute xmi:id="_9sd-wNz6EfGod4LyeL6OgQ" base_StructuralFeature="_9scwoNz6EfGod4LyeL6OgQ"/>
-  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_67VecNz7EfGod4LyeL6OgQ" base_Property="_67U3YNz7EfGod4LyeL6OgQ" writeAllowed="CREATE_ONLY" attributeValueChangeNotification="NO"/>
-  <OpenModel_Profile:OpenModelAttribute xmi:id="_67WFgNz7EfGod4LyeL6OgQ" base_StructuralFeature="_67U3YNz7EfGod4LyeL6OgQ" isInvariant="true"/>
-  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_67Yhwdz7EfGod4LyeL6OgQ" base_Property="_67YhwNz7EfGod4LyeL6OgQ"/>
-  <OpenModel_Profile:OpenModelAttribute xmi:id="_67Yhwtz7EfGod4LyeL6OgQ" base_StructuralFeature="_67YhwNz7EfGod4LyeL6OgQ"/>
-  <OpenModel_Profile:Obsolete xmi:id="_jlRhgNz8EfGod4LyeL6OgQ" base_Element="_f7APMNz8EfGod4LyeL6OgQ"/>
   <OpenInterfaceModel_Profile:OpenInterfaceModelClass xmi:id="_jivIULzmEfG8wPZmTF6O_Q" objectCreationNotification="NO" objectDeletionNotification="NO" base_Class="_jipowLzmEfG8wPZmTF6O_Q"/>
   <OpenModel_Profile:OpenModelClass xmi:id="_jissELzmEfG8wPZmTF6O_Q" base_Class="_jipowLzmEfG8wPZmTF6O_Q"/>
-  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_OjS1Itz_EfGod4LyeL6OgQ" base_Property="_OjS1INz_EfGod4LyeL6OgQ" writeAllowed="CREATE_ONLY" attributeValueChangeNotification="NO"/>
-  <OpenModel_Profile:OpenModelAttribute xmi:id="_OjS1I9z_EfGod4LyeL6OgQ" base_StructuralFeature="_OjS1INz_EfGod4LyeL6OgQ" isInvariant="true"/>
   <OpenModel_Profile:Obsolete xmi:id="_FSU4sN0CEfGod4LyeL6OgQ" base_Element="_C0gLYN0CEfGod4LyeL6OgQ"/>
   <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_giLfwt0DEfGod4LyeL6OgQ" base_Property="_giLfwN0DEfGod4LyeL6OgQ" writeAllowed="CREATE_ONLY" attributeValueChangeNotification="NO"/>
   <OpenModel_Profile:OpenModelAttribute xmi:id="_giLfw90DEfGod4LyeL6OgQ" base_StructuralFeature="_giLfwN0DEfGod4LyeL6OgQ" isInvariant="true"/>
   <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_giLfxt0DEfGod4LyeL6OgQ" base_Property="_giLfxN0DEfGod4LyeL6OgQ" attributeValueChangeNotification="NO"/>
   <OpenModel_Profile:OpenModelAttribute xmi:id="_giLfx90DEfGod4LyeL6OgQ" base_StructuralFeature="_giLfxN0DEfGod4LyeL6OgQ"/>
-  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_owRtIt0EEfGod4LyeL6OgQ" base_Property="_owRtIN0EEfGod4LyeL6OgQ" writeAllowed="CREATE_ONLY" attributeValueChangeNotification="NO"/>
-  <OpenModel_Profile:OpenModelAttribute xmi:id="_owS7QN0EEfGod4LyeL6OgQ" base_StructuralFeature="_owRtIN0EEfGod4LyeL6OgQ" isInvariant="true"/>
-  <OpenModel_Profile:Obsolete xmi:id="_ORwKcN0FEfGod4LyeL6OgQ" base_Element="_I7RN8N0FEfGod4LyeL6OgQ"/>
   <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_EwDVQt0GEfGod4LyeL6OgQ" base_Property="_EwDVQN0GEfGod4LyeL6OgQ" attributeValueChangeNotification="NO" bitLength="LENGTH_32_BIT"/>
   <OpenModel_Profile:OpenModelAttribute xmi:id="_EwDVQ90GEfGod4LyeL6OgQ" base_StructuralFeature="_EwDVQN0GEfGod4LyeL6OgQ"/>
   <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_6euK0N8zEfGt3ojICS2a4A" base_Property="_6erukN8zEfGt3ojICS2a4A" writeAllowed="CREATE_ONLY" attributeValueChangeNotification="NO"/>
@@ -1367,8 +1388,6 @@
   <OpenModel_Profile:Obsolete xmi:id="_sT9DUN81EfGt3ojICS2a4A" base_Element="_olGzAN81EfGt3ojICS2a4A"/>
   <OpenInterfaceModel_Profile:OpenInterfaceModelClass xmi:id="_3j_6sOAmEfGt3ojICS2a4A" base_Class="_3j_ToOAmEfGt3ojICS2a4A"/>
   <OpenModel_Profile:OpenModelClass xmi:id="_3kAhwOAmEfGt3ojICS2a4A" base_Class="_3j_ToOAmEfGt3ojICS2a4A"/>
-  <OpenModel_Profile:OpenModelAttribute xmi:id="_3kAhweAmEfGt3ojICS2a4A" base_StructuralFeature="_3j_ToeAmEfGt3ojICS2a4A" support="CONDITIONAL" condition="In RunningDS just to be represented if deviceModel known."/>
-  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_3kBv4OAmEfGt3ojICS2a4A" base_Property="_3j_ToeAmEfGt3ojICS2a4A" attributeValueChangeNotification="NO"/>
   <OpenInterfaceModel_Profile:OpenInterfaceModelClass xmi:id="_3kGoYOAmEfGt3ojICS2a4A" base_Class="_3kGBUOAmEfGt3ojICS2a4A"/>
   <OpenModel_Profile:OpenModelClass xmi:id="_3kGoYeAmEfGt3ojICS2a4A" base_Class="_3kGBUOAmEfGt3ojICS2a4A"/>
   <OpenModel_Profile:OpenModelAttribute xmi:id="_3kGoYuAmEfGt3ojICS2a4A" base_StructuralFeature="_3kGBUeAmEfGt3ojICS2a4A" support="CONDITIONAL" condition="In RunningDS just to be represented if deviceModel known."/>
@@ -1425,4 +1444,34 @@
   <OpenModel_Profile:Specify xmi:id="_TQt8kOArEfGt3ojICS2a4A" base_Abstraction="_-De_QOApEfGt3ojICS2a4A">
     <target>/DomainController/NetworkControlDomain/DeviceGroup</target>
   </OpenModel_Profile:Specify>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_3kBv4OAmEfGt3ojICS2a4A" base_Property="_3j_ToeAmEfGt3ojICS2a4A" attributeValueChangeNotification="NO"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_3kAhweAmEfGt3ojICS2a4A" base_StructuralFeature="_3j_ToeAmEfGt3ojICS2a4A" support="CONDITIONAL" condition="In RunningDS just to be represented if deviceModel known."/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_7w_VAPOtEfGrB7LEnMrysw" base_Property="_7w-G4POtEfGrB7LEnMrysw" attributeValueChangeNotification="NO"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_7xMwYPOtEfGrB7LEnMrysw" base_StructuralFeature="_7w-G4POtEfGrB7LEnMrysw"/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_7xdPEfOtEfGrB7LEnMrysw" base_Property="_7xdPEPOtEfGrB7LEnMrysw"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_7xd2IPOtEfGrB7LEnMrysw" base_StructuralFeature="_7xdPEPOtEfGrB7LEnMrysw"/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_WANsEPPcEfGrB7LEnMrysw" base_Property="_WANFAPPcEfGrB7LEnMrysw" attributeValueChangeNotification="NO"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_WAO6MPPcEfGrB7LEnMrysw" base_StructuralFeature="_WANFAPPcEfGrB7LEnMrysw"/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_WATysfPcEfGrB7LEnMrysw" base_Property="_WATysPPcEfGrB7LEnMrysw"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_WAUZwPPcEfGrB7LEnMrysw" base_StructuralFeature="_WATysPPcEfGrB7LEnMrysw"/>
+  <OpenModel_Profile:Experimental xmi:id="_vr6OMPPcEfGrB7LEnMrysw" base_Element="_WAKowPPcEfGrB7LEnMrysw"/>
+  <OpenModel_Profile:Experimental xmi:id="_w_y38PPcEfGrB7LEnMrysw" base_Element="_7wtBIPOtEfGrB7LEnMrysw"/>
+  <OpenModel_Profile:Experimental xmi:id="_V5BNAPPeEfGrB7LEnMrysw" base_Element="_7w-G4POtEfGrB7LEnMrysw"/>
+  <OpenModel_Profile:Experimental xmi:id="_XEWXsPPeEfGrB7LEnMrysw" base_Element="_WANFAPPcEfGrB7LEnMrysw"/>
+  <OpenModel_Profile:OpenModelClass xmi:id="_SbbqkPSIEfGUkrsReWGqNA" base_Class="_SZfJ0PSIEfGUkrsReWGqNA"/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelClass xmi:id="_SbfU8PSIEfGUkrsReWGqNA" base_Class="_SZfJ0PSIEfGUkrsReWGqNA"/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_a4WMgPSIEfGUkrsReWGqNA" base_Property="_a4SiIvSIEfGUkrsReWGqNA" writeAllowed="CREATE_ONLY" attributeValueChangeNotification="NO"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_a4WMgfSIEfGUkrsReWGqNA" base_StructuralFeature="_a4SiIvSIEfGUkrsReWGqNA" partOfObjectKey="1" isInvariant="true"/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_a4ZP0fSIEfGUkrsReWGqNA" base_Property="_a4ZP0PSIEfGUkrsReWGqNA"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_a4ZP0vSIEfGUkrsReWGqNA" base_StructuralFeature="_a4ZP0PSIEfGUkrsReWGqNA"/>
+  <OpenModel_Profile:key xmi:id="_Bwx1sPSJEfGUkrsReWGqNA" base_Property="_a4SiIvSIEfGUkrsReWGqNA"/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_JPRAgvSJEfGUkrsReWGqNA" base_Property="_JPRAgPSJEfGUkrsReWGqNA" attributeValueChangeNotification="NO"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_JPRAg_SJEfGUkrsReWGqNA" base_StructuralFeature="_JPRAgPSJEfGUkrsReWGqNA"/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_JPaxhPSJEfGUkrsReWGqNA" base_Property="_JPaxgPSJEfGUkrsReWGqNA" attributeValueChangeNotification="NO"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_JPaxhfSJEfGUkrsReWGqNA" base_StructuralFeature="_JPaxgPSJEfGUkrsReWGqNA"/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_E0__NPSKEfGUkrsReWGqNA" base_Property="_E0__M_SKEfGUkrsReWGqNA" attributeValueChangeNotification="NO"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_E1BNUPSKEfGUkrsReWGqNA" base_StructuralFeature="_E0__M_SKEfGUkrsReWGqNA"/>
+  <OpenInterfaceModel_Profile:OpenInterfaceModelAttribute xmi:id="_E1BNUvSKEfGUkrsReWGqNA" base_Property="_E1BNUfSKEfGUkrsReWGqNA"/>
+  <OpenModel_Profile:OpenModelAttribute xmi:id="_E1BNU_SKEfGUkrsReWGqNA" base_StructuralFeature="_E1BNUfSKEfGUkrsReWGqNA"/>
+  <OpenModel_Profile:Obsolete xmi:id="_pLNt0PSLEfGUkrsReWGqNA" base_Element="_mT7-sPSLEfGUkrsReWGqNA"/>
 </xmi:XMI>

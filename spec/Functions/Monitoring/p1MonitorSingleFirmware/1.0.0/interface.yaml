@@ -1,0 +1,50 @@
+openapi: 3.0.0
+info:
+  title: p1MonitorSingleFirmware
+  version: 1.0.0
+
+x-javascript-interface:
+  p1MonitorSingleFirmware:
+    summary: 'Executes analysisFunctions for single-firmware-package'
+    input:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - mount-name
+            properties:
+              mount-name:
+                type: string
+    output:
+      success:
+        description: 'single-firmware-package deviations provided'
+        content:
+          application/json:
+            schema:
+              type: array
+              description: >
+                'from [/monitorSingleFirmware/fwStrSpecDeviation]'
+    processing:
+      _analyzeMainFirmwarePackageFunctionName_:
+        input:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mount-name:
+                    type: string
+                    description: >
+                      'from [/monitorSingleFirmware/mountName]'
+        output:
+          success:
+            content:
+              application/json:
+                schema:
+                  type: array
+
+paths:
+  /:
+    description: 'no rest path provided by this module'

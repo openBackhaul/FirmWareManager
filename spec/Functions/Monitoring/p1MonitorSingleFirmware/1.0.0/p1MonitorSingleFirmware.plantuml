@@ -1,0 +1,46 @@
+@startuml p1MonitorSingleFirmware
+skinparam responseMessageBelowArrow true
+
+title
+  p1MonitorSingleFirmware
+end title
+
+participant "requestor\n" as requestor
+participant "p1MonitorSingleFirmware\n" as indServ
+participant "<i>analyzeMainFirmwarePackageFunction</i>\n(e.g. p1AnalyzeMainFirmwarePackage)" as analMaFwPa
+
+database "DomainController" as DC
+
+requestor -> indServ: mountName
+activate indServ
+  note over indServ
+    Reads function name of
+      - analyzeMainFirmwarePackageFunction
+    from parameters
+  end note
+  indServ -> DC
+  activate DC
+  indServ <-- DC: analyzeMainFirmwarePackageFunctionName
+  deactivate DC
+
+  note over indServ
+    [fwStrSpecDeviation] = []
+  end note
+
+  indServ -> analMaFwPa: mountName
+  activate analMaFwPa
+    note over analMaFwPa
+      Analyzes the main
+      firmware package
+    end note
+  indServ <-- analMaFwPa: [deviation]
+  deactivate analMaFwPa
+
+  note over indServ
+    [fwStrSpecDeviation].push(...[deviation])
+  end note
+
+requestor <-- indServ: [fwStrSpecDeviation]
+deactivate indServ
+
+@enduml

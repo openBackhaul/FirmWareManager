@@ -1,0 +1,59 @@
+@startuml p1MonitorDomain
+skinparam responseMessageBelowArrow true
+
+title
+  p1MonitorDomain
+end title
+
+participant "requestor\n(e.g. p1Pulser)" as requestor
+participant "p1MonitorDomain\n" as indServ
+participant "<i>monitorDeviceFunction</i>\n(e.g. p1MonitorDevice)" as monDev
+
+database "OperationalDS" as OpDS
+database "DomainController" as DC
+
+requestor -> indServ
+activate indServ
+  note over indServ
+    Reads ODS:[Device.mountName]
+  end note
+  indServ -> OpDS
+  activate OpDS
+  indServ <-- OpDS: [mountName]
+  deactivate OpDS
+
+  note over indServ
+    IF NOT [mountName].length>0:
+  end note
+  note left indServ
+    THEN {
+  end note
+  requestor <-- indServ: ok
+  note left indServ
+    }
+  end note
+
+  note over indServ
+    Reads function name of
+      - monitorDeviceFunction
+    from parameters
+  end note
+  indServ -> DC
+  activate DC
+  indServ <-- DC: monitorDeviceFunctionName
+  deactivate DC
+
+  loop for each [mountName]
+    indServ -> monDev: mountName
+    activate monDev
+      note over monDev
+        Monitors device for deviations
+        between OperationalDS and RunningDS
+      end note
+    indServ <-- monDev: ok
+    deactivate monDev
+  end loop
+requestor <-- indServ: ok
+deactivate indServ
+
+@enduml

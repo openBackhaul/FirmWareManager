@@ -1,0 +1,59 @@
+@startuml p1HandleDeviations
+skinparam responseMessageBelowArrow true
+
+title
+  p1HandleDeviations
+end title
+
+participant "requestor\n(e.g. p1MonitorDevice)" as requestor
+participant "p1HandleDeviations\n" as handleDev
+participant "<i>consolidateDeviationsFunction</i>\n(e.g. p1ConsolidateDeviations)" as conDev
+participant "<i>documentDeviationsFunction</i>\n(e.g. p1DocumentDeviations)" as docDev
+participant "<i>notifyDeviationChangesFunction</i>\n(e.g. p1NotifyDeviationChanges)" as notifyDev
+
+database "DomainController" as DC
+
+requestor -> handleDev: mountName,\n[deviceDeviation]
+activate handleDev
+  note over handleDev
+    Reads function names of
+      - consolidateDeviationsFunction
+      - documentDeviationsFunction
+      - notifyDeviationChangesFunction
+    from parameters
+  end note
+  handleDev -> DC
+  activate DC
+  handleDev <-- DC: consolidateDeviationsFunctionName,\ndocumentDeviationsFunctionName,\nnotifyDeviationChangesFunctionName
+  deactivate DC
+
+  handleDev -> conDev: mountName, [deviceDeviation]
+  activate conDev
+    note over conDev
+      Consolidates and
+      categorizes deviations
+    end note
+  handleDev <-- conDev: [consolidatedDeviation],\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
+  deactivate conDev
+
+  handleDev -> docDev: mountName,\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
+  activate docDev
+      note over docDev
+        Updates documentation of
+        deviations in DomainController
+      end note
+  handleDev <-- docDev: ok
+  deactivate docDev
+
+  handleDev -> notifyDev: mountName,\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
+  activate notifyDev
+      note over notifyDev
+        Updates documentation of
+        deviations in TicketingSystem
+      end note
+  handleDev <-- notifyDev: ok
+  deactivate notifyDev
+requestor <-- handleDev: ok
+deactivate handleDev
+
+@enduml

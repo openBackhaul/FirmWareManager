@@ -7,11 +7,11 @@ createOperationalDevice:
     updatedMountName:
       type: string
       description: >
-        'from [/requestBody/updated-mount-name]'
+        'from [/input/updated-mount-name]'
     controlConstruct:
       type: object
       description: >
-        'from [/requestBody/control-construct]'
+        'from [/input/control-construct]'
 
     deviceModelName:
       type: string

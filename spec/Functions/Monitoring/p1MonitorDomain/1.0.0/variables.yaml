@@ -1,0 +1,20 @@
+monitorDomain:
+  type: object
+
+  properties:
+    mountName:
+      type: array
+      description: >
+        'ordered Array of Strings from [/domain-controller/network-control-domain=operational/device=*/mount-name]'
+      items:
+        type: string
+
+    functionName:
+      type: string
+      enum:
+        - 'p1MonitorDomain'
+
+    monitorDeviceFunctionName:
+      type: string
+      description: >
+        'from [/domain-controller/function={functionName}/parameter=monitorDeviceFunctionName/value]'

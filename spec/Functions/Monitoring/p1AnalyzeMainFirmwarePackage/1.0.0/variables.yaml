@@ -1,0 +1,147 @@
+analyzeMainFirmwarePackage:
+  type: object
+  required:
+    - mountName
+  properties:
+    mountName:
+      type: string
+      description: >
+        'from [/input/mount-name]'
+
+    targetFirmwareList:
+      type: array
+      description: >
+        'from [/domain-controller/network-control-domain=running/device={mountName}/firmware-list]'
+    currentFirmwareList:
+      type: array
+      description: >
+        'from [/domain-controller/network-control-domain=operational/device={mountName}/firmware-list]'
+    fwToBeActivated:
+      type: object
+      required:
+        - name
+        - version
+      properties:
+        name:
+          type: string
+          description: >
+            'from [/targetFirmwareList=*/name] IF [/targetFirmwareList=*/status]==active'
+        version:
+          type: string
+          description: >
+            'from [/targetFirmwareList=*/version] IF [/targetFirmwareList=*/status]==active'
+    fwToBeStandby:
+      type: object
+      required:
+        - name
+        - version
+      properties:
+        name:
+          type: string
+          description: >
+            'from [/targetFirmwareList=*/name] IF [/targetFirmwareList=*/status]==stand-by'
+        version:
+          type: string
+          description: >
+            'from [/targetFirmwareList=*/version] IF [/targetFirmwareList=*/status]==stand-by'
+
+    deviation:
+      type: array
+      items:
+        type: object
+        required:
+          - deviating-object
+          - deviation
+        properties:
+          deviating-object:
+            type: string
+            description: >
+              'from [mountName]'
+          deviation:
+            type: array
+            x-key: to-do-code
+            items:
+              oneOf:
+                - description: '[] - No todo detected'
+                - description: '§261201:1549 - Download of MainFirmwarePackage'
+                  type: object
+                  required:
+                    - to-do-code
+                    - input
+                  properties:
+                    to-do-code:
+                      type: string
+                      enum:
+                        - '§261201:1549'
+                    input:
+                      type: object
+                      required:
+                        - firmware-name
+                        - firmware-version
+                      properties:
+                        firmware-name:
+                          type: string
+                          description: >
+                            'from [fwToBeActivated/name]
+                              IF ( combination of [fwToBeActivated/name] and [fwToBeActivated/version]
+                                    NOT in combinations of [currentFirmwareList=*/name] and [currentFirmwareList=*/version] )'
+                        firmware-version:
+                          type: string
+                          description: >
+                            'from [fwToBeActivated/version]
+                              IF ( combination of [fwToBeActivated/name] and [fwToBeActivated/version]
+                                    NOT in combinations of [currentFirmwareList=*/name] and [currentFirmwareList=*/version] )'
+                - description: '§261201:1604 - Activation of MainFirmwarePackage'
+                  type: object
+                  required:
+                    - to-do-code
+                    - input
+                  properties:
+                    to-do-code:
+                      type: string
+                      enum:
+                        - '§261201:1604'
+                    input:
+                      type: object
+                      required:
+                        - firmware-name
+                        - firmware-version
+                      properties:
+                        firmware-name:
+                          type: string
+                          description: >
+                            'from [fwToBeActivated/name]
+                              IF [currentFirmwareList={fwToBeActivated/name},{fwToBeActivated/version}/status] == stand-by'
+                        firmware-version:
+                          type: string
+                          description: >
+                            'from [fwToBeActivated/version]
+                              IF [currentFirmwareList={fwToBeActivated/name},{fwToBeActivated/version}/status] == stand-by'
+                - description: '§261201:1549 - Download of MainFirmwarePackage'
+                  type: object
+                  required:
+                    - to-do-code
+                    - input
+                  properties:
+                    to-do-code:
+                      type: string
+                      enum:
+                        - '§261201:1549'
+                    input:
+                      type: object
+                      required:
+                        - firmware-name
+                        - firmware-version
+                      properties:
+                        firmware-name:
+                          type: string
+                          description: >
+                            'from [fwToBeStandby/name]
+                              IF ( combination of [fwToBeStandby/name] and [fwToBeStandby/version]
+                                    NOT in combinations of [currentFirmwareList=*/name] and [currentFirmwareList=*/version] )'
+                        firmware-version:
+                          type: string
+                          description: >
+                            'from [fwToBeStandby/version]
+                              IF ( combination of [fwToBeStandby/name] and [fwToBeStandby/version]
+                                    NOT in combinations of [currentFirmwareList=*/name] and [currentFirmwareList=*/version] )'

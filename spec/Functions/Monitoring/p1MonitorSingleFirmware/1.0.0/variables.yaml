@@ -1,0 +1,25 @@
+monitorSingleFirmware:
+  type: object
+  required:
+    - mountName
+  properties:
+    mountName:
+      type: string
+      description: >
+        'from [/input/mount-name]'
+
+    functionName:
+      type: string
+      enum:
+        - 'p1MonitorSingleFirmware'
+
+    analyzeMainFirmwarePackageFunctionName:
+      type: string
+      description: >
+        'from [/domain-controller/function={functionName}/parameter=analyzeMainFirmwarePackageFunctionName/value]'
+
+    fwStrSpecDeviation:
+      type: array
+      description: >
+        'initialized as []
+        from fwStrSpecDeviation.push[/{analyzeMainFirmwarePackageFunctionName}/output]'

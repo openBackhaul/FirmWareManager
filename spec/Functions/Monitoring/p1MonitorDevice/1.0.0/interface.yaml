@@ -1,0 +1,71 @@
+openapi: 3.0.0
+info:
+  title: p1MonitorDevice
+  version: 1.0.0
+
+x-javascript-interface:
+  p1MonitorDevice:
+    summary: 'Monitors a device and handles its deviations'
+    input:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - mount-name
+            properties:
+              mount-name:
+                type: string
+    output:
+      success:
+        description: 'Device monitored'
+        content:
+          application/json:
+            schema:
+              type: string
+              enum:
+                - 'ok'
+    processing:
+      _specificMonitoringFunctionName_:
+        input:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mount-name:
+                    type: string
+                    description: >
+                      'from [/monitorDevice/mountName]'
+        output:
+          success:
+            content:
+              application/json:
+                schema:
+                  type: array
+      _handleDeviationsFunctionName_:
+        input:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mount-name:
+                    type: string
+                    description: >
+                      'from [/monitorDevice/mountName]'
+                  device-deviation:
+                    type: array
+                    description: >
+                      'from [/monitorDevice/deviceDeviation]'
+        output:
+          success:
+            content:
+              application/json:
+                schema:
+                  type: string
+
+paths:
+  /:
+    description: 'no rest path provided by this module'

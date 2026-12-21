@@ -5,30 +5,24 @@ title
   Monitoring Overview
 end title
 
-participant "requestor\n" as requestor
-participant "p1MonitorDomain\n" as indServ
-participant "p1MonitorDevice\n" as monDev
-
-participant "p1MonitorHuawei\nLikeFwCombi" as monHua
-participant "p1MonitorTn\nLikeFwCombi" as monTn
-participant "p1Monitor6600\nLikeFwCombi" as mon66
-participant "p1MonitorSiae\nLikeFwCombi" as monSiae
-
-participant "p1Consolidate\nObjectDeviations" as conObjDev
-
-participant "p1AnalyzeSingleFw\n" as analSiFw
-participant "p1AnalyzeControllerFw\n" as analCont
-participant "p1AnalyzeOduFw\n" as analOdu
-participant "p1AnalyzeAppFw\n" as analApp
-participant "p1AnalyzeBootFw\n" as analBoot
-participant "p1AnalyzeWebServer\n" as analWeb
+participant "requestor\n(e.g. p1Pulser)" as requestor
+participant "p1MonitorDomain\n" as indServ #LightGreen
+participant "<i>monitorDeviceFunction</i>\n(e.g. p1MonitorDevice)" as monDev #LightGreen
+participant "<i>specificMonitoringFunction</i>\n(e.g. p1MonitorSingleFirmware,\np1MonitorSeparatedAppToo,\np1MonitorSeparatedNpuRauToo,\np1MonitorSeparatedBootWebOduToo)" as specMon #LightGreen
+participant "<i>analysisFunction</i>\n(e.g. p1AnalyzeMainFirmwarePackage)" as specAnal #LightGreen
+participant "<i>handleDeviationsFunction</i>\n(e.g. p1HandleDeviations)" as handleDev #LightGreen
+participant "<i>consolidateDeviationsFunction</i>\n(e.g. p1ConsolidateDeviations)" as conDev #LightGreen
+participant "<i>calculateHashValueFunction</i>\n(e.g. p1CalculateHashValue)" as calcHash #LightGreen
+participant "<i>documentDeviationsFunction</i>\n(e.g. p1DocumentDeviations)" as docDev #LightGreen
+participant "<i>notifyDeviationChangesFunction</i>\n(e.g. p1NotifyDeviationChanges)" as notifyDev
 
 database "OperationalDS" as OpDS
 database "RunningDS" as RunDS
 database "DomainController" as DC
+database "TicketingSystem" as TS
 
 requestor -> indServ
-activate indServ
+activate indServ #LightGreen
   note over indServ
     Reads
     ODS:[Device.mountName]
@@ -38,274 +32,252 @@ activate indServ
   indServ <-- OpDS: ODS:[Device.mountName]
   deactivate OpDS
 
-  loop for each ODS:Device.mountName
+  loop for each [ODS:Device.mountName]
     indServ -> monDev: mountName
-    activate monDev
+    activate monDev #LightGreen
+
       note over monDev
-        Reads deviceModel
+        Reads deviceModelName
         from ODS:Device
       end note
       monDev -> OpDS: mountName
       activate OpDS
-      monDev <-- OpDS: deviceModel
+      monDev <-- OpDS: deviceModelName
       deactivate OpDS
 
       note over monDev
-        Reads name of monitoring
-        function from Parameters
+        Reads firmwareStructure
+        from DeviceModel
       end note
-      monDev -> DC: deviceModel
+      monDev -> RunDS: deviceModelName
+      activate RunDS
+      monDev <-- RunDS: firmwareStructure
+      deactivate RunDS
+
+      note over monDev
+        Reads function name of
+        firmwareStructure
+        specificMonitoringFunction
+        from Parameters
+      end note
+      monDev -> DC: firmwareStructure
       activate DC
-      monDev <-- DC: functionName
+      monDev <-- DC: specificMonitoringFunctionName
       deactivate DC
 
-      note over monDev #LightBlue
+      note over monDev
+        Reads function name of
+        consolidateDeviationsFunction
+        from Parameters
+      end note
+      monDev -> DC
+      activate DC
+      monDev <-- DC: consolidateDeviationsFunctionName
+      deactivate DC
+
+      note over monDev
         [deviceDeviation] = []
       end note
 
-      note over monDev
-        IF functionName==p1MonitorHuaweiLikeFwCombi:
-      end note
-      note right monDev
-        THEN {
-      end note
-      monDev -> monHua: mountName
-      activate monHua
-        note over monHua
-          Reads name of analysis
-          function from Parameters
+      monDev -> specMon: mountName
+      activate specMon #LightGreen
+        note over specAnal #White
+          Parameters cannot define set of input parameters.
+          All functions get called with mountName.
         end note
-        monHua -> DC
+
+        note over specMon
+          Reads function names of
+          individual composition of
+          analysisFunctions (e.g.,
+          p1AnalyzeSingleFw) from
+          parameters
+        end note
+        specMon -> DC
         activate DC
-        monHua <-- DC: analyzeSingleFwFunctionName
+        specMon <-- DC: analysisFunctionNames
         deactivate DC
 
-        note over monHua #LightGreen
-          [fwDeviation] = []
+        note over specMon
+          [fwStrSpecDeviation] = []
         end note
 
-        monHua -> analSiFw: mountName
-        activate analSiFw
-          note over analSiFw
-            Analyzes main FwPackage
+        specMon -> specAnal: mountName
+        activate specAnal #LightGreen
+          note over handleDev #White
+            Parameters cannot define set of input parameters.
+            All functions get called with mountName.
           end note
-        monHua <-- analSiFw: [deviation]
-        deactivate analSiFw
-        note over monHua #LightGreen
-          [fwDeviation].push(...[deviation])
+        specMon <-- specAnal: [deviation]
+        deactivate specAnal
+
+        note over specMon
+          [fwStrSpecDeviation].push(...[deviation])
         end note
-      monDev <-- monHua: [fwDeviation]
-      deactivate monHua
-      note over monDev #LightBlue
-        [deviceDeviation].push(...[fwDeviation])
-      end note
-      note right monDev
-        }
-      end note
+      monDev <-- specMon: [fwStrSpecDeviation]
+      deactivate specMon
 
       note over monDev
-        IF functionName==p1MonitorTnLikeFwCombi:
+        [deviceDeviation].push(...[fwStrSpecDeviation])
       end note
-      note right monDev
-        THEN {
-      end note
-      monDev -> monTn: mountName
-      activate monTn
-        note over monTn
-          Reads names of analysis
-          functions from Parameters
+
+      monDev -> handleDev: mountName, [deviceDeviation]
+      activate handleDev #LightGreen
+        note over handleDev
+          Reads function names of
+            - consolidateDeviationsFunction
+            - documentDeviationsFunction
+            - notifyDeviationChangesFunction
+          from parameters
         end note
-        monTn -> DC
+        handleDev -> DC
         activate DC
-        monTn <-- DC: analyzeSingleFwFunctionName, analyzeControllerFwFunctionName, analyzeOduFwFunctionName
+        handleDev <-- DC: consolidateDeviationsFunctionName,\ndocumentDeviationsFunctionName,\nnotifyDeviationChangesFunctionName
         deactivate DC
 
-        note over monTn #LightGreen
-          [fwDeviation] = []
-        end note
-
-        monTn -> analSiFw: mountName
-        activate analSiFw
-          note over analSiFw
-            Analyzes main FwPackage
+        handleDev -> conDev: mountName, [deviceDeviation]
+        activate conDev #LightGreen
+          note over conDev
+            Consolidates and
+            categorizes deviations
           end note
-        monTn <-- analSiFw: [deviation]
-        deactivate analSiFw
-        note over monTn #LightGreen
-          [fwDeviation].push(...[deviation])
-        end note
 
-        monTn -> analCont: mountName
-        activate analCont
-          note over analCont
-            Analyzes ControlFw
+          note over conDev
+            Reads existing
+            [Deviation] from DC
           end note
-        monTn <-- analCont: [deviation]
-        deactivate analCont
-        note over monTn #LightGreen
-          [fwDeviation].push(...[deviation])
-        end note
+          conDev -> DC
+          activate DC
+          conDev <-- DC:[Deviation]
+          deactivate DC
 
-        monTn -> analOdu: mountName
-        activate analOdu
-          note over analOdu
-            Analyzes ODU Fw
+          note over conDev
+            Adds hash values to
+            new or changed deviations
           end note
-        monTn <-- analOdu: [deviation]
-        deactivate analOdu
-        note over monTn #LightGreen
-          [fwDeviation].push(...[deviation])
-        end note
-      monDev <-- monTn: [fwDeviation]
-      deactivate monTn
-      note over monDev #LightBlue
-        [deviceDeviation].push(...[fwDeviation])
-      end note
-      note right monDev
-        }
-      end note
 
-      note over monDev
-        IF functionName==p1Monitor6600LikeFwCombi:
-      end note
-      note right monDev
-        THEN {
-      end note
-      monDev -> mon66: mountName
-      activate mon66
-        note over mon66
-          Reads names of analysis
-          functions from Parameters
-        end note
-        mon66 -> DC
-        activate DC
-        mon66 <-- DC: analyzeSingleFwFunctionName, analyzeAppFwFunctionName
-        deactivate DC
+          loop for each [currentDeviation]
+            conDev -> calcHash: currentDeviation/input
+            activate calcHash #LightGreen
+            note over calcHash
+              Calculates
+              hash value
+            end note
+            conDev <-- calcHash: hashValue
+            deactivate calcHash
+          end loop
+        handleDev <-- conDev: [consolidatedDeviation],\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
+        deactivate conDev
 
-        note over mon66 #LightGreen
-          [fwDeviation] = []
-        end note
+        handleDev -> docDev: mountName,\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
+        activate docDev #LightGreen
+          loop for each [clearedDeviation]
+            note over docDev
+              Removes clearedDeviation
+              from DC:[Deviation]
+            end note
+            docDev -> DC
+          end loop
 
-        mon66 -> analSiFw: mountName
-        activate analSiFw
-          note over analSiFw
-            Analyzes main FwPackage
+          loop for each [changedDeviation]
+            note over docDev
+              Overwrites
+                - DC:[Deviation].input
+                - DC:[Deviation].input-hash-value
+              with values of [changedDeviation]
+            end note
+            docDev -> DC
+          end loop
+
+          loop for each [newDeviation]
+            note over docDev
+              Adds newDeviation
+              to DC:[Deviation]
+            end note
+            docDev -> DC
+          end loop
+        handleDev <-- docDev: ok
+        deactivate docDev
+
+        handleDev -> notifyDev: mountName,\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
+        activate notifyDev
+          note over notifyDev
+            Checks for need to notify
           end note
-        mon66 <-- analSiFw: [deviation]
-        deactivate analSiFw
-        note over mon66 #LightGreen
-          [fwDeviation].push(...[deviation])
-        end note
-
-        mon66 -> analApp: mountName
-        activate analApp
-          note over analApp
-            Analyzes Application Fw
+          note over notifyDev
+            IF ( [newDeviation].length > 0
+                OR [changedDeviation].length > 0
+                OR [clearedDeviation].length > 0 )
           end note
-        mon66 <-- analApp: [deviation]
-        deactivate analApp
-        note over mon66 #LightGreen
-          [fwDeviation].push(...[deviation])
-        end note
-      monDev <-- mon66: [fwDeviation]
-      deactivate mon66
-      note over monDev #LightBlue
-        [deviceDeviation].push(...[fwDeviation])
-      end note
-      note right monDev
-        }
-      end note
-
-      note over monDev
-        IF functionName==p1MonitorSiaeLikeFwCombi:
-      end note
-      note right monDev
-        THEN {
-      end note
-      monDev -> monSiae: mountName
-      activate monSiae
-        note over monSiae
-          Reads names of analysis
-          functions from Parameters
-        end note
-        monSiae -> DC
-        activate DC
-        monSiae <-- DC: analyzeSingleFwFunctionName, analyzeOduFwFunctionName, analyzeBootFwFunctionName, analyzeWebServerFunctionName
-        deactivate DC
-
-        note over monSiae #LightGreen
-          [fwDeviation] = []
-        end note
-
-        monSiae -> analSiFw: mountName
-        activate analSiFw
-          note over analSiFw
-            Analyzes main FwPackage
+          note right notifyDev
+            THEN {
           end note
-        monSiae <-- analSiFw: [deviation]
-        deactivate analSiFw
-        note over monSiae #LightGreen
-          [fwDeviation].push(...[deviation])
-        end note
 
-        monSiae -> analOdu: mountName
-        activate analOdu
-          note over analOdu
-            Analyzes ODU Fw
+          note right notifyDev
+            Reads address of
+            TicketingSystem
           end note
-        monSiae <-- analOdu: [deviation]
-        deactivate analOdu
-        note over monSiae #LightGreen
-          [fwDeviation].push(...[deviation])
-        end note
+          notifyDev -> DC
+          activate DC
+          notifyDev <-- DC
+          deactivate DC
 
-        monSiae -> analBoot: mountName
-        activate analBoot
-          note over analBoot
-            Analyzes BootFw
+          loop for each [clearedDeviation]
+            note right notifyDev
+              Formats
+              clearedDeviationNotification
+            end note
+            note right notifyDev
+              Sends
+              clearedDeviationNotification
+            end note
+            notifyDev -> TS
+            activate TS
+            notifyDev <-- TS
+            deactivate TS
+          end loop
+
+          loop for each [changedDeviation]
+            note right notifyDev
+              Formats
+              changedDeviationNotification
+            end note
+            note right notifyDev
+              Sends
+              changedDeviationNotification
+            end note
+            notifyDev -> TS
+            activate TS
+            notifyDev <-- TS
+            deactivate TS
+          end loop
+
+          loop for each [newDeviation]
+            note right notifyDev
+              Formats
+              newDeviationNotification
+            end note
+            note right notifyDev
+              Sends
+              newDeviationNotification
+            end note
+            notifyDev -> TS
+            activate TS
+            notifyDev <-- TS
+            deactivate TS
+          end loop
+
+          note right notifyDev
+            }
           end note
-        monSiae <-- analBoot: [deviation]
-        deactivate analBoot
-        note over monSiae #LightGreen
-          [fwDeviation].push(...[deviation])
-        end note
-
-        monSiae -> analWeb: mountName
-        activate analWeb
-          note over analWeb
-            Analyzes WebServer
-          end note
-        monSiae <-- analWeb: [deviation]
-        deactivate analWeb
-        note over monSiae #LightGreen
-          [fwDeviation].push(...[deviation])
-        end note
-      monDev <-- monSiae: [fwDeviation]
-      deactivate monSiae
-      note over monDev #LightBlue
-        [deviceDeviation].push(...[fwDeviation])
-      end note
-      note right monDev
-        }
-      end note
-
-      monDev -> conObjDev: mountName, [deviceDeviation]
-      activate conObjDev
-        note over conObjDev
-          Uses [deviceDeviation] to update
-          DC:DeviatingObject=mountName/[deviationList]
-        end note
-        conObjDev -> DC
-        activate DC
-        conObjDev <-- DC
-        deactivate DC
-      monDev <-- conObjDev: ok
-      deactivate conObjDev
+        handleDev <-- notifyDev: ok
+        deactivate notifyDev
+      monDev <-- handleDev: ok
+      deactivate handleDev
     indServ <-- monDev: ok
     deactivate monDev
   end loop
-
-requestor <-- indServ
+requestor <-- indServ: ok
 deactivate indServ
 
 @enduml

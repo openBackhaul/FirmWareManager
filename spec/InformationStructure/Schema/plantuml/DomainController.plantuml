@@ -1,0 +1,142 @@
+@startuml DomainController
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+hide <<dataType>> circle
+
+class DomainController {
+  historicalErrorList : ErrorType [*]
+}
+  class ErrorType <<dataType>> {
+    errorMessage : String
+    timestamp : String
+  }
+  ErrorType -[hidden]left- DomainController
+
+class EsAddress {
+  <<key>>esName : String
+  url : String
+  apiKey : String
+  indexAlias : String
+  serviceRecordsPolicy : String
+  operationalState : String
+  lifeCycleState : String
+}
+EsAddress -[hidden]right- DomainController
+
+class Function {
+  <<key>>name : String
+  task : TaskType
+  description : String
+}
+Function -[hidden]left- DomainController
+Function -[hidden]down- ErrorType
+  enum TaskType {
+    interpretation
+    validation
+    measurement
+    monitoring
+    implementation
+    administrative
+    miscellaneous
+  }
+  TaskType -[hidden]left- Function
+  class Parameter {
+    <<key>>name : String
+    description : String
+    owner : OwnerType
+    value : String
+    enumeration : String [*]
+    pattern : String
+  }
+  Parameter -[hidden]left- Function
+  Parameter -[hidden]up- TaskType
+    enum OwnerType {
+      platform
+      engineering
+      user
+    }
+    OwnerType -[hidden]left- Parameter
+
+class ValidationSequence {
+}
+ValidationSequence -[hidden]up- Function
+ValidationSequence -[hidden]up- ErrorType
+
+class Pulser {
+  isActivated : Boolean
+  periodLength : Integer
+  nextTime : String
+  endingTime : String
+}
+Pulser -[hidden]up- ValidationSequence
+
+class ToDoCode {
+  <<key>>toDoCode : String
+  description : String
+}
+ToDoCode -[hidden]up- Pulser
+
+class DeviatingObject {
+}
+DeviatingObject -[hidden]up- DomainController
+  class Device {
+
+  }
+  DeviatingObject -[hidden]up- ToDoCode
+  Device -[hidden]left- DeviatingObject
+  class Deviation {
+    input : InputType
+    log : EntryType [*]
+  }
+  Deviation -[hidden]left- Device
+  Deviation -[hidden]up- Device
+    class InputType <<dataType>>
+    InputType -[hidden]left- Deviation
+    class EntryType <<dataType>> {
+      eventKind : String
+      latestTimestamp : String
+      occurrences : Integer
+    }
+    EntryType -[hidden]left- Deviation
+    EntryType -[hidden]up- InputType
+
+class NetworkControlDomain {
+  storage : StorageType
+  lastMeasurementTime : String
+}
+NetworkControlDomain -[hidden]up- DomainController
+NetworkControlDomain -[hidden]up- EntryType
+
+
+DomainController "1" *-left-> "*" EsAddress : esAddress
+
+DomainController "1" *-right-> "*" Function : function
+  Function .right. TaskType
+  Function "1" *-right-> "*" Parameter : parameter
+  Parameter .right. OwnerType
+
+DomainController .right. ErrorType
+  ErrorType "*" o-up-> "1" Function : erroredFunction
+
+DomainController "1" *--> "*" ValidationSequence : validationSequence
+  ValidationSequence "1" o--> "1" Function : <<key>>triggerFunction
+  ValidationSequence "1" o--> "*" Function : sequence
+
+DomainController "1" *--> "*" Pulser : pulser
+  Pulser "1" o--> "1" Function : <<key>>targetFunction
+
+DomainController "1" *--> "*" ToDoCode : toDoCode
+  ToDoCode "1" o-up-> "1" Function : implementationFunction
+
+DomainController "1" *-down-> "*" DeviatingObject : deviatingObject
+  DeviatingObject "1" o-right-> "1" Device : <<key>>deviatingObject
+  DeviatingObject "1" *-down-> "*" Deviation : deviation
+    Deviation "1" o-up-> "1" ToDoCode : <<key>>toDoCode
+    Deviation .right. InputType
+    Deviation .right. EntryType
+
+DomainController "1" *--> "4" NetworkControlDomain : networkControlDomain
+
+@enduml

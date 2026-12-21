@@ -57,6 +57,23 @@ Deren Struktur und Sinnhaftigkeit muss jedoch noch einmal geprüft werden.
 | ... p1ExtractSeparatedAppToo           | Th  | Th  |     | Th  | Th  | K   |     |  5  |
 | ... p1ExtractSeparatedBootWebOduToo    | Th  | Th  |     | Th  | Th  | Ka  |     |  5  |
 
+### Monitoring
+
+| Function                               |  1  |  2  |  3  |  4  |  5  |  6  |  7  | lot |
+|----------------------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+| p1MonitorDomain                        | Th  | Th  |     | Th  | Th  |     |     |     |
+| . p1MonitorDevice                      | Th  | Th  |     | Th  | Th  |     |     |     |
+| .. p1MonitorSingleFirmware             | Th  | Th  |     | Th  | Th  |     |     |     |
+| ... p1AnalyzeMainFirmwarePackage       | Th  | Th  |     | Th  | Th  |     |     |     |
+| .. p1MonitorSeparatedNpuRauToo         | X   |     |     |     |     |     |     |     |
+| .. p1MonitorSeparatedAppToo            | X   |     |     |     |     |     |     |     |
+| .. p1MonitorSeparatedBootWebOduToo     | X   |     |     |     |     |     |     |     |
+| . p1HandleDeviations                   | Th  | Th  |     | Th  | Th  |     |     |     |
+| .. p1ConsolidateDeviations             | Th  | Th  |     | Th  | Th  |     |     |     |
+| ... p1CalculateHashValue               | Th  | Th  |     | Th  | /   |     |     |     |
+| .. p1DocumentDeviations                | Th  | Th  |     | Th  | Th  |     |     |     |
+| .. p1NotifyDeviationChanges            |     |     |     |     |     |     |     |     |
+
 ### Administrative
 
 | Function                     |  1  |  2  |  3  |  4  |  5  |  6  |  7  | lot |

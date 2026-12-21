@@ -1,0 +1,154 @@
+@startuml NetworkControlDomain
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+class NetworkControlDomain {
+  storage : StorageType
+  lastMeasurementTime : String
+}
+  enum StorageType {
+    candidate
+    startup
+    running
+    operational
+  }
+  StorageType -[hidden]left- NetworkControlDomain
+  NetworkControlDomain .right. StorageType
+
+class Server {
+  label : String
+  userName : String
+  password : String
+  sshKey : String
+}
+
+class FirmwareResource {
+  name : String
+  version : String
+  sourceUri : String
+  fileName : String
+}
+
+class DeviceModel {
+  name : String
+  firmwareStructure : firmwareStructureType
+} 
+DeviceModel -[hidden]right- FirmwareResource
+  enum firmwareStructureType {
+    single-firmware-package
+    separated-npu-and-rau
+    separated-application
+    separated-boot-and-web-and-odu
+  }
+  firmwareStructureType -[hidden]left- DeviceModel
+  DeviceModel .right. firmwareStructureType
+
+class DeviceGroup {
+  label : String
+  purgeDate : String
+}
+  class targetOfSingleFirmwarePackage {
+    targetFirmwareList : TargetFirmwareType [0..2]
+  }
+  targetOfSingleFirmwarePackage -[hidden]up- DeviceGroup
+  targetOfSingleFirmwarePackage .right. TargetFirmwareType
+  class targetOfSeparatedNpuAndRau {
+    targetFirmwareList : TargetFirmwareType [0..2]
+    targetControllerFirmwareList : TargetFirmwareType [0..1]
+    targetOduFirmwareList : TargetFirmwareType [0..1]
+  }
+  targetOfSeparatedNpuAndRau -[hidden]up- targetOfSingleFirmwarePackage
+  targetOfSeparatedNpuAndRau .right. TargetFirmwareType
+  class targetOfSeparatedApplication {
+    targetFirmwareList : TargetFirmwareType [0..2]
+    targetApplicationFirmwareList : TargetFirmwareType [*]
+  }
+  targetOfSeparatedApplication -[hidden]up- targetOfSeparatedNpuAndRau
+  class targetOfSeparatedBootAndWebAndOdu {
+    targetFirmwareList : TargetFirmwareType [0..2]
+    targetBootFirmwareList : TargetFirmwareType [0..1]
+    targetWebServerList : TargetFirmwareType [0..1]
+    targetOduFirmwareList : TargetFirmwareType [*]
+  }
+  targetOfSeparatedBootAndWebAndOdu -[hidden]up- targetOfSeparatedApplication
+  targetOfSeparatedBootAndWebAndOdu .right. TargetFirmwareType
+    class TargetFirmwareType <<dataType>> {
+      status : FwStatusType
+    }
+    TargetFirmwareType .right. FwStatusType
+      enum FwStatusType {
+        active
+        stand-by
+        committed
+        like-superior-firmware-component
+        not-applicable
+        incomplete
+        not-yet-defined
+      }
+      FwStatusType -[hidden]left- TargetFirmwareType
+
+class Device {
+  mountName : String
+  deviceModel : String
+  lastUpdate : String
+}
+Device -[hidden]left- DeviceGroup
+  class singleFirmwarePackage {
+    firmwareList : FirmwareType [0..2]
+  }
+  singleFirmwarePackage -[hidden]up- Device
+  class separatedNpuAndRau {
+    firmwareList : FirmwareType [0..2]
+    controllerFirmwareList : FirmwareType [0..1]
+    oduFirmwareList : FirmwareType [0..1]
+  }
+  separatedNpuAndRau -[hidden]up- singleFirmwarePackage
+  class separatedApplication {
+    firmwareList : FirmwareType [0..2]
+    applicationFirmwareList : FirmwareType [*]
+  }
+  separatedApplication -[hidden]up- separatedNpuAndRau
+  class separatedBootAndWebAndOdu {
+    firmwareList : FirmwareType [0..2]
+    bootFirmwareList : FirmwareType [0..1]
+    webServerList : FirmwareType [0..1]
+    oduFirmwareList : FirmwareType [*]
+  }
+  separatedBootAndWebAndOdu -[hidden]up- separatedApplication
+    class FirmwareType <<dataType>> {
+      name : String
+      version : String
+      status : FwStatusType
+    }
+    FirmwareType .right. FwStatusType
+    FirmwareType .left. singleFirmwarePackage
+    FirmwareType .left. separatedNpuAndRau
+    FirmwareType .left. separatedApplication
+    FirmwareType .left. separatedBootAndWebAndOdu
+
+NetworkControlDomain "1" *--> "*" Server : server
+NetworkControlDomain "1" *--> "*" FirmwareResource : firmwareResource
+NetworkControlDomain "1" *--> "*" DeviceModel : deviceModel
+NetworkControlDomain "1" *--> "*" DeviceGroup : deviceGroup
+NetworkControlDomain "1" *--> "*" Device : device
+FirmwareResource "*" o-> "1" Server : server
+FirmwareResource "1" o--> "1" FirmwareResource : precedingRelease
+FirmwareResource "1" o--> "1" FirmwareResource : minimumRelease
+DeviceModel "1" o--> "*" FirmwareResource : approval
+DeviceModel "1" o--> "1" DeviceGroup : defaultDeviceGroup
+DeviceGroup "1" o--> "1" DeviceModel : deviceModel
+DeviceGroup "1" o--> "*" Device : device
+TargetFirmwareType "1" o-> "1" FirmwareResource : resource
+
+singleFirmwarePackage -up-|> Device
+separatedNpuAndRau -up-|> Device
+separatedApplication -up-|> Device
+separatedBootAndWebAndOdu -up-|> Device
+
+targetOfSingleFirmwarePackage -up-|> DeviceGroup
+targetOfSeparatedNpuAndRau -up-|> DeviceGroup
+targetOfSeparatedApplication -up-|> DeviceGroup
+targetOfSeparatedBootAndWebAndOdu -up-|> DeviceGroup
+
+@enduml

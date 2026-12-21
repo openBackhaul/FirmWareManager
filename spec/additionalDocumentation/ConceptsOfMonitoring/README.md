@@ -14,100 +14,97 @@ Monitoring vergleicht den Ist-Zustand im OperationalDS (ODS) mit dem Soll-Zustan
 
 ## Abgrenzung zur Implementierung
 
-- Monitoring:
-  - Stellt Abweichung des Soll-Zustands vom Ist-Zustand fest
-  - Legt den oder die nächsten Schritte fest
-  - Beachtet dabei den Netzwerkkontext (was)
-  - Definiert die Reihenfolge (bestimmt damit auch, ob deterministisch oder chaotisch vorgegangen werden soll)*
-  - Versucht hardwarespezifisches möglichst zu abstrahieren
+### Zusammenfassung
 
-- Implementation:
-  - Setzt die festgelegten nächsten Schritte um
-  - Beachtet dabei das Hardwarespezifische (wie)
-  - Beachtet dabei die operativen Anforderungen (z.B. wann)
+**Monitoring**  
 
-*) Das Vorgeben einer konkreten Reihenfolge geschieht durch Eintragen jeweils genau eines nächsten Schrittes.  
+- Stellt Abweichung des Soll-Zustands vom Ist-Zustand fest
+- Legt den oder die nächsten Schritte fest
+- Definiert die Reihenfolge (bestimmt damit auch, ob deterministisch oder chaotisch vorgegangen werden soll)*
+- Beachtet die hardwarespezifischen Anforderungen an die Abfolge von Schritten
+- Beachtet die aus dem Netzwerkkontext resultierenden Anforderungen an die Abfolge von Schritten
+- Abstrahiert hardwarespezifische Details der Umsetzung, bzw. der Ansteuerung
+
+**Implementation**  
+
+- Setzt die festgelegten nächsten Schritte um
+- Beachtet dabei das Hardwarespezifische (wie)
+- Beachtet dabei die operativen Anforderungen (z.B. wann)
+
+### Konkrete Umsetzung von deterministischem, bzw. chaotischem Vorgehen
+
+Das Vorgeben einer konkreten Reihenfolge geschieht durch Eintragen jeweils genau eines nächsten Schrittes.  
+
+### Zielkonflikt: nächsten Schritt festlegen / hardwarespezifisches abstrahieren
+
+**Problemstellung**  
+Die Aufgabe den nächsten Schritt im Monitoring festzulegen bezog sich zunächst auf Download und Aktivierung etc..  
+Die Aufgabe hardwarespezifisches Verhalten im Monitoring zu abstrahieren bezog sich zunächst auf pot. notwendige Bestätigungsrequests etc..  
+Aufgrund der HW-FW-, xFW-xFW- und Release-Release-Abhängigkeiten ist die Festlegung des nächsten Schrittes jedoch sehr viel hardwarespezifischer als initial angenommen.  
+
+**Entscheidung**  
+Die Festlegung des hardwarespezifischen nächsten Schrittes erfolgt im Monitoring.  
+
+**Begründung**  
+Die Darstellung der anstehenden Schritte im TicketingSystem erfolgt mit der Auflösung der Darstellung in [Deviation]. Werden eventuelle Abfolgen und Zwischenschritte erst in der Implementierung festgelegt, werden diese im TicketingSystem nicht transparent.  
+
+**Folgen**  
+Die Implementierung reduziert sich auf  
+\- Geräteinterface  
+\- Operative Anforderungen  
+Das Monitoring  
+\- wird dadurch sehr mächtig  
+\- muss nach hardwarespezifischen Anforderungen strukturiert werden  
+\- muss erweiterbar sein  
+\- muss über Eigenschaften am DeviceModel und der FirmwareResource gesteuert werden  
+
+## High Level Abfolge
+
+- Feststellen der Abweichungen des Soll-Zustands vom Ist-Zustand
+- Auflösen der Abhängigkeiten und Bestimmen der Komponente, die zuerst bearbeitet werden soll
+- Festlegen des nächsten Schrittes in der Bearbeitung dieser Komponente
+- Beauftragen des nächsten Schrittes (in der [Deviation])
+
+### Zielkonflikt: Transparenz / Robustheit
+
+**Problemstellung**  
+Der nächste Schritt führt eventuell nicht unmittelbar zum Soll-Zustand (sondern zu einem notwendigen Zwischenzustand).  
+Im TicketingSystem wird der Kontext nicht klar, wenn ausschließlich der nächste Schritt angezeigt wird.  
+
+**Fragestellung:**  
+Sollte das Monitoring Sequenzen an notwendigen Schritten berechnen und beauftragen?  
+
+**Entscheidung**  
+Nein, das Monitoring soll in jedem Durchgang nur den nächsten Schritt berechnen und beauftragen.  
+(Jeder Schritt muss unteilbar zu einem stabil betreibbaren Zustand führen.)  
+
+**Begründung**  
+Beauftragen ganzer Sequenzen könnte zu dauerhaft teilweise ausgeführten Sequenzen führen, die sich auch bei Änderungen an den Vorgaben oder dem Netzzustand nicht auflösen.  
+
+## Abhängigkeiten
+
+**HW-FW-Abhängigkeiten**  
+Wirken wie Ausschlusskriterien auf FirmwareRessourcen  
+
+**xFW-xFW-Abhängigkeiten**  
+Die Abhängigkeiten zwischen verschiedenen Firmwarekomponenten  
+\- wirken wie Gruppierungen zu Firmwarepaketen  
+\- und wirken auf die Abfolge von Schritten  
+
+**Release-Release-Abhängigkeiten**  
+Wirken auf die Abfolge von Schritten  
+
+### Auflösung
+
+Aufgrund der mehrdimensionalen Abhängigkeiten ergibt sich ein gekoppeltes, teilweise historienabhängiges Transitionssystem.  
+Dieses kann generisch nur gelöst werden, indem man zunächst einen vollständigen und gültigen Transformationsplan vom Ist-Zustand (über alle Firmwarekomponenten!) zum Soll-Zustand berechnet, um dann quasi nur den ersten Schritt hiervon bei den ImplementationFunctions zu beauftragen.  
+
+Ziel sollte sein, für die Hersteller SIAE und Ericsson nach Vereinfachungen zu suchen.  
+Damit ist gemeint, dass vielleicht nicht von jedem potentiell möglichen Ist-Zustand aus ein idealer Weg zu Soll-Zustand gefunden werden muss.  
+Potentiell mögliche Lösung könnte sein, bestimmte Zwischenzustände, die unabhängig vom Ist-Zustand immer erzwungen werden können, zu beauftragen und danach mit Hilfe einfach allgemeingültig zu beschreibender Schritte in jeden beliebigen zukünftig zu erwartenden Soll-Zustand zu überführen.  
 
 ## Overview
 
 <p align="center">
   <img src="./diagrams/MonitoringOverview.png" alt="Monitoring Overview" width="600"/>
-</p>
-
-## More detailed Concept of Analyzing Main Firmware Package
-
-### Approach
-
-Zunächst ist zu klären, ob ein deterministisches oder ein chaotisches Vorgehen zu bevorzugen ist.  
-Gegen das chaotische Vorgehen spricht, dass der Download von Firmware eine Belastung für das DC-Netzwerk darstellt.  
-Darum ist zu prüfen, ob es ein einfach zu beschreibendes deterministisches Vorgehen gibt.  
-
-Zwei Fälle sollen exemplarisch betrachtet werden:  
-
-- Neues Gerät mit völlig unbekannter Konfiguration
-- Nicht aktive Firmware soll durch eine zu aktivierende ersetzt werden
-
-### Assumptions
-
-Annahmen zu den Eigenschaften der Geräte:
-
-- Das Gerät hat zwei Firmware-Bänke
-- Eine Bank ist aktiv, die andere inaktiv
-- Die aktive Bank enthält die aktuell laufende Firmware
-- Es gibt die beiden getrennten Aktivitäten Download und Aktivierung
-- Beim Download wird die neue Firmware in die inaktive Bank geschrieben
-- Bei der Aktivierung wird die inaktive Bank zur aktiven Bank und umgekehrt
-- Die Firmware-Versionen können in beliebiger Reihenfolge geladen und aktiviert werden
-
-### State Diagrams
-
-**Legende zu den Zustandsdiagrammen:**  
-
-- Die Zustände (z.B. {x, y\*}) beschreiben den Inhalt der beiden Firmware-Bänke
-  - {x, y\*} == {y\*, x}
-  - x und y stehen für unbekannte Firmware-Versionen
-  - \* kennzeichnet die aktive Firmware
-  - a und b stehen für die exakt bestimmten Firmware-Versionen der Zielkonfiguration
-- Die Übergänge beschreiben mögliche Aktivitäten
-  - +a bzw. +b kennzeichnen den Download der Firmware-Version a bzw. b
-  - a\* bzw. b\* kennzeichnen die Aktivierung der Firmware-Version a bzw. b
-
-Da eine mögliche Aktivität das Bestehen einer Abweichung von der Zielkonfiguration bedarf, nimmt die Anzahl der von einem Zustand ausgehenden Übergänge mit zunehmender Annäherung an die Zielkonfiguration ab.  
-
-**Neues Gerät mit völlig unbekannter Konfiguration:**  
-
-Die Zielkonfiguration {a, b\*} muss ausgehend von der Konfiguration {x, y\*} erreicht werden.  
-
-<p align="center">
-  <img src="./diagrams/MainFwAtNewDevice.png" alt="Main Firmware at New Device" width="150"/>
-</p>
-
-**Nicht aktive Firmware soll durch eine zu aktivierende ersetzt werden:**  
-
-Die Zielkonfiguration {a, b\*} muss ausgehend von der Konfiguration {x, a\*} erreicht werden.  
-
-<p align="center">
-  <img src="./diagrams/NewMainFwAtExistingDevice.png" alt="New Main Firmware at Existing Device" width="100"/>
-</p>
-
-### Generic Process
-
-Aus den beiden betrachteten Fällen ließe sich folgender generischer Prozess ableiten:
-
-<p align="center">
-  <img src="./diagrams/MainFwGenericProcess.png" alt="Main Firmware Generic Process" width="300"/>
-</p>
-
-### Overview p1AnalyzeSingleFw
-
-<p align="center">
-  <img src="./diagrams/AnalyzeSingleFw.png" alt="Analyze Single Firmware" width="300"/>
-</p>
-
-## Overview Deviation Handling
-
-The deviation handling needs to be expanded for sending update information to the ticketing system in a future release.  
-
-<p align="center">
-  <img src="./diagrams/ConsolidateDeviations.png" alt="Consolidate Deviations Overview" width="400"/>
 </p>

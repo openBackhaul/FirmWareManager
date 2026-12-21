@@ -1,0 +1,23 @@
+@startuml p1CalculateHashValue
+skinparam responseMessageBelowArrow true
+
+title
+  p1CalculateHashValue
+end title
+
+participant "requestor\n(e.g. p1ConsolidateDeviations)" as requestor
+participant "p1CalculateHashValue\n" as calcHash
+
+requestor -> calcHash: inputObject
+activate calcHash
+  note over calcHash
+    Canonicalizes the
+    provided object
+  end note
+  note over calcHash
+    Calculates hashValue
+  end note
+requestor <-- calcHash: hashValue
+deactivate calcHash
+
+@enduml
