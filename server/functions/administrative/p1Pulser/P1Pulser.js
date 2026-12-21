@@ -4,8 +4,6 @@
  * p1Pulser 1.0.0
  * Cyclically invokes functions of all categories.
  *
- * Spec: spec/Functions/Administrative/p1Pulser/1.0.0
- *
  * Input: none. The pulsers are read from the DomainController at every cycle.
  * Output: none while running. The returned promise resolves once the pulser is stopped
  *   through options.signal, and rejects with 'Pulser stopped' if the DomainController
