@@ -10,7 +10,15 @@ jest.mock('@openbackhaul/logging-service', () => {
 jest.mock('@openbackhaul/datastore-connector', () => ({
   DatastoreConnector: { getInstance: jest.fn() },
   DatastoreName: { DomainController: 'DomainController' },
-  DomainControllerObjectType: { Function: 'function', HistoricalError: 'historical-error' }
+  DomainControllerObjectType: { Function: 'function', HistoricalError: 'historical-error' },
+  getObjectId: (datastore, objectType, object) => {
+    // Simple ID generation mimicking the real function;
+    // expects object with key fields errored-function, error-message, timestamp
+    if (object && object['errored-function'] && object['error-message'] && object.timestamp) {
+      return `${object['errored-function']},${object['error-message']},${object.timestamp}`;
+    }
+    return undefined;
+  },
 }));
 
 const { DatastoreConnector } = require('@openbackhaul/datastore-connector');
