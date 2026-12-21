@@ -88,7 +88,7 @@ async function run() {
       );
       // if bad ID ...
       if (!objectId) {
-        logger.error({ err: error }, `${FUNCTION_NAME}: bad ID for entry ${JSON.stringify(entry)}`);
+        logger.error(`${FUNCTION_NAME}: bad ID for entry ${JSON.stringify(entry)}`);
         continue; // skip this entry and continue with the next
       }
       await connector.delete(
