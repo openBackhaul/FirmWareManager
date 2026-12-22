@@ -136,11 +136,19 @@ test('logs a target function that is not available', async () => {
 });
 
 test('by default resolves the target functions to their mw-sdn workspaces', async () => {
-  // none of the target functions of the fixture is implemented yet
+  // every target function is mocked as its workspace: the test does not depend on which ones are implemented
+  const runs = {};
+  const workspaceOf = name => `mw-sdn-${name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}`;
+  for (const { 'target-function': name } of INITIAL_DATASTORES.DomainController.pulser) {
+    runs[name] = jest.fn().mockResolvedValue('ok');
+    jest.doMock(workspaceOf(name), () => ({ run: runs[name] }), { virtual: true });
+  }
   await runBriefly(undefined);
 
-  expect(loggedErrors().sort()).toEqual(INITIAL_DATASTORES.DomainController.pulser
-    .map(pulser => `p1Pulser: ${pulser['target-function']} could not be reached (not available)`).sort());
+  for (const name of Object.keys(runs)) {
+    expect(runs[name]).toHaveBeenCalledTimes(1);
+  }
+  expect(loggedErrors()).toEqual([]);
 });
 
 const HISTORICAL_ERROR_TYPE = 'historical-error-list';
