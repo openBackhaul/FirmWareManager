@@ -33,6 +33,15 @@ function withdrawFirmwareApproval(body, user, originator, xCorrelator, traceIndi
                 "firmware-resource-version": firmwareResourceVersion
             } = body || {};
 
+            // -----Validate input fields-----
+            if (!deviceModelName.trim() || 
+                !firmwareResourceName.trim() ||
+                !firmwareResourceVersion.trim()) {
+                logger.error("Invalid or missing mandatory input parameters");
+                throw createHttpError(400, 
+                    "Invalid or missing mandatory input parameters");
+            }
+
             const connector = await DatastoreConnector.getInstance();
             const runningDS = DatastoreName.Running;
             const candidateDS = DatastoreName.Candidate;
@@ -123,14 +132,18 @@ function withdrawFirmwareApproval(body, user, originator, xCorrelator, traceIndi
                     const deviceGroup = structuredClone(deviceGroupList[dgIndex]);
 
                     // Check whether target-firmware-list contains fwrKey
-                    const targetFirmwareList = deviceGroup["target-firmware-list"] || [];
-
+                    const targetFirmwareList = Array.isArray(
+                                                    deviceGroup["target-firmware-list"]
+                                                ) ? deviceGroup["target-firmware-list"] : [];
+                    
+                    // Remove fwrKey from target-firmware-list
                     const updatedTargetFirmwareList = targetFirmwareList.filter(
-                        firmware => firmware.resource !== fwrKey
+                        firmware => firmware?.resource !== fwrKey
                     );
 
+                    // Update DeviceGroup with firmware resource and 
                     // skip update deviceGroup if firmware resource does not exist
-                    if (updatedTargetFirmwareList.length !== targetFirmwareList.length) {
+                    if (updatedTargetFirmwareList.length < targetFirmwareList.length) {
                         // Remove fwrKey from target-firmware-list
                         deviceGroup["target-firmware-list"] = updatedTargetFirmwareList;
 
@@ -152,13 +165,13 @@ function withdrawFirmwareApproval(body, user, originator, xCorrelator, traceIndi
                     }
 
                     // Fetch devices associated with this DeviceGroup
-                    const deviceList = deviceGroup.device || [];
+                    const deviceDgList = Array.isArray(deviceGroup.device)
+                                        ? deviceGroup.device : [];
                     // Traverse each device and delete device ["firmware-list"] 
                     // if it matching firmwareResourceName and firmwareResourceVersion
-                    for (let deviceIndex = 0; deviceIndex < deviceList.length; deviceIndex++) {
+                    for (let deviceIndex = 0; deviceIndex < deviceDgList.length; deviceIndex++) {
                         // Supports both string and object device references
-                        const mountName = deviceList[deviceIndex];
-
+                        const mountName = deviceDgList[deviceIndex];
                         if (!mountName) {
                             continue;
                         }
@@ -172,14 +185,16 @@ function withdrawFirmwareApproval(body, user, originator, xCorrelator, traceIndi
                             continue;
                         }
                         const device = structuredClone(deviceTemp[0]);
-                        const firmwareList = device["firmware-list"] || [];
+                        const firmwareList = Array.isArray(
+                                                            device["firmware-list"]
+                                                        ) ? device["firmware-list"] : [];
 
                         // Remove matching firmwareResourceName and firmwareResourceVersion
                         const updatedFirmwareList = firmwareList.filter(
                             firmware =>
                                 !(
-                                    firmware.name === firmwareResourceName &&
-                                    firmware.version === firmwareResourceVersion
+                                    firmware?.name === firmwareResourceName &&
+                                    firmware?.version === firmwareResourceVersion
                                 )
                         );
 
