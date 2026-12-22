@@ -1,0 +1,127 @@
+DDM-01: Delete an existing unreferenced DeviceModel
+{
+  "device-model-name": "DM-Delete-Unreferenced"
+}
+Mock precondition:
+- DeviceModel DM-Delete-Unreferenced exists in RunningDS.
+- No Device has deviceModel = "DM-Delete-Unreferenced".
+- Any associated DeviceGroups have deviceModel = "DM-Delete-Unreferenced".
+Expected:
+- Matching DeviceGroups and DeviceModel are deleted.
+- Validation succeeds and changes are committed.
+- Matching p1MeasureHw/p1MeasureFw parameter entries are removed if present.
+- HTTP 204.
+
+DDM-02: DeviceModel referenced by one Device
+{
+  "device-model-name": "ALC_42%"
+}
+Mock precondition:
+{
+  "mountName": "radio-001",
+  "deviceModel": "ALC_42%"
+}
+Expected:
+- HTTP 463.
+
+DDM-03: DeviceModel referenced by multiple Devices
+{
+  "device-model-name": "DM-Referenced-Multiple"
+}
+Mock precondition:
+[
+  {
+    "mountName": "device-001",
+    "deviceModel": "DM-Referenced-Multiple"
+  },
+  {
+    "mountName": "device-002",
+    "deviceModel": "DM-Referenced-Multiple"
+  },
+  {
+    "mountName": "device-003",
+    "deviceModel": "OTHER"
+  }
+]
+Expected:
+- HTTP 463.
+- referencing-object = ["device-001", "device-002"].
+- device-003 must not be included.
+- No deletion is performed.
+
+DDM-04: DeviceModel does not exist
+{
+  "device-model-name": "DOES_NOT_EXIST"
+}
+Expected:
+- HTTP 404 ErrorMessage1.
+
+DDM-05: Multiple associated DeviceGroups
+{
+  "device-model-name": "DM-Multiple-Groups"
+}
+Mock precondition:
+- DeviceModel DM-Multiple-Groups exists.
+- At least two DeviceGroups have deviceModel = "DM-Multiple-Groups".
+- No Device references DM-Multiple-Groups.
+- At least one unrelated DeviceGroup exists.
+Expected:
+- All matching DeviceGroups are deleted.
+- Unrelated DeviceGroups remain.
+- DeviceModel is deleted.
+- HTTP 204 if validation succeeds.
+
+DDM-06: Validation failure
+{
+  "device-model-name": "DM-Validation-Failure"
+}
+Mock precondition:
+- DeviceModel exists and has no referencing Devices.
+- Configure a controlled test so p1ValidationManager returns result = "failed".
+Expected:
+- HTTP 462.
+- CandidateDS and RunningDS are unlocked.
+- CandidateDS changes are not committed to RunningDS; verify RunningDS still contains the original DeviceModel and DeviceGroups.
+
+DDM-07: Missing required property
+{}
+Expected:
+- Request is rejected. OpenAPI marks device-model-name as required.
+- Verify the actual status returned by request validation. 400.
+
+DDM-08: Matching extraction-function parameters in both Functions
+{
+  "device-model-name": "DM-Mapping-Cleanup"
+}
+Mock precondition:
+- DeviceModel exists and has no referencing Devices.
+- p1MeasureHw contains parameterName = "DM-Mapping-Cleanup".
+- p1MeasureFw contains parameterName = "DM-Mapping-Cleanup".
+Expected:
+- After successful deletion, both matching parameter entries are deleted.
+- HTTP 204.
+
+DDM-09: Matching hardware parameter only
+{
+  "device-model-name": "DM-Test-Create-01"
+}
+Mock precondition:
+- DeviceModel exists and has no referencing Devices.
+- p1MeasureHw contains parameterName = "DM-Hardware-Mapping".
+- p1MeasureFw does not contain that parameter.
+Expected:
+- Hardware parameter entry is deleted.
+- Firmware Function remains unchanged.
+- HTTP 204.
+
+DDM-10: No extraction-function parameter entries
+{
+  "device-model-name": "DM-No-Mapping"
+}
+Mock precondition:
+- DeviceModel exists and has no referencing Devices.
+- Neither p1MeasureHw nor p1MeasureFw contains a parameter named DM-No-Mapping.
+Expected:
+- DeviceModel and matching DeviceGroups are deleted.
+- No extraction parameter cleanup is needed.
+- HTTP 204.

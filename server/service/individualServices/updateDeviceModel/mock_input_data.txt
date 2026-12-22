@@ -1,0 +1,74 @@
+UDM-01: Update both extraction functions
+{
+  "device-model-name": "ALC_42%",
+  "hardware-extraction-function": "p1ExtractHardwareUpdated",
+  "firmware-extraction-function": "p1ExtractFirmwareUpdated"
+}
+Expected : 204
+
+UDM-02: Update hardware extraction function only
+{
+  "device-model-name": "ALC_42%",
+  "hardware-extraction-function": "p1ExtractHardwareUpdated"
+}
+Expected : 204
+
+UDM-03: Update firmware extraction function only
+{
+  "device-model-name": "ALC_42%",
+  "firmware-extraction-function": "p1ExtractFirmwareUpdated"
+}
+Expected : 204
+
+
+UDM-04: Existing parameter values should be overwritten
+{
+  "device-model-name": "ALC_42%",
+  "hardware-extraction-function": "p1ExtractHardwareV2",
+  "firmware-extraction-function": "p1ExtractFirmwareV2"
+}
+Mock precondition: ALC_42% already exists as a parameter in p1MeasureHw and p1MeasureFw.
+Expected: both corresponding parameterValue values are overwritten. 204
+
+UDM-05: Parameter entries should be added when absent
+{
+  "device-model-name": "DM-New-Mapping",
+  "hardware-extraction-function": "p1ExtractHardwareNew",
+  "firmware-extraction-function": "p1ExtractFirmwareNew"
+}
+Mock precondition: DeviceModel DM-New-Mapping exists in RunningDS, but no parameter named DM-New-Mapping exists in p1MeasureHw or p1MeasureFw.
+Expected: add the two parameter entries to the respective Functions. 204
+
+UDM-06: DeviceModel does not exist
+{
+  "device-model-name": "DOES_NOT_EXIST",
+  "hardware-extraction-function": "p1ExtractHardwareUpdated",
+  "firmware-extraction-function": "p1ExtractFirmwareUpdated"
+}
+Expected: 404 ErrorMessage1. No extraction-function mapping should be updated.
+
+UDM-07: Missing required device-model-name
+{
+  "hardware-extraction-function": "p1ExtractHardwareUpdated"
+}
+Expected: request rejected. 400
+
+UDM-08: Both optional fields omitted
+{
+  "device-model-name": "ALC_42%"
+}
+Expected: 204
+
+UDM-09: Empty hardware extraction function
+{
+  "device-model-name": "ALC_42%",
+  "hardware-extraction-function": ""
+}
+Expected: sequence condition length > 0 is false; verify implementation behaviour.
+
+UDM-10: Empty firmware extraction function
+{
+  "device-model-name": "ALC_42%",
+  "firmware-extraction-function": ""
+}
+Expected: sequence condition length > 0 is false; verify implementation behaviour.

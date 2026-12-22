@@ -380,6 +380,27 @@
             "owner": "platform",
             "value": "p1ExtractSeparatedBootWebOduToo",
             "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "DM-S3-UPDATE",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractFirmwareOld",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "DM-S3-DELETE",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractFirmwareDelete",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "DM-S3-REFERENCED",
+            "description": "firmwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractFirmwareReferenced",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
           }
         ]
       },
@@ -512,6 +533,27 @@
             "description": "hardwareExtractionFunction",
             "owner": "platform",
             "value": "",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "DM-S3-UPDATE",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractHardwareOld",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "DM-S3-DELETE",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractHardwareDelete",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "DM-S3-REFERENCED",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractHardwareReferenced",
             "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
           }
         ]
@@ -857,6 +899,26 @@
         "name": "DM-Without-Approval3",
         "approval": [],
         "default-device-group": "DM-Without-Approval3"
+      },
+      {
+        "name": "DM-S3-CREATE",
+        "approval": [],
+        "default-device-group": "DM-S3-CREATE"
+      },
+      {
+        "name": "DM-S3-UPDATE",
+        "approval": [],
+        "default-device-group": "DM-S3-UPDATE"
+      },
+      {
+        "name": "DM-S3-DELETE",
+        "approval": [],
+        "default-device-group": "DM-S3-DELETE"
+      },
+      {
+        "name": "DM-S3-REFERENCED",
+        "approval": [],
+        "default-device-group": "DM-S3-REFERENCED"
       }
     ],
     "device-group": [
@@ -870,13 +932,52 @@
           }
         ],
         "device": [
-          "radio-001"
+          "radio-001",
+          "radio-002"
+        ]
+      },
+      {
+        "label": "DM-S3-CREATE",
+        "device-model": "DM-S3-CREATE",
+        "target-firmware-list": [],
+        "device": []
+      },
+      {
+        "label": "DM-S3-UPDATE",
+        "device-model": "DM-S3-UPDATE",
+        "target-firmware-list": [],
+        "device": []
+      },
+      {
+        "label": "DM-S3-DELETE",
+        "device-model": "DM-S3-DELETE",
+        "target-firmware-list": [],
+        "device": []
+      },
+      {
+        "label": "DM-S3-REFERENCED",
+        "device-model": "DM-S3-REFERENCED",
+        "target-firmware-list": [],
+        "device": [
+          "dm-s3-radio-001"
         ]
       }
     ],
     "device": [
       {
         "mount-name": "radio-001",
+        "device-model": "ALC_42%",
+        "last-update": "2026-10-29T00:00:00Z",
+        "firmware-list": [
+          {
+            "name": "HuaweiFirmware",
+            "version": "1.2.3",
+            "status": "stand-by"
+          }
+        ]
+      },
+      {
+        "mount-name": "radio-002",
         "device-model": "ALC_42%",
         "last-update": "2026-10-29T00:00:00Z",
         "firmware-list": [
@@ -915,6 +1016,12 @@
         "mount-name": "unknown-model-radio-001",
         "device-model": "UnknownModel-Alpha",
         "last-update": "2026-12-01T00:00:00Z",
+        "firmware-list": []
+      },
+      {
+        "mount-name": "dm-s3-radio-001",
+        "device-model": "DM-S3-REFERENCED",
+        "last-update": "2026-12-20T00:00:00Z",
         "firmware-list": []
       }
     ]

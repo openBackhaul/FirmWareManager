@@ -1,0 +1,57 @@
+CDM-01: Create with both extraction functions
+{
+  "device-model-name": "DM-Test-Create-01",
+  "hardware-extraction-function": "p1ExtractHardwareTest",
+  "firmware-extraction-function": "p1ExtractFirmwareTest"
+}
+
+CDM-02: Create with required field only
+{
+  "device-model-name": "DM-Test-Create-02"
+}
+
+CDM-03: Duplicate DeviceModel name
+{
+  "device-model-name": "ALC_42%"
+}
+Expected: 409, because the name already exists in the DeviceModel collection.
+
+CDM-04: Missing required device-model-name
+{
+  "hardware-extraction-function": "p1ExtractHardwareTest",
+  "firmware-extraction-function": "p1ExtractFirmwareTest"
+}
+Expected: request rejected. Verify the actual status returned by request validation.
+
+CDM-05: Empty DeviceModel name
+{
+  "device-model-name": ""
+}
+Expected: 400
+
+CDM-06: Whitespace-only DeviceModel name
+{
+  "device-model-name": "   "
+}
+Expected: 400
+
+CDM-07: Hardware extraction function only
+{
+  "device-model-name": "DM-Test-Hardware-Only",
+  "hardware-extraction-function": "p1ExtractHardwareTest"
+}
+Expected: 204
+
+CDM-08: Firmware extraction function only
+{
+  "device-model-name": "DM-Test-Firmware-Only",
+  "firmware-extraction-function": "p1ExtractFirmwareTest"
+}
+Expected: 204
+
+CDM-09: Create model matching existing Devices
+{
+  "device-model-name": "DM-Existing-Devices"
+}
+Expected: every existing Device whose deviceModel equals "DM-Existing-Devices"
+has its mountName appended to the new default DeviceGroup's device list.
