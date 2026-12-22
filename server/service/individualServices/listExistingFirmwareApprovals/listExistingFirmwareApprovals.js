@@ -27,6 +27,12 @@ function listExistingFirmwareApprovals(body, user, originator, xCorrelator, trac
         try {
             // Extract request body
             const { "device-model-name": deviceModelName } = body;
+             // -----Validate input fields-----
+            if (!deviceModelName.trim()) {
+                logger.error("Invalid device-model-name parameter");
+                throw createHttpError(400, 
+                    "Invalid device-model-name parameter");
+            }
 
             const connector = await DatastoreConnector.getInstance();
             const runningDS = DatastoreName.Running;
@@ -39,7 +45,34 @@ function listExistingFirmwareApprovals(body, user, originator, xCorrelator, trac
                 throw createHttpError(404, 'DeviceModel does not exist');
             }
 
-            resolve(deviceModelList[0].approval);
+            const approvalList = Array.isArray(
+                deviceModelList[0].approval
+            ) ? deviceModelList[0].approval : [];
+
+            const updatedApprovalList = [];
+            for (let i = 0; i < approvalList.length; i++) {
+                const approval = approvalList[i];
+                // Validate approval type
+                if (typeof approval !== "string") {
+                    logger.warn(`Skipping invalid approval: ${approval}`);
+                    continue;
+                }
+
+                const commaIndex = approval.indexOf(',');
+                if (commaIndex <= 0 || commaIndex === approval.length - 1) {
+                    logger.warn(`Skipping invalid approval: ${approval}`);
+                    continue;
+                }
+
+                const firmwareResourceName = approval.slice(0, commaIndex);
+                const firmwareResourceVersion = approval.slice(commaIndex + 1);
+
+                updatedApprovalList.push({
+                    "firmware-resource-name": firmwareResourceName,
+                    "firmware-resource-version":firmwareResourceVersion})
+            }
+
+            resolve(updatedApprovalList);
         } catch (error) {
             reject(error);
         }
