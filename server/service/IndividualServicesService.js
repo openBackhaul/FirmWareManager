@@ -1,5 +1,7 @@
 'use strict';
 
+const { listExistingDeviceGroups } = require('./individualServices/listExistingDeviceGroups/listExistingDeviceGroups');
+
 
 /**
  * Provides list of ElasticSearch index definitions
@@ -140,3 +142,5 @@ exports.updatePulser = function(body,user,originator,xCorrelator,traceIndicator,
     resolve();
   });
 }
+
+exports.listExistingDeviceGroups = listExistingDeviceGroups;
