@@ -18,7 +18,7 @@ consolidateDeviations:
       x-key: to-do-code
       description: >
         '! simplified representation !
-        initialized from deviceDeviation'
+        initialized from [deviceDeviation]'
       items:
         type: object
         properties:
@@ -27,11 +27,11 @@ consolidateDeviations:
           input-hash-value:
             type: string
             description: >
-              'from [/_calculateHashValueFunctionName_/output/]'
+              'from [/_calculateHashValueFunctionName_/output]'
     consolidatedDeviation:
       type: array
       description: >
-        'from deviceDeviation'
+        'from [deviceDeviation]'
     documentedDeviation:
       type: array
       description: >

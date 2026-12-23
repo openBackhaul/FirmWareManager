@@ -16,7 +16,7 @@ monitorDevice:
     deviceModelName:
       type: string
       description: >
-        'from [/domain-controller/network-control-domain=operational/device={mountName}/device-model]'
+        'from [/domain-controller/network-control-domain=running/device={mountName}/device-model]'
     firmwareStructure:
       type: string
       description: >

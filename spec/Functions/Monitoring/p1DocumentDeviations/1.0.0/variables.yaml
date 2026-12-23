@@ -45,11 +45,10 @@ domain-controller:
             type: array
             x-key: to-do-code
             description: >
-              'from [deviation.push(...[newDeviation])]'
+              'delete instances [/domain-controller/deviating-object={mountName}/deviation={clearedDeviation=*/to-do-code}]
+              add instances from [newDeviation]'
             items:
               type: object
-              description: >
-                delete instance IF ( to-do-code in [clearedDeviation=*/to-do-code] )'
               properties:
                 to-do-code:
                   type: string

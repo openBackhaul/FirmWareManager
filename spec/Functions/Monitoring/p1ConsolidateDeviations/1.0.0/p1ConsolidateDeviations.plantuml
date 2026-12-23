@@ -62,6 +62,16 @@ activate conDev
   end note
 
   note over conDev
+    Reads function name of
+      - calculateHashValueFunction
+    from parameters
+  end note
+  conDev -> DC
+  activate DC
+  conDev <-- DC: calculateHashValueFunctionName
+  deactivate DC
+
+  note over conDev
     Filters for new and
     lingering deviations
     in [currentDeviation]
@@ -79,8 +89,8 @@ activate conDev
         = inputHashValue
     end note
     note over conDev
-      IF currentDeviation/to-do-code
-        NOT in [documentedDeviation=*/to-do-code]:
+      IF ( currentDeviation/to-do-code
+        NOT in documentedDeviation=*/to-do-code ):
     end note
     note right conDev
       THEN {

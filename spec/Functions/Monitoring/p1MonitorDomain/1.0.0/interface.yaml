@@ -5,7 +5,7 @@ info:
 
 x-javascript-interface:
   p1MonitorDomain:
-    summary: 'Manages the monitoring of the entire domain'
+    summary: 'Manages the process of monitoring of the entire domain'
     output:
       success:
         description: 'Domain monitored'

@@ -1,11 +1,11 @@
 # p1ConsolidateDeviations
 
 Categorizes the identified deviations into new, changed and cleared deviations.  
-Calculates the input hash value for later identification of changed deviations.  
+Calculates, compares and stores the input hash value for identification of changed deviations.  
 
 Potential future work:  
 The list of deviations has been composed from contributions of diverse monitoring functions.  
-Ordering, aggregating, removing duplicates, prioritizing or resolving dependencies between these contributions might be addressed in future, if necessary.  
+Ordering, aggregating, removing duplicates, prioritizing or resolving dependencies between these contributions might be added in future, if necessary.  
 
 ## Diagram
 
@@ -23,7 +23,9 @@ Please find a detailed description of the [variables](./variables.yaml).
 
 ## Parameters
 
-./.
+| Parameter Name                 | Description                                               |
+|--------------------------------|-----------------------------------------------------------|
+| calculateHashValueFunctionName | Name of the function for calculating the input hash value |
 
 ## NPM Module
 

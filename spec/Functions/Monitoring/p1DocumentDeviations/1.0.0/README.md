@@ -1,8 +1,8 @@
 # p1DocumentDeviations
 
-Adds newly detected Deviations to the stored list.  
+Adds newly detected Deviations to the stored list in DomainController.  
 Updates the input object and its hash value at already documented Deviations, if necessary.  
-Removes resolved Deviations from the list.  
+Deletes resolved Deviations from the list.  
 
 ## Diagram
 

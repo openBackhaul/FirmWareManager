@@ -294,7 +294,7 @@ domain-controller:
           pattern: '^p[1-9][0-9]?[A-Za-z0-9]{3,}$'
     - name: 'p1MonitorDevice'
       task: 'monitoring'
-      description: 'Monitors a device and handles its deviations'
+      description: 'Initiates firmwareStructure specific monitoring and consequent deviation handling'
       parameter:
         - name: 'single-firmware-package'
           description: 'specificMonitoringFunctionName'
@@ -323,7 +323,7 @@ domain-controller:
           pattern: '^p[1-9][0-9]?[A-Za-z0-9]{3,}$'
     - name: 'p1MonitorDomain'
       task: 'monitoring'
-      description: 'Manages the monitoring of the entire domain'
+      description: 'Manages the process of monitoring of the entire domain'
       parameter:
         - name: 'monitorDeviceFunctionName'
           description: 'Name of the function for monitoring a device'

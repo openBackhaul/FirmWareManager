@@ -19,7 +19,9 @@ activate docDev
     THEN {
   end note
     note right docDev
-      Checks, whether DeviatingObject
+      Checks, whether
+      DeviatingObject
+      for the mountName
       needs to be instantiated
     end note
     docDev -> DC: /domain-controller/deviating-object={mountName}/deviating-object
@@ -46,8 +48,8 @@ activate docDev
 
   loop for each [clearedDeviation]
     note over docDev
-      Removes clearedDeviation
-      from DC:[Deviation]
+      Removes [DC/DeviatingObject=mountName/Deviation=toDoCode]
+      for toDoCode=clearedDeviation.to-do-code
     end note
     docDev -> DC
   end loop
@@ -55,17 +57,18 @@ activate docDev
   loop for each [changedDeviation]
     note over docDev
       Overwrites
-        - DC:[Deviation].input
-        - DC:[Deviation].input-hash-value
-      with values of [changedDeviation]
+        - [DC/DeviatingObject=mountName/Deviation=toDoCode/input]
+        - [DC/DeviatingObject=mountName/Deviation=toDoCode/input-hash-value]
+      with 
+        - [changedDeviation/input]
+        - [changedDeviation/input-hash-value]
     end note
     docDev -> DC
   end loop
 
   loop for each [newDeviation]
     note over docDev
-      Adds newDeviation
-      to DC:[Deviation]
+      [DC/DeviatingObject=mountName/Deviation].push(newDeviation)
     end note
     docDev -> DC
   end loop

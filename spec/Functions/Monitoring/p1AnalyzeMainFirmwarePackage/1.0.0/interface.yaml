@@ -5,7 +5,7 @@ info:
 
 x-javascript-interface:
   p1AnalyzeMainFirmwarePackage:
-    summary: 'Checks for todos on the main firmware package'
+    summary: 'Checks for need to download or activate a main firmware package'
     input:
       required: true
       content:
@@ -19,7 +19,7 @@ x-javascript-interface:
                 type: string
     output:
       success:
-        description: 'Main firmware package checked for todos'
+        description: 'Main firmware package checked'
         content:
           application/json:
             schema:

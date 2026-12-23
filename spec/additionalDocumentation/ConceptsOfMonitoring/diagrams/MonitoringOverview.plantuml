@@ -8,13 +8,15 @@ end title
 participant "requestor\n(e.g. p1Pulser)" as requestor
 participant "p1MonitorDomain\n" as indServ #LightGreen
 participant "<i>monitorDeviceFunction</i>\n(e.g. p1MonitorDevice)" as monDev #LightGreen
-participant "<i>specificMonitoringFunction</i>\n(e.g. p1MonitorSingleFirmware,\np1MonitorSeparatedAppToo,\np1MonitorSeparatedNpuRauToo,\np1MonitorSeparatedBootWebOduToo)" as specMon #LightGreen
-participant "<i>analysisFunction</i>\n(e.g. p1AnalyzeMainFirmwarePackage)" as specAnal #LightGreen
+participant "<i>specificMonitoringFunction</i>\n(e.g. p1MonitorSingleFirmware)" as monSF #LightGreen
+participant "<i>specificMonitoringFunction</i>\n(e.g. p1MonitorSeparatedAppToo,\np1MonitorSeparatedNpuRauToo,\np1MonitorSeparatedBootWebOduToo)" as specMon  #White
+participant "<i>analyzeMainFirmwarePackageFunction</i>\n(e.g. p1AnalyzeMainFirmwarePackage)" as analMFP #LightGreen
+participant "<i>analysisFunction</i>\n(e.g. p1AnalyzeAppFirmware,\np1AnalyzeNpuFirmware,\np1AnalyzeRauFirmware,\np1AnalyzeBootFirmware,\np1AnalyzeWebServer,\np1AnalyzeOduFirmware)" as specAnal #White
 participant "<i>handleDeviationsFunction</i>\n(e.g. p1HandleDeviations)" as handleDev #LightGreen
 participant "<i>consolidateDeviationsFunction</i>\n(e.g. p1ConsolidateDeviations)" as conDev #LightGreen
 participant "<i>calculateHashValueFunction</i>\n(e.g. p1CalculateHashValue)" as calcHash #LightGreen
 participant "<i>documentDeviationsFunction</i>\n(e.g. p1DocumentDeviations)" as docDev #LightGreen
-participant "<i>notifyDeviationChangesFunction</i>\n(e.g. p1NotifyDeviationChanges)" as notifyDev
+participant "<i>notifyDeviationChangesFunction</i>\n(e.g. p1NotifyDeviationChanges)" as notifyDev #Yellow
 
 database "OperationalDS" as OpDS
 database "RunningDS" as RunDS
@@ -34,16 +36,16 @@ activate indServ #LightGreen
 
   loop for each [ODS:Device.mountName]
     indServ -> monDev: mountName
-    activate monDev #LightGreen
+    activate monDev #DarkGreen
 
       note over monDev
         Reads deviceModelName
-        from ODS:Device
+        from RDS:Device
       end note
-      monDev -> OpDS: mountName
-      activate OpDS
-      monDev <-- OpDS: deviceModelName
-      deactivate OpDS
+      monDev -> RunDS: mountName
+      activate RunDS
+      monDev <-- RunDS: deviceModelName
+      deactivate RunDS
 
       note over monDev
         Reads firmwareStructure
@@ -67,51 +69,95 @@ activate indServ #LightGreen
 
       note over monDev
         Reads function name of
-        consolidateDeviationsFunction
+        handleDeviationsFunction
         from Parameters
       end note
       monDev -> DC
       activate DC
-      monDev <-- DC: consolidateDeviationsFunctionName
+      monDev <-- DC: handleDeviationsFunctionName
       deactivate DC
 
       note over monDev
         [deviceDeviation] = []
       end note
 
-      monDev -> specMon: mountName
-      activate specMon #LightGreen
-        note over specAnal #White
+      monDev -> monSF: mountName
+      activate monSF #DarkGreen
+        note right monSF #White
           Parameters cannot define set of input parameters.
           All functions get called with mountName.
         end note
 
-        note over specMon
+        note over monSF
+          Reads function name of
+          - analyzeMainFirmwarePackageFunctionName
+          from parameters
+        end note
+        monSF -> DC
+        activate DC
+        monSF <-- DC: analysisFunctionNames
+        deactivate DC
+
+        note over monSF
+          [fwStrSpecDeviation] = []
+        end note
+
+        monSF -> analMFP: mountName
+        activate analMFP #DarkGreen
+          note right analMFP #White
+            Parameters cannot define set of input parameters.
+            All functions get called with mountName.
+          end note
+
+          note over analMFP
+            Checks dependencies for
+            downloading and activating
+            the main firmware package
+          end note
+        monSF <-- analMFP: [deviation]
+        deactivate analMFP
+
+        note over monSF
+          [fwStrSpecDeviation].push(...[deviation])
+        end note
+      monDev <-- monSF: [fwStrSpecDeviation]
+      deactivate monSF
+
+      monDev -> specMon: mountName
+      activate specMon
+        note over specMon #White
           Reads function names of
           individual composition of
-          analysisFunctions (e.g.,
-          p1AnalyzeSingleFw) from
-          parameters
+          analysisFunctions
         end note
         specMon -> DC
         activate DC
         specMon <-- DC: analysisFunctionNames
         deactivate DC
 
-        note over specMon
+        note over specMon #White
           [fwStrSpecDeviation] = []
         end note
 
+        specMon -> analMFP: mountName
+        activate analMFP #DarkGreen
+        specMon <-- analMFP: [deviation]
+        deactivate analMFP
+        note over specMon #White
+          [fwStrSpecDeviation].push(...[deviation])
+        end note
+
         specMon -> specAnal: mountName
-        activate specAnal #LightGreen
-          note over handleDev #White
-            Parameters cannot define set of input parameters.
-            All functions get called with mountName.
+        activate specAnal
+          note over specAnal #White
+            Checks specific dependencies
+            and prerequisites for
+            downloading and activating
+            this firmware component 
           end note
         specMon <-- specAnal: [deviation]
         deactivate specAnal
-
-        note over specMon
+        note over specMon #White
           [fwStrSpecDeviation].push(...[deviation])
         end note
       monDev <-- specMon: [fwStrSpecDeviation]
@@ -122,7 +168,7 @@ activate indServ #LightGreen
       end note
 
       monDev -> handleDev: mountName, [deviceDeviation]
-      activate handleDev #LightGreen
+      activate handleDev #DarkGreen
         note over handleDev
           Reads function names of
             - consolidateDeviationsFunction
@@ -136,7 +182,7 @@ activate indServ #LightGreen
         deactivate DC
 
         handleDev -> conDev: mountName, [deviceDeviation]
-        activate conDev #LightGreen
+        activate conDev #DarkGreen
           note over conDev
             Consolidates and
             categorizes deviations
@@ -158,7 +204,7 @@ activate indServ #LightGreen
 
           loop for each [currentDeviation]
             conDev -> calcHash: currentDeviation/input
-            activate calcHash #LightGreen
+            activate calcHash #DarkGreen
             note over calcHash
               Calculates
               hash value
@@ -170,7 +216,7 @@ activate indServ #LightGreen
         deactivate conDev
 
         handleDev -> docDev: mountName,\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
-        activate docDev #LightGreen
+        activate docDev #DarkGreen
           loop for each [clearedDeviation]
             note over docDev
               Removes clearedDeviation
@@ -200,7 +246,7 @@ activate indServ #LightGreen
         deactivate docDev
 
         handleDev -> notifyDev: mountName,\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
-        activate notifyDev
+        activate notifyDev #Yellow
           note over notifyDev
             Checks for need to notify
           end note

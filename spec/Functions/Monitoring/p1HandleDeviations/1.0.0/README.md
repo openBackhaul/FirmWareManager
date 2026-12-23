@@ -1,6 +1,6 @@
 # p1HandleDeviations
 
-Executes sub-functions for consolidating, documenting, and notifying deviations.  
+Executes sub-functions for consolidating, documenting, and notifying Deviations.  
 
 ## Diagram
 
@@ -18,7 +18,11 @@ Please find a detailed description of the [variables](./variables.yaml).
 
 ## Parameters
 
-./.
+| Parameter Name                     | Description                                                           |
+|------------------------------------|-----------------------------------------------------------------------|
+| consolidateDeviationsFunctionName  | Name of the function for consolidating and categorizing Deviations    |
+| documentDeviationsFunctionName     | Name of the function for updating [Deviation] in the DomainController |
+| notifyDeviationChangesFunctionName | Name of the function for notifying about Deviation changes            |
 
 ## NPM Module
 

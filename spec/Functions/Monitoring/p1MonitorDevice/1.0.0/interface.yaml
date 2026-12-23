@@ -5,7 +5,7 @@ info:
 
 x-javascript-interface:
   p1MonitorDevice:
-    summary: 'Monitors a device and handles its deviations'
+    summary: 'Initiates firmwareStructure specific monitoring and consequent deviation handling'
     input:
       required: true
       content:

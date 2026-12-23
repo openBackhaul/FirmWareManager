@@ -5,7 +5,7 @@ info:
 
 x-javascript-interface:
   p1DocumentDeviations:
-    summary: 'Updates documentation of Deviations in the DomainController'
+    summary: 'Updates documentation of Deviations in DomainController'
     input:
       required: true
       content:

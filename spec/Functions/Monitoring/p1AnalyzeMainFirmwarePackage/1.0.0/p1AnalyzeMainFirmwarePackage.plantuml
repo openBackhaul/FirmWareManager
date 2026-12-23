@@ -35,6 +35,15 @@ activate indServ
   end note
 
   note over indServ
+    Reads deviceModel
+    from RunningDS
+  end note
+  indServ -> RunDS: mountName
+  activate RunDS
+  indServ <-- RunDS: deviceModel
+  deactivate RunDS
+
+  note over indServ
     Reads [currentFirmwareList]
     from OperationalDS
   end note
@@ -69,7 +78,7 @@ activate indServ
         Document need for
         downloading fwToBeActivated
       end note
-      requestor <-- indServ: [deviation\n§261201:1549]
+      requestor <-- indServ: [deviation\n§261201:1549_{deviceModel}]
     note right indServ
       }
     end note
@@ -91,7 +100,7 @@ activate indServ
         Document need for
         activating fwToBeActivated
       end note
-      requestor <-- indServ: [deviation\n§261201:1604]
+      requestor <-- indServ: [deviation\n§261201:1604_{deviceModel}]
     note right indServ
       }
     end note
@@ -125,7 +134,7 @@ activate indServ
         Document need for
         downloading fwToBeStandby
       end note
-      requestor <-- indServ: [deviation\n§261201:1549]
+      requestor <-- indServ: [deviation\n§261201:1549_{deviceModel}]
     note right indServ
       }
     end note

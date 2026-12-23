@@ -1,6 +1,6 @@
 # p1MonitorDomain
 
-Manages the monitoring of the entire domain.  
+Manages the process of monitoring of the entire domain.  
 Scrolls through the devices in the OperationalDS and initiates their individual monitoring.  
 
 ## Diagram

@@ -65,14 +65,22 @@ Deren Struktur und Sinnhaftigkeit muss jedoch noch einmal geprüft werden.
 | . p1MonitorDevice                      | Th  | Th  |     | Th  | Th  |     |     |     |
 | .. p1MonitorSingleFirmware             | Th  | Th  |     | Th  | Th  |     |     |     |
 | ... p1AnalyzeMainFirmwarePackage       | Th  | Th  |     | Th  | Th  |     |     |     |
-| .. p1MonitorSeparatedNpuRauToo         | X   |     |     |     |     |     |     |     |
-| .. p1MonitorSeparatedAppToo            | X   |     |     |     |     |     |     |     |
-| .. p1MonitorSeparatedBootWebOduToo     | X   |     |     |     |     |     |     |     |
+| .. p1MonitorSeparatedAppToo            | tbd |     |     |     |     |     |     |     |
+| ... p1AnalyzeAppFirmware               | tbd |     |     |     |     |     |     |     |
+| .. p1MonitorSeparatedNpuRauToo         | tbd |     |     |     |     |     |     |     |
+| ... p1AnalyzeNpuFirmware               | tbd |     |     |     |     |     |     |     |
+| ... p1AnalyzeRauFirmware               | tbd |     |     |     |     |     |     |     |
+| .. p1MonitorSeparatedBootWebOduToo     | tbd |     |     |     |     |     |     |     |
+| ... p1AnalyzeBootFirmware              | tbd |     |     |     |     |     |     |     |
+| ... p1AnalyzeWebServer                 | tbd |     |     |     |     |     |     |     |
+| ... p1AnalyzeOduFirmware               | tbd |     |     |     |     |     |     |     |
 | . p1HandleDeviations                   | Th  | Th  |     | Th  | Th  |     |     |     |
 | .. p1ConsolidateDeviations             | Th  | Th  |     | Th  | Th  |     |     |     |
 | ... p1CalculateHashValue               | Th  | Th  |     | Th  | /   |     |     |     |
 | .. p1DocumentDeviations                | Th  | Th  |     | Th  | Th  |     |     |     |
 | .. p1NotifyDeviationChanges            |     |     |     |     |     |     |     |     |
+
+tbd = to be defined  
 
 ### Administrative
 

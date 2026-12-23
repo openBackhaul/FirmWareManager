@@ -7,10 +7,9 @@ end title
 
 participant "requestor\n" as requestor
 participant "p1MonitorDevice\n" as monDev
-participant "<i>specificMonitoringFunction</i>\n(e.g. p1MonitorSingleFirmware,\np1MonitorSeparatedAppToo,\np1MonitorSeparatedNpuRauToo,\np1MonitorSeparatedBootWebOduToo)" as specMon
+participant "<i>specificMonitoringFunction</i>\n(e.g. p1MonitorSingleFirmware)" as monSF
 participant "<i>handleDeviationsFunction</i>\n(e.g. p1HandleDeviations)" as handleDev
 
-database "OperationalDS" as OpDS
 database "RunningDS" as RunDS
 database "DomainController" as DC
 
@@ -19,12 +18,12 @@ activate monDev
 
   note over monDev
     Reads deviceModelName
-    from OperationalDS:Device
+    from RunningDS:Device
   end note
-  monDev -> OpDS: mountName
-  activate OpDS
-  monDev <-- OpDS: deviceModelName
-  deactivate OpDS
+  monDev -> RunDS: mountName
+  activate RunDS
+  monDev <-- RunDS: deviceModelName
+  deactivate RunDS
 
   note over monDev
     Reads firmwareStructure
@@ -51,9 +50,9 @@ activate monDev
 
   note over monDev
     Reads function name of
-    firmwareStructure specific
-    monitoring function from
-    Parameters
+    firmwareStructure
+    specificMonitoringFunction
+    from Parameters
   end note
   monDev -> DC: firmwareStructure
   activate DC
@@ -90,14 +89,14 @@ activate monDev
     [deviceDeviation] = []
   end note
 
-  monDev -> specMon: mountName
-  activate specMon
-    note over specMon
+  monDev -> monSF: mountName
+  activate monSF
+    note over monSF
       Executes firmwareStructure
       specific analysisFunctions
     end note
-  monDev <-- specMon: [fwStrSpecDeviation]
-  deactivate specMon
+  monDev <-- monSF: [fwStrSpecDeviation]
+  deactivate monSF
 
   note over monDev
     [deviceDeviation].push(...[fwStrSpecDeviation])

@@ -128,3 +128,10 @@ Solved by functions.
 | ---------------------- | -- | -- | -- | -- | -- | -- | -- | --- |
 | /list-existing-pulsers | Th | Th |    | Th | /  | Ka |    | 6   |
 | /update-pulser         | Th | Th |    | Th | /  | Ka |    | 6   |
+
+### Administrate ToDoCodes
+
+| Service                    | 1  | 2  | 3  | 4  | 5  | 6  | 7  | lot |
+| -------------------------- | -- | -- | -- | -- | -- | -- | -- | --- |
+| /list-existing-to-do-codes |    |    |    |    |    |    |    |     |
+| /update-to-do-code         |    |    |    |    |    |    |    |     |
