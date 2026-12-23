@@ -29,11 +29,7 @@ exports.addDevicesToDeviceGroup = function (body, user, originator, xCorrelator,
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-exports.addFirmwareApproval = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    resolve();
-  });
-}
+exports.addFirmwareApproval = require('./individualServices/addFirmwareApproval/addFirmwareApproval').addFirmwareApproval;
 
 
 /**
@@ -273,17 +269,7 @@ exports.listDeviceGroupsWithoutTargetFirmware = function (user, originator, xCor
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listDeviceModelsWithoutApprovals = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    var examples = {};
-    examples['application/json'] = ["", ""];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
-}
+exports.listDeviceModelsWithoutApprovals = require('./individualServices/listDeviceModelsWithoutApprovals/listDeviceModelsWithoutApprovals').listDeviceModelsWithoutApprovals;
 
 
 /**
@@ -346,23 +332,7 @@ exports.listExistingDevices = function (user, originator, xCorrelator, traceIndi
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listExistingFirmwareApprovals = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    var examples = {};
-    examples['application/json'] = [{
-      "firmware-resource-version": "firmware-resource-version",
-      "firmware-resource-name": "firmware-resource-name"
-    }, {
-      "firmware-resource-version": "firmware-resource-version",
-      "firmware-resource-name": "firmware-resource-name"
-    }];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
-}
+exports.listExistingFirmwareApprovals = require('./individualServices/listExistingFirmwareApprovals/listExistingFirmwareApprovals').listExistingFirmwareApprovals;
 
 
 /**
@@ -401,17 +371,7 @@ exports.listExistingServers = require('./individualServices/listExistingServers/
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listFirmwareExtractionFunctions = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    var examples = {};
-    examples['application/json'] = ["", ""];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
-}
+exports.listFirmwareExtractionFunctions = require('./individualServices/listFirmwareExtractionFunctions/listFirmwareExtractionFunctions').listFirmwareExtractionFunctions;
 
 
 /**
@@ -424,17 +384,7 @@ exports.listFirmwareExtractionFunctions = function (user, originator, xCorrelato
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listHardwareExtractionFunctions = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    var examples = {};
-    examples['application/json'] = ["", ""];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
-}
+exports.listHardwareExtractionFunctions = require('./individualServices/listHardwareExtractionFunctions/listHardwareExtractionFunctions').listHardwareExtractionFunctions;
 
 
 /**
@@ -652,9 +602,5 @@ exports.updateTargetFirmware = function (body, user, originator, xCorrelator, tr
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-exports.withdrawFirmwareApproval = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function (resolve, reject) {
-    resolve();
-  });
-}
+exports.withdrawFirmwareApproval = require('./individualServices/withdrawFirmwareApproval/withdrawFirmwareApproval').withdrawFirmwareApproval;
 
