@@ -604,3 +604,8 @@ exports.updateTargetFirmware = function (body, user, originator, xCorrelator, tr
  **/
 exports.withdrawFirmwareApproval = require('./individualServices/withdrawFirmwareApproval/withdrawFirmwareApproval').withdrawFirmwareApproval;
 
+/**
+ * Creates a new DeviceGroup
+ * Implementation: ./individualServices/createDeviceGroup/createDeviceGroup.js
+ **/
+exports.createDeviceGroup = require('./individualServices/createDeviceGroup/createDeviceGroup').createDeviceGroup;
