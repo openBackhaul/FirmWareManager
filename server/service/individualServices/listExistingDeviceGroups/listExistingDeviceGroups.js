@@ -1,4 +1,9 @@
 'use strict';
+const {
+  DatastoreConnector,
+  DatastoreName,
+  StorageObjectType
+} = require('@openbackhaul/datastore-connector');
 
 /**
  * listExistingDeviceGroups: POST /list-existing-device-groups
@@ -15,22 +20,15 @@
  *
  * Generated stub. Replace it with the implementation.
  **/
-function listExistingDeviceGroups(user, originator, xCorrelator, traceIndicator, customerJourney) {
-  return new Promise(function(resolve, reject) {
-    var examples = {};
-    examples['application/json'] = [ {
-  "device-group-label" : "device-group-label",
-  "device-model-name" : "device-model-name"
-}, {
-  "device-group-label" : "device-group-label",
-  "device-model-name" : "device-model-name"
-} ];
-    if (Object.keys(examples).length > 0) {
-      resolve(examples[Object.keys(examples)[0]]);
-    } else {
-      resolve();
-    }
-  });
+async function listExistingDeviceGroups(user, originator, xCorrelator, traceIndicator, customerJourney) {
+  const connector = await DatastoreConnector.getInstance(
+    async () => require('../../../lib/datastore-connector/test/fixtures/initial-datastores.json')
+  );
+  const deviceGroups = await connector.select(DatastoreName.Running, StorageObjectType.DeviceGroup, {});
+  return deviceGroups.map(deviceGroup => ({
+    'device-group-label': deviceGroup.label,
+    'device-model-name': deviceGroup['device-model'],
+  }));
 }
 
 module.exports = { listExistingDeviceGroups };
