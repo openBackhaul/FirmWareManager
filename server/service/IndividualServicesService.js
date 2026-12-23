@@ -11,26 +11,26 @@
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listExistingEsAddresses = function(user,originator,xCorrelator,traceIndicator,customerJourney) {
-  return new Promise(function(resolve, reject) {
+exports.listExistingEsAddresses = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
+  return new Promise(function (resolve, reject) {
     var examples = {};
-    examples['application/json'] = [ {
-  "operational-state" : "operational-state",
-  "life-cycle-state" : "life-cycle-state",
-  "api-key" : "api-key",
-  "index-alias" : "index-alias",
-  "es-name" : "es-name",
-  "service-records-policy" : "service-records-policy",
-  "url" : "url"
-}, {
-  "operational-state" : "operational-state",
-  "life-cycle-state" : "life-cycle-state",
-  "api-key" : "api-key",
-  "index-alias" : "index-alias",
-  "es-name" : "es-name",
-  "service-records-policy" : "service-records-policy",
-  "url" : "url"
-} ];
+    examples['application/json'] = [{
+      "operational-state": "operational-state",
+      "life-cycle-state": "life-cycle-state",
+      "api-key": "api-key",
+      "index-alias": "index-alias",
+      "es-name": "es-name",
+      "service-records-policy": "service-records-policy",
+      "url": "url"
+    }, {
+      "operational-state": "operational-state",
+      "life-cycle-state": "life-cycle-state",
+      "api-key": "api-key",
+      "index-alias": "index-alias",
+      "es-name": "es-name",
+      "service-records-policy": "service-records-policy",
+      "url": "url"
+    }];
     if (Object.keys(examples).length > 0) {
       resolve(examples[Object.keys(examples)[0]]);
     } else {
@@ -50,22 +50,22 @@ exports.listExistingEsAddresses = function(user,originator,xCorrelator,traceIndi
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listExistingPulsers = function(user,originator,xCorrelator,traceIndicator,customerJourney) {
-  return new Promise(function(resolve, reject) {
+exports.listExistingPulsers = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
+  return new Promise(function (resolve, reject) {
     var examples = {};
-    examples['application/json'] = [ {
-  "ending-time" : "ending-time",
-  "target-function" : "target-function",
-  "period-length" : 0,
-  "next-time" : "next-time",
-  "is-activated" : true
-}, {
-  "ending-time" : "ending-time",
-  "target-function" : "target-function",
-  "period-length" : 0,
-  "next-time" : "next-time",
-  "is-activated" : true
-} ];
+    examples['application/json'] = [{
+      "ending-time": "ending-time",
+      "target-function": "target-function",
+      "period-length": 0,
+      "next-time": "next-time",
+      "is-activated": true
+    }, {
+      "ending-time": "ending-time",
+      "target-function": "target-function",
+      "period-length": 0,
+      "next-time": "next-time",
+      "is-activated": true
+    }];
     if (Object.keys(examples).length > 0) {
       resolve(examples[Object.keys(examples)[0]]);
     } else {
@@ -85,18 +85,18 @@ exports.listExistingPulsers = function(user,originator,xCorrelator,traceIndicato
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * returns List
  **/
-exports.listHistoricalErrors = function(user,originator,xCorrelator,traceIndicator,customerJourney) {
-  return new Promise(function(resolve, reject) {
+exports.listHistoricalErrors = function (user, originator, xCorrelator, traceIndicator, customerJourney) {
+  return new Promise(function (resolve, reject) {
     var examples = {};
-    examples['application/json'] = [ {
-  "error-message" : "error-message",
-  "errored-function" : "errored-function",
-  "timestamp" : "timestamp"
-}, {
-  "error-message" : "error-message",
-  "errored-function" : "errored-function",
-  "timestamp" : "timestamp"
-} ];
+    examples['application/json'] = [{
+      "error-message": "error-message",
+      "errored-function": "errored-function",
+      "timestamp": "timestamp"
+    }, {
+      "error-message": "error-message",
+      "errored-function": "errored-function",
+      "timestamp": "timestamp"
+    }];
     if (Object.keys(examples).length > 0) {
       resolve(examples[Object.keys(examples)[0]]);
     } else {
@@ -117,8 +117,8 @@ exports.listHistoricalErrors = function(user,originator,xCorrelator,traceIndicat
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-exports.updateEsAddress = function(body,user,originator,xCorrelator,traceIndicator,customerJourney) {
-  return new Promise(function(resolve, reject) {
+exports.updateEsAddress = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
+  return new Promise(function (resolve, reject) {
     resolve();
   });
 }
@@ -135,8 +135,14 @@ exports.updateEsAddress = function(body,user,originator,xCorrelator,traceIndicat
  * customerJourney String Holds information supporting customer’s journey to which the execution applies
  * no response value expected for this operation
  **/
-exports.updatePulser = function(body,user,originator,xCorrelator,traceIndicator,customerJourney) {
-  return new Promise(function(resolve, reject) {
+exports.updatePulser = function (body, user, originator, xCorrelator, traceIndicator, customerJourney) {
+  return new Promise(function (resolve, reject) {
     resolve();
   });
 }
+
+/**
+ * Creates a new DeviceGroup
+ * Implementation: ./individualServices/createDeviceGroup/createDeviceGroup.js
+ **/
+exports.createDeviceGroup = require('./individualServices/createDeviceGroup/createDeviceGroup').createDeviceGroup;
