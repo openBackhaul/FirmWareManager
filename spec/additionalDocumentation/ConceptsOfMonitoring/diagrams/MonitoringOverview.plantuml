@@ -36,7 +36,7 @@ activate indServ #LightGreen
 
   loop for each [ODS:Device.mountName]
     indServ -> monDev: mountName
-    activate monDev #DarkGreen
+    activate monDev #LightGreen
 
       note over monDev
         Reads deviceModelName
@@ -82,7 +82,7 @@ activate indServ #LightGreen
       end note
 
       monDev -> monSF: mountName
-      activate monSF #DarkGreen
+      activate monSF #LightGreen
         note right monSF #White
           Parameters cannot define set of input parameters.
           All functions get called with mountName.
@@ -103,7 +103,7 @@ activate indServ #LightGreen
         end note
 
         monSF -> analMFP: mountName
-        activate analMFP #DarkGreen
+        activate analMFP #LightGreen
           note right analMFP #White
             Parameters cannot define set of input parameters.
             All functions get called with mountName.
@@ -140,7 +140,7 @@ activate indServ #LightGreen
         end note
 
         specMon -> analMFP: mountName
-        activate analMFP #DarkGreen
+        activate analMFP #LightGreen
         specMon <-- analMFP: [deviation]
         deactivate analMFP
         note over specMon #White
@@ -168,7 +168,7 @@ activate indServ #LightGreen
       end note
 
       monDev -> handleDev: mountName, [deviceDeviation]
-      activate handleDev #DarkGreen
+      activate handleDev #LightGreen
         note over handleDev
           Reads function names of
             - consolidateDeviationsFunction
@@ -182,7 +182,7 @@ activate indServ #LightGreen
         deactivate DC
 
         handleDev -> conDev: mountName, [deviceDeviation]
-        activate conDev #DarkGreen
+        activate conDev #LightGreen
           note over conDev
             Consolidates and
             categorizes deviations
@@ -204,7 +204,7 @@ activate indServ #LightGreen
 
           loop for each [currentDeviation]
             conDev -> calcHash: currentDeviation/input
-            activate calcHash #DarkGreen
+            activate calcHash #LightGreen
             note over calcHash
               Calculates
               hash value
@@ -216,7 +216,7 @@ activate indServ #LightGreen
         deactivate conDev
 
         handleDev -> docDev: mountName,\n[newDeviation],\n[changedDeviation],\n[clearedDeviation]
-        activate docDev #DarkGreen
+        activate docDev #LightGreen
           loop for each [clearedDeviation]
             note over docDev
               Removes clearedDeviation
