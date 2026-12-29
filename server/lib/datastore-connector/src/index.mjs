@@ -7,6 +7,7 @@ export const {
   DatastoreName,
   DomainControllerObjectType,
   StorageObjectType,
+  getObjectId,
   DatastoreConnectorError,
   NotInitializedError,
   DatastoreValidationError,

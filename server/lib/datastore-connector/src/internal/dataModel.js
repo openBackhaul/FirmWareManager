@@ -2,6 +2,7 @@
 
 const { DatastoreName, DomainControllerObjectType, StorageObjectType } = require('../constants.js');
 const { InvalidDatastoreError, InvalidObjectTypeError } = require('../errors.js');
+const { isPlainObject } = require('./json.js');
 
 /**
  * Object types per datastore, following the x-key statements of the FirmWareManager
@@ -88,9 +89,19 @@ function deriveObjectId(model, object) {
   return parts.join(',');
 }
 
+/**
+ * Public: the ID the connector gives an object of this type, so callers don't rebuild it from the key fields.
+ * @returns {string|undefined} undefined if the object is not a JSON object or a key field is missing or invalid
+ * @throws {InvalidDatastoreError|InvalidObjectTypeError} like the methods of the connector
+ */
+function getObjectId(datastore, objectType, object) {
+  const model = getObjectModel(datastore, objectType);
+  return isPlainObject(object) ? deriveObjectId(model, object) : undefined;
+}
+
 /** True if the contents of source may replace the contents of target; both are valid datastores. */
 function isCopySupported(source, target) {
   return Object.hasOwn(copyTargetsBySource, source) && copyTargetsBySource[source].includes(target);
 }
 
-module.exports = { validateDatastore, getObjectTypes, getObjectModel, isKeyValue, deriveObjectId, isCopySupported };
+module.exports = { validateDatastore, getObjectTypes, getObjectModel, isKeyValue, deriveObjectId, getObjectId, isCopySupported };

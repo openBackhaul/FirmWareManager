@@ -57,10 +57,9 @@ function getTcpConfig(configFile) {
 }
 
 const expectedEsAddress = {
-  uuid: "uuid-1",
   url: "http://localhost:9200",
-  "index-alias": "mwdi",
   "api-key": "secret",
+  "index-alias": "mwdi",
   "operational-state": "ENABLED",
   "life-cycle-state": "PLANNED"
 };
@@ -76,8 +75,8 @@ describe("P1ResolveEsAddress", () => {
           { "parameter-name": "mwdiEsClient", value: "uuid-1" }
         ]
       },
-      configFile: buildConfigFile(),
-      esName: "mwdiEsClient"
+      "config-file": buildConfigFile(),
+      "es-name": "mwdiEsClient"
     };
   });
 
@@ -110,19 +109,19 @@ describe("P1ResolveEsAddress", () => {
 
     test("should throw UNKNOWN_ERROR_OCCURRED when parameters is missing", async () => {
       await expect(
-        moduleUnderTest.run({ configFile: {}, esName: "mwdiEsClient" })
+        moduleUnderTest.run({ "config-file": {}, "es-name": "mwdiEsClient" })
       ).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
 
-    test("should throw UNKNOWN_ERROR_OCCURRED when configFile is missing", async () => {
+    test("should throw UNKNOWN_ERROR_OCCURRED when config-file is missing", async () => {
       await expect(
-        moduleUnderTest.run({ parameters: {}, esName: "mwdiEsClient" })
+        moduleUnderTest.run({ parameters: {}, "es-name": "mwdiEsClient" })
       ).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
 
-    test("should throw UNKNOWN_ERROR_OCCURRED when esName is missing", async () => {
+    test("should throw UNKNOWN_ERROR_OCCURRED when es-name is missing", async () => {
       await expect(
-        moduleUnderTest.run({ parameters: {}, configFile: {} })
+        moduleUnderTest.run({ parameters: {}, "config-file": {} })
       ).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
 
@@ -134,7 +133,7 @@ describe("P1ResolveEsAddress", () => {
 
     test("should throw ES_NAME_NOT_FOUND_IN_PARAMETERS when parameter array is missing", async () => {
       await expect(
-        moduleUnderTest.run({ parameters: {}, configFile: {}, esName: "mwdiEsClient" })
+        moduleUnderTest.run({ parameters: {}, "config-file": {}, "es-name": "mwdiEsClient" })
       ).rejects.toThrow(ERRORS.ES_NAME_NOT_FOUND_IN_PARAMETERS);
     });
 
@@ -142,8 +141,8 @@ describe("P1ResolveEsAddress", () => {
       await expect(
         moduleUnderTest.run({
           parameters: { parameter: [] },
-          configFile: {},
-          esName: "mwdiEsClient"
+          "config-file": {},
+          "es-name": "mwdiEsClient"
         })
       ).rejects.toThrow(ERRORS.ES_NAME_NOT_FOUND_IN_PARAMETERS);
     });
@@ -154,8 +153,8 @@ describe("P1ResolveEsAddress", () => {
           parameters: {
             parameter: [{ "parameter-name": "wrongName", value: "uuid-1" }]
           },
-          configFile: {},
-          esName: "mwdiEsClient"
+          "config-file": {},
+          "es-name": "mwdiEsClient"
         })
       ).rejects.toThrow(ERRORS.ES_NAME_NOT_FOUND_IN_PARAMETERS);
     });
@@ -166,8 +165,8 @@ describe("P1ResolveEsAddress", () => {
           parameters: {
             parameter: [{ invalid: true }]
           },
-          configFile: {},
-          esName: "mwdiEsClient"
+          "config-file": {},
+          "es-name": "mwdiEsClient"
         })
       ).rejects.toThrow(ERRORS.ES_NAME_NOT_FOUND_IN_PARAMETERS);
     });
@@ -176,8 +175,8 @@ describe("P1ResolveEsAddress", () => {
       await expect(
         moduleUnderTest.run({
           parameters: { parameter: "invalid" },
-          configFile: {},
-          esName: "mwdiEsClient"
+          "config-file": {},
+          "es-name": "mwdiEsClient"
         })
       ).rejects.toThrow(ERRORS.ES_NAME_NOT_FOUND_IN_PARAMETERS);
     });
@@ -186,8 +185,8 @@ describe("P1ResolveEsAddress", () => {
       await expect(
         moduleUnderTest.run({
           parameters: "invalid-string",
-          configFile: {},
-          esName: "mwdiEsClient"
+          "config-file": {},
+          "es-name": "mwdiEsClient"
         })
       ).rejects.toThrow(ERRORS.ES_NAME_NOT_FOUND_IN_PARAMETERS);
     });
@@ -198,10 +197,10 @@ describe("P1ResolveEsAddress", () => {
 
   describe("Happy Path", () => {
 
-    test("should resolve ES address successfully and return esAddress", async () => {
+    test("should resolve ES address successfully and return es-address", async () => {
       const result = await moduleUnderTest.run(validRequest);
 
-      expect(result).toEqual({ esAddress: expectedEsAddress });
+      expect(result).toEqual({ "es-address": expectedEsAddress });
     });
 
     test("should find the correct parameter when multiple entries exist", async () => {
@@ -217,44 +216,73 @@ describe("P1ResolveEsAddress", () => {
 
       const result = await moduleUnderTest.run(request);
 
-      expect(result.esAddress.uuid).toBe("uuid-1");
+      expect(result).toEqual({ "es-address": expectedEsAddress });
     });
 
-    test("should return esAddress containing all spec-required fields", async () => {
+    test("should return es-address containing all spec-required fields", async () => {
       const result = await moduleUnderTest.run(validRequest);
 
-      expect(result.esAddress).toHaveProperty("url");
-      expect(result.esAddress).toHaveProperty("api-key");
-      expect(result.esAddress).toHaveProperty("index-alias");
-      expect(result.esAddress).toHaveProperty("operational-state");
-      expect(result.esAddress).toHaveProperty("life-cycle-state");
+      expect(result["es-address"]).toHaveProperty("url");
+      expect(result["es-address"]).toHaveProperty("api-key");
+      expect(result["es-address"]).toHaveProperty("index-alias");
+      expect(result["es-address"]).toHaveProperty("operational-state");
+      expect(result["es-address"]).toHaveProperty("life-cycle-state");
     });
 
-    test("should accept a configFile without the control-construct wrapper", async () => {
+    test("should not return keys outside the interface", async () => {
+      const result = await moduleUnderTest.run(validRequest);
+
+      expect(Object.keys(result)).toEqual(["es-address"]);
+      expect(result["es-address"]).not.toHaveProperty("uuid");
+    });
+
+    test("should ignore camelCase input keys", async () => {
+      const { "config-file": configFile, "es-name": esName, parameters } = validRequest;
+
+      await expect(
+        moduleUnderTest.run({ parameters, configFile, esName })
+      ).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
+    });
+
+    test("should return service-records-policy when it is configured", async () => {
+      getEsConfig(validRequest["config-file"])["service-records-policy"] = "policy-1";
+
+      const result = await moduleUnderTest.run(validRequest);
+
+      expect(result["es-address"]["service-records-policy"]).toBe("policy-1");
+    });
+
+    test("should leave out service-records-policy when it is not configured", async () => {
+      const result = await moduleUnderTest.run(validRequest);
+
+      expect(result["es-address"]).not.toHaveProperty("service-records-policy");
+    });
+
+    test("should accept a config-file without the control-construct wrapper", async () => {
       const request = {
         ...validRequest,
-        configFile: validRequest.configFile["core-model-1-4:control-construct"]
+        "config-file": validRequest["config-file"]["core-model-1-4:control-construct"]
       };
 
       const result = await moduleUnderTest.run(request);
 
-      expect(result).toEqual({ esAddress: expectedEsAddress });
+      expect(result).toEqual({ "es-address": expectedEsAddress });
     });
 
     test("should use the domain name when no IPv4 address is configured", async () => {
-      getTcpConfig(validRequest.configFile)["remote-address"] = { "domain-name": "es.example.com" };
+      getTcpConfig(validRequest["config-file"])["remote-address"] = { "domain-name": "es.example.com" };
 
       const result = await moduleUnderTest.run(validRequest);
 
-      expect(result.esAddress.url).toBe("http://es.example.com:9200");
+      expect(result["es-address"].url).toBe("http://es.example.com:9200");
     });
 
     test("should accept an empty api-key", async () => {
-      getEsConfig(validRequest.configFile).auth["api-key"] = "";
+      getEsConfig(validRequest["config-file"]).auth["api-key"] = "";
 
       const result = await moduleUnderTest.run(validRequest);
 
-      expect(result.esAddress["api-key"]).toBe("");
+      expect(result["es-address"]["api-key"]).toBe("");
     });
 
   });
@@ -274,12 +302,23 @@ describe("P1ResolveEsAddress", () => {
       ).rejects.toThrow(ERRORS.ES_CLIENT_UUID_COULD_NOT_BE_RESOLVED);
     });
 
-    test("should throw UNKNOWN_ERROR_OCCURRED when an unexpected error occurs", async () => {
+    test("should throw ES_CLIENT_LTP_NOT_FOUND when logical-termination-point is not an array", async () => {
       await expect(
         moduleUnderTest.run({
           ...validRequest,
-          configFile: { "logical-termination-point": "invalid" }
+          "config-file": { "logical-termination-point": "invalid" }
         })
+      ).rejects.toThrow(ERRORS.ES_CLIENT_LTP_NOT_FOUND);
+    });
+
+    test("should throw UNKNOWN_ERROR_OCCURRED when an unexpected error occurs", async () => {
+      const configFile = {
+        get "logical-termination-point"() {
+          throw new TypeError("unexpected");
+        }
+      };
+      await expect(
+        moduleUnderTest.run({ ...validRequest, "config-file": configFile })
       ).rejects.toThrow(ERRORS.UNKNOWN_ERROR_OCCURRED);
     });
 
@@ -295,7 +334,7 @@ describe("P1ResolveEsAddress", () => {
     });
 
     test("should throw HTTP_CLIENT_UUID_COULD_NOT_BE_RESOLVED when es-client has no server-ltp", async () => {
-      delete getLtp(validRequest.configFile, "uuid-1")["server-ltp"];
+      delete getLtp(validRequest["config-file"], "uuid-1")["server-ltp"];
 
       await expect(
         moduleUnderTest.run(validRequest)
@@ -303,7 +342,7 @@ describe("P1ResolveEsAddress", () => {
     });
 
     test("should throw TCP_CLIENT_LTP_NOT_FOUND when the tcp-client LTP does not exist", async () => {
-      getLtp(validRequest.configFile, "http-uuid")["server-ltp"] = ["missing-uuid"];
+      getLtp(validRequest["config-file"], "http-uuid")["server-ltp"] = ["missing-uuid"];
 
       await expect(
         moduleUnderTest.run(validRequest)
@@ -311,7 +350,7 @@ describe("P1ResolveEsAddress", () => {
     });
 
     test("should throw URL_COULD_NOT_BE_RESOLVED when remote-port is missing", async () => {
-      delete getTcpConfig(validRequest.configFile)["remote-port"];
+      delete getTcpConfig(validRequest["config-file"])["remote-port"];
 
       await expect(
         moduleUnderTest.run(validRequest)
@@ -319,7 +358,7 @@ describe("P1ResolveEsAddress", () => {
     });
 
     test("should throw API_KEY_COULD_NOT_BE_RESOLVED when api-key is missing", async () => {
-      delete getEsConfig(validRequest.configFile).auth;
+      delete getEsConfig(validRequest["config-file"]).auth;
 
       await expect(
         moduleUnderTest.run(validRequest)
@@ -327,11 +366,20 @@ describe("P1ResolveEsAddress", () => {
     });
 
     test("should throw INDEX_ALIAS_COULD_NOT_BE_RESOLVED when index-alias is missing", async () => {
-      delete getEsConfig(validRequest.configFile)["index-alias"];
+      delete getEsConfig(validRequest["config-file"])["index-alias"];
 
       await expect(
         moduleUnderTest.run(validRequest)
       ).rejects.toThrow(ERRORS.INDEX_ALIAS_COULD_NOT_BE_RESOLVED);
+    });
+
+
+    test("should throw SERVICE_RECORDS_POLICY_COULD_NOT_BE_RESOLVED when service-records-policy is empty", async () => {
+      getEsConfig(validRequest["config-file"])["service-records-policy"] = "";
+
+      await expect(
+        moduleUnderTest.run(validRequest)
+      ).rejects.toThrow(ERRORS.SERVICE_RECORDS_POLICY_COULD_NOT_BE_RESOLVED);
     });
 
   });

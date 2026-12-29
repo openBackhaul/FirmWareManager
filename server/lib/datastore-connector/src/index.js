@@ -2,6 +2,7 @@
 
 const { DatastoreConnector } = require('./DatastoreConnector.js');
 const { DatastoreName, DomainControllerObjectType, StorageObjectType } = require('./constants.js');
+const { getObjectId } = require('./internal/dataModel.js');
 const errors = require('./errors.js');
 
 module.exports = {
@@ -9,5 +10,6 @@ module.exports = {
   DatastoreName,
   DomainControllerObjectType,
   StorageObjectType,
+  getObjectId,
   ...errors
 };

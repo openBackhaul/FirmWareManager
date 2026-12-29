@@ -2,7 +2,7 @@
 
 // From embedYourself down to the datastores, with the real p1ManageFirmware, p1LoadParameters (server/database/config.json),
 // p1LoadEsAddresses, p1ResolveEsAddress, p1CreateDcFromStartupDS and datastore-connector.
-// Only the generic embedYourself of the ApplicationPattern and the ElasticSearch client are mocked.
+// Only the generic embedYourself of the ApplicationPattern, the ElasticSearch client and p1Pulser are mocked.
 
 const path = require('path');
 
@@ -14,6 +14,8 @@ jest.mock('mw-sdn-p1-manage-firmware', () => {
   const { run } = jest.requireActual('mw-sdn-p1-manage-firmware');
   return { run: jest.fn(run) };
 });
+// p1Pulser is endless and would invoke the target functions of the pulsers
+jest.mock('mw-sdn-p1-pulser', () => ({ run: jest.fn() }));
 jest.mock('@elastic/elasticsearch', () => ({ ...jest.requireActual('@elastic/elasticsearch'), Client: jest.fn() }));
 jest.mock('@openbackhaul/logging-service', () => {
   const logger = { info: jest.fn(), warn: jest.fn(), error: jest.fn() };
@@ -73,6 +75,7 @@ async function select(datastore, objectType) {
 describe('embedYourself, end to end', () => {
   test('loads the ES addresses from the configFile and the DomainController from ElasticSearch', async () => {
     await expect(embedYourself(...ARGUMENTS)).resolves.toBeUndefined();
+    await flushPromises();
     await expect(firmwareManagement()).resolves.toBeUndefined();
 
     const esAddresses = await select(DatastoreName.DomainController, DomainControllerObjectType.EsAddress);
@@ -99,6 +102,7 @@ describe('embedYourself, end to end', () => {
     esGet.mockRejectedValue(new Error('connect ECONNREFUSED'));
 
     await expect(embedYourself(...ARGUMENTS)).resolves.toBeUndefined();
+    await flushPromises();
     await expect(firmwareManagement()).rejects.toThrow('Firmware management stopped');
     await flushPromises();
 
