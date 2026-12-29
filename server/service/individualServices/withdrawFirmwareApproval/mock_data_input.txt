@@ -20,7 +20,7 @@
   "firmware-resource-name": "HuaweiFirmware",
   "firmware-resource-version": "9.9.9"
 }
-// Expected: VERIFY whether no-op, 404 or 409.
+// Expected: VERIFY whether no-op, 404.
 
 // WFA-04: DeviceModel does not exist
 {
@@ -35,7 +35,7 @@
   "device-model-name": "ALC_42%",
   "firmware-resource-name": "HuaweiFirmware"
 }
-// Expected: invalid request; verify 400 vs validation 462.
+// Expected: invalid request; verify 400 
 
 // WFA-06: Empty required field
 {
@@ -43,4 +43,4 @@
   "firmware-resource-name": "",
   "firmware-resource-version": "1.2.3"
 }
-// Expected: VERIFY validation behaviour.
+// Expected: VERIFY validation behaviour. 404.

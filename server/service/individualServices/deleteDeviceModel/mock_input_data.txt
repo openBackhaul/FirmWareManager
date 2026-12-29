@@ -1,11 +1,11 @@
 DDM-01: Delete an existing unreferenced DeviceModel
 {
-  "device-model-name": "DM-Delete-Unreferenced"
+  "device-model-name": "DM-S3-DELETE"
 }
 Mock precondition:
-- DeviceModel DM-Delete-Unreferenced exists in RunningDS.
-- No Device has deviceModel = "DM-Delete-Unreferenced".
-- Any associated DeviceGroups have deviceModel = "DM-Delete-Unreferenced".
+- DeviceModel DM-S3-DELETE exists in RunningDS.
+- No Device has deviceModel = "DM-S3-DELETE".
+- Any associated DeviceGroups have deviceModel = "DM-S3-DELETE".
 Expected:
 - Matching DeviceGroups and DeviceModel are deleted.
 - Validation succeeds and changes are committed.
@@ -26,17 +26,17 @@ Expected:
 
 DDM-03: DeviceModel referenced by multiple Devices
 {
-  "device-model-name": "DM-Referenced-Multiple"
+  "device-model-name": "DM-S3-REFERENCED"
 }
 Mock precondition:
 [
   {
     "mountName": "device-001",
-    "deviceModel": "DM-Referenced-Multiple"
+    "deviceModel": "DM-S3-REFERENCED"
   },
   {
     "mountName": "device-002",
-    "deviceModel": "DM-Referenced-Multiple"
+    "deviceModel": "DM-S3-REFERENCED"
   },
   {
     "mountName": "device-003",
@@ -58,12 +58,12 @@ Expected:
 
 DDM-05: Multiple associated DeviceGroups
 {
-  "device-model-name": "DM-Multiple-Groups"
+  "device-model-name": "ALC_42%"
 }
 Mock precondition:
-- DeviceModel DM-Multiple-Groups exists.
-- At least two DeviceGroups have deviceModel = "DM-Multiple-Groups".
-- No Device references DM-Multiple-Groups.
+- DeviceModel ALC_42% exists.
+- At least two DeviceGroups have deviceModel = "ALC_42%".
+- No Device references ALC_42%.
 - At least one unrelated DeviceGroup exists.
 Expected:
 - All matching DeviceGroups are deleted.
@@ -103,7 +103,7 @@ Expected:
 
 DDM-09: Matching hardware parameter only
 {
-  "device-model-name": "DM-Test-Create-01"
+  "device-model-name": "DM-Hardware-Mapping"
 }
 Mock precondition:
 - DeviceModel exists and has no referencing Devices.

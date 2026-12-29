@@ -71,4 +71,4 @@ UDM-10: Empty firmware extraction function
   "device-model-name": "ALC_42%",
   "firmware-extraction-function": ""
 }
-Expected: sequence condition length > 0 is false; verify implementation behaviour.
+Expected: sequence condition length > 0 is false; verify 400.

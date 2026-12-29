@@ -35,7 +35,7 @@
   "firmware-resource-name": "HuaweiFirmware",
   "firmware-resource-version": "1.2.5"
 }
-// Expected: device-model does not exists
+// Expected: device-model does not exists. 404
 
 // AFA-06: FirmwareResource does not exist
 {

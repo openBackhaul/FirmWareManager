@@ -21,7 +21,7 @@ async function run() {
   try {
     // Only the first call loads the datastores, a restart keeps their state
     await DatastoreConnector.getInstance(
-      async () => require('../../../lib/datastore-connector/test/fixtures/initial-datastores.json')
+      async () => require('../../../lib/datastore-connector/test/fixtures/test-data-generator/outputs/initial-datastores-36000.json')
     );
 
     // p1LoadEsAddresses expects the configFile from its caller

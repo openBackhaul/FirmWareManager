@@ -555,6 +555,13 @@
             "owner": "platform",
             "value": "p1ExtractHardwareReferenced",
             "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
+          },
+          {
+            "name": "DM-Hardware-Mapping",
+            "description": "hardwareExtractionFunction",
+            "owner": "platform",
+            "value": "p1ExtractHardwareMapping",
+            "pattern": "^p[1-9][0-9]?Extract[A-Za-z0-9]*$"
           }
         ]
       },
@@ -919,6 +926,11 @@
         "name": "DM-S3-REFERENCED",
         "approval": [],
         "default-device-group": "DM-S3-REFERENCED"
+      },
+      {
+        "name": "DM-Hardware-Mapping",
+        "approval": [],
+        "default-device-group": "DM-Hardware-Mapping"
       }
     ],
     "device-group": [
@@ -951,6 +963,12 @@
       {
         "label": "DM-S3-DELETE",
         "device-model": "DM-S3-DELETE",
+        "target-firmware-list": [],
+        "device": []
+      },
+      {
+        "label": "DM-Hardware-Mapping",
+        "device-model": "DM-Hardware-Mapping",
         "target-firmware-list": [],
         "device": []
       },
@@ -1043,3 +1061,4 @@
     "device": []
   }
 }
+
